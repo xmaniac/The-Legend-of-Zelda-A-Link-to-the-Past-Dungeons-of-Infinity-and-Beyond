@@ -70,6 +70,14 @@ RIBBON_RECIPES = {
     "path_ribbon_on_earth": {"name": "interior.path.water-lower.35-76.on-earth", "substrate": "earth", "substrate_layer": _EARTH,
                                "evidence": "one-cell straight ribbon over native garden earth using only full interior variants; beyond.exe capture"},
 }
+WATER_GAP = {
+    "visual_verified": False,
+    "gameplay_verified": False,
+}
+WATER_REASON = ("La familia nativa puede pintar una mascara procedural, pero las capturas exteriores de beyond.exe "
+                "muestran tierra o cesped oscurecidos, artefactos y vegetacion del lecho, no una lamina azul equivalente. "
+                "Ademas TMID_Water_Lower no crea oWall: Link atraviesa el agua. DoIB no reproduce swim_only ni su "
+                "requisito de progresion; la IR conserva ambos datos para una fase posterior.")
 UNSUPPORTED_PATH_MATERIALS = {
     "path_on_grass": ("PARCIAL", "family 35 is the soil-edge set (kGrowsSoilEdge); it renders over grass but is not the native grass pairing. Use path_start_on_grass."),
     "path_start_on_earth": ("INCOMPATIBLE", "family 88 carries the green grass-edge art (kGrowsEdge); over earth it produces a green sawtooth fringe. Use path_on_earth."),
@@ -230,6 +238,14 @@ def plan(document):
         recipe = RECIPES.get((semantic, material))
         if recipe is None:
             label = semantic + (" / " + material if material else " / no visual evidence")
+            if semantic == "water.deep":
+                rejected_items.setdefault(label, {"semantic": label, "cells": 0, "status": "PARCIAL",
+                                                  "reason": WATER_REASON, "verification": dict(WATER_GAP), "examples": []})
+                rejected_items[label]["cells"] += 1
+                if len(rejected_items[label]["examples"]) < 4:
+                    rejected_items[label]["examples"].append({"local": item["local"], "source_attribute": item["source_attribute"],
+                                                              "water_access": item["water_access"]})
+                continue
             if semantic == "floor.ordinary" and (material in PATH_RECIPES or material in RIBBON_MATERIALS or material in UNSUPPORTED_PATH_MATERIALS):
                 if material in UNSUPPORTED_PATH_MATERIALS:
                     status, why = UNSUPPORTED_PATH_MATERIALS[material]
@@ -264,8 +280,8 @@ def plan(document):
             _add_write(maps, layer, local, layer["pattern"][phase_y][phase_x])
     maps = collections.OrderedDict((name, value) for name, value in maps.items() if value["writes"])
     result = {
-        "adapter_contract": "zlab-ir-to-doib/1.5",
-        "terrain_catalog": "zlab-terrain-catalog/1.2",
+        "adapter_contract": "zlab-ir-to-doib/1.6",
+        "terrain_catalog": "zlab-terrain-catalog/1.3",
         "ir_digest": digest(document),
         "status": "ready" if not rejected_items else "blocked",
         "cells": len(cells),
@@ -276,6 +292,12 @@ def plan(document):
         "native_maps": maps if not rejected_items else {},
         "native_instances": [],
         "native_colliders": [],
+        "equivalence": {
+            "visual_verified": [recipe["name"] for recipe in RECIPES.values()] + [recipe["name"] for recipe in PATH_RECIPES.values()] + [recipe["name"] for recipe in RIBBON_RECIPES.values()],
+            "gameplay_verified": [recipe["name"] for recipe in RECIPES.values()] + [recipe["name"] for recipe in PATH_RECIPES.values()] + [recipe["name"] for recipe in RIBBON_RECIPES.values()],
+            "visual_pending": ["native.water.blue-86"],
+            "gameplay_pending": ["native.water.blue-86"],
+        },
         "recipes": dict(
             [(recipe["name"], {"layers": recipe["layers"], "collision": recipe["collision"], "evidence": recipe["evidence"]})
              for recipe in RECIPES.values()] +

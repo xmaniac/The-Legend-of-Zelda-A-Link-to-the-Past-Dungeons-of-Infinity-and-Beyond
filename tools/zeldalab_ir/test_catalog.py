@@ -15,7 +15,7 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(len(CATALOG), 24)
         self.assertEqual(sum(entry["cells_0x2C"] for entry in CATALOG.values()), 4096)
         self.assertEqual(set(STATUSES), {"VERIFICADA", "IDENTIFICADA", "PARCIAL", "DESCONOCIDA", "INCOMPATIBLE"})
-        self.assertEqual(status_counts(), {"VERIFICADA": 0, "IDENTIFICADA": 4, "PARCIAL": 3, "DESCONOCIDA": 17, "INCOMPATIBLE": 0})
+        self.assertEqual(status_counts(), {"VERIFICADA": 0, "IDENTIFICADA": 3, "PARCIAL": 4, "DESCONOCIDA": 17, "INCOMPATIBLE": 0})
 
     def test_each_attribute_keeps_engine_direction_and_original_context(self):
         for code in list(range(0x10, 0x14)) + list(range(0x18, 0x1C)):
@@ -42,9 +42,10 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(grass["gids"], RECIPES[("floor.ordinary", "grass")]["layers"][0]["pattern"])
         self.assertEqual((earth["layer"], grass["layer"]), ("TMID_Floor_Lower", "TMID_Floor_Lower"))
 
-    def test_water_is_identified_while_both_path_families_are_verified_in_the_catalog(self):
+    def test_water_stays_partial_while_both_path_families_are_verified_in_the_catalog(self):
         water = CATALOG[0x08]["native_candidates"][0]
-        self.assertEqual((water["status"], water["sheet_origin"], water["size_tiles"]), ("IDENTIFICADA", [86, 0], [2, 2]))
+        self.assertEqual((water["status"], water["sheet_origin"], water["size_tiles"]), ("PARCIAL", [86, 0], [2, 2]))
+        self.assertEqual((water["visual_verified"], water["gameplay_verified"]), (False, False))
         self.assertEqual(water["gids"], [[86, 87], [242, 243]])
         self.assertEqual(water["border_gids_by_case"], {
             "TL": 398, "T": 400, "TR": 399, "L": 556, "R": 401, "BL": 554, "B": 557, "BR": 555,
@@ -65,20 +66,26 @@ class TerrainCatalogTests(unittest.TestCase):
         result = plan(make_document("catalog statuses", ORIGIN, WINDOW, synthetic_rows()))
         statuses = {entry["semantic"]: entry["status"] for entry in result["rejected"]}
         self.assertEqual(statuses["floor.ordinary / no visual evidence"], "PARCIAL")
-        self.assertEqual(statuses["water.deep / water"], "IDENTIFICADA")
+        self.assertEqual(statuses["water.deep / water"], "PARCIAL")
         self.assertEqual(statuses["solid.architecture_or_rock / no visual evidence"], "IDENTIFICADA")
         self.assertEqual(statuses["obstacle.woodland / no visual evidence"], "IDENTIFICADA")
         self.assertEqual(statuses["obstacle.interactive_foliage / no visual evidence"], "PARCIAL")
         self.assertEqual(statuses["obstacle.round_stone / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(statuses["grade.slope_directional / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(statuses["grade.ledge_directional / no visual evidence"], "DESCONOCIDA")
-        self.assertEqual(result["terrain_catalog"], "zlab-terrain-catalog/1.2")
+        self.assertEqual(result["terrain_catalog"], "zlab-terrain-catalog/1.3")
+        self.assertEqual(result["adapter_contract"], "zlab-ir-to-doib/1.6")
 
     def test_water_annotation_never_leaks_an_unverified_gid_into_a_plan(self):
         document = make_document("water only", ORIGIN, {"x": 424, "y": 0, "width": 8, "height": 8}, [[0x08]])
         result = plan(document)
         self.assertEqual((result["status"], result["mapped_cells"], result["native_maps"]), ("blocked", 0, {}))
-        self.assertEqual(result["rejected"][0]["status"], "IDENTIFICADA")
+        self.assertEqual(result["rejected"][0]["status"], "PARCIAL")
+        self.assertEqual(result["rejected"][0]["verification"], {"visual_verified": False, "gameplay_verified": False})
+        self.assertIn("swim_only", result["rejected"][0]["reason"])
+        self.assertEqual(result["rejected"][0]["examples"][0]["water_access"]["without"], "blocked")
+        self.assertNotIn("native.water.blue-86", result["equivalence"]["visual_verified"])
+        self.assertNotIn("native.water.blue-86", result["equivalence"]["gameplay_verified"])
 
 
 if __name__ == "__main__":

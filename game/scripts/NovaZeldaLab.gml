@@ -226,6 +226,7 @@ function NovaZeldaLab_HouseEntered() {
 // The ordinary CheckDoors path contains many dungeon interactions. Outside the laboratory house only its
 // own already-authored door is live; the other village doors stay visible scenery.
 function NovaZeldaLab_CheckHouseDoor() {
+    if (!variable_global_exists("ZeldaLabWorld")) return;
     var _world = global.ZeldaLabWorld;
     if (_world == undefined || oCamera.RoomTransition != NONE) return;
     // The generated village woman starts unrelated DoIB chatter as Link passes her. Narrative events

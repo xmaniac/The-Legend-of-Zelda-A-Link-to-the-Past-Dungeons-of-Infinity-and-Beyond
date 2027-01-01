@@ -54,6 +54,8 @@ def describe_attribute(value):
 
 def cell(x, y, world_x, world_y, value):
     meaning = describe_attribute(value)
+    water_access = ({"requirement": "swimming_ability", "without": "blocked", "with": "swim_only",
+                     "progression_gated": True} if meaning["kind"] == "water.deep" else None)
     return {
         "local": {"x": x, "y": y},
         "world": {"x": world_x, "y": world_y},
@@ -64,6 +66,9 @@ def cell(x, y, world_x, world_y, value):
         "direction": meaning["direction"],
         # A collision attribute does not by itself say whether a floor tile is grass, earth or a painted road.
         "visual_material": "water" if meaning["kind"] == "water.deep" else None,
+        # 0x08 alone does not name the item that grants access. It does establish the gameplay dependency,
+        # which must survive when DoIB renders only a native visual surface for the same cell.
+        "water_access": water_access,
     }
 
 
@@ -184,6 +189,11 @@ def validate(document):
             raise ContractError("cell {}, {} has an unknown visual material".format(lx, ly))
         if entry.get("semantic") == "water.deep" and entry.get("visual_material") != "water":
             raise ContractError("deep water lost its water semantic material")
+        if entry.get("semantic") == "water.deep":
+            if entry.get("water_access") != {"requirement": "swimming_ability", "without": "blocked", "with": "swim_only", "progression_gated": True}:
+                raise ContractError("deep water lost its progression-gated swim_only access")
+        elif entry.get("water_access") is not None:
+            raise ContractError("only deep water may carry water_access")
         if entry.get("semantic") != "floor.ordinary" and entry.get("visual_material") in ANNOTATED_MATERIALS:
             raise ContractError("only ordinary floor may carry an annotated surface material")
         if "gid" in entry:

@@ -231,6 +231,82 @@ function NovaZeldaLab_CleanRoomPathCapThree(_room, _family) {
     }
 }
 
+// The masks below only describe where a test puts water. The twelve border choices are copied in order from
+// Dungeon_Draw_Water_Borders: a later interior-corner case may replace an earlier side or convex corner.
+function NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x, _y) {
+    if (_x < 0 || _y < 0 || _x >= 64 || _y >= 64) return false;
+    if (_shape == "uniform") return true;
+    if (_shape == "rect") return _x >= 8 && _x <= 23 && _y >= 6 && _y <= 19;
+    if (_shape == "lake") {
+        return point_distance(_x, _y, 15, 14) <= 8 || point_distance(_x, _y, 9, 12) <= 5 ||
+            point_distance(_x, _y, 21, 11) <= 4 || point_distance(_x, _y, 16, 18) <= 4;
+    }
+    if (_shape == "channel-h") return _y >= 14 && _y <= 15 && _x >= 3 && _x <= 29;
+    if (_shape == "channel-v") return _x >= 14 && _x <= 15 && _y >= 3 && _y <= 25;
+    if (_shape == "bend") return (_y >= 14 && _y <= 15 && _x >= 5 && _x <= 22) || (_x >= 20 && _x <= 21 && _y >= 14 && _y <= 25);
+    if (_shape == "branch") return (_y >= 15 && _y <= 16 && _x >= 3 && _x <= 29) || (_x >= 13 && _x <= 14 && _y >= 5 && _y <= 24);
+    if (_shape == "narrow") return _y == 14 && _x >= 4 && _x <= 27;
+    return false;
+}
+
+function NovaZeldaLab_CleanRoomWaterTile(_room, _shape, _x, _y) {
+    var _t = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x, _y - 1);
+    var _l = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x - 1, _y);
+    var _r = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x + 1, _y);
+    var _b = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x, _y + 1);
+    var _tl = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x - 1, _y - 1);
+    var _tr = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x + 1, _y - 1);
+    var _bl = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x - 1, _y + 1);
+    var _br = NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x + 1, _y + 1);
+    var _case = 0;
+    if (!_l && !_t) _case = 1;
+    if (!_t && _l && _r) _case = 2;
+    if (!_t && !_r) _case = 3;
+    if (!_l && _t && _b) _case = 4;
+    if (!_r && _t && _b) _case = 5;
+    if (!_l && !_b) _case = 6;
+    if (!_b && _l && _r) _case = 7;
+    if (!_r && !_b) _case = 8;
+    if (!_tl && _t && _l) _case = 9;
+    if (!_tr && _t && _r) _case = 10;
+    if (!_bl && _b && _l) _case = 11;
+    if (!_br && _b && _r) _case = 12;
+    if (_case == 0) return GetTileID(86 + (_x mod 2), 86 + ((((_room.y div 8) + _y) mod 2)));
+    switch (_case) {
+        case 1: return GetTileID(86, 2);
+        case 2: return GetTileID(88, 2);
+        case 3: return GetTileID(87, 2);
+        case 4: return GetTileID(88, 3);
+        case 5: return GetTileID(89, 2);
+        case 6: return GetTileID(86, 3);
+        case 7: return GetTileID(89, 3);
+        case 8: return GetTileID(87, 3);
+        case 9: return GetTileID(90, 2);
+        case 10: return GetTileID(91, 2);
+        case 11: return GetTileID(90, 3);
+        default: return GetTileID(91, 3);
+    }
+}
+
+function NovaZeldaLab_CleanRoomWater(_room, _scenario) {
+    if (string_copy(_scenario, 1, 6) != "water-") return;
+    if (_scenario == "water-atlas" || _scenario == "water-grass-atlas") {
+        var _columns = [86, 87, 86, 87, 86, 88, 87, 88, 89, 86, 89, 87, 90, 91, 90, 91];
+        var _rows =    [0,  0,  1,  1,  2,  2,  2,  3,  2,  3,  3,  3,  2,  2,  3,  3];
+        for (var _i = 0; _i < 16; _i++) tilemap_set_at_pixel(global.TMID_Water_Lower,
+            GetTileID(_columns[_i], _rows[_i]), _room.x + 64 + (_i mod 4) * 40, _room.y + 56 + (_i div 4) * 40);
+        return;
+    }
+    var _shape = _scenario;
+    if (string_copy(_shape, 1, 12) == "water-earth-") _shape = string_delete(_shape, 1, 12);
+    else if (string_copy(_shape, 1, 12) == "water-grass-") _shape = string_delete(_shape, 1, 12);
+    else _shape = string_delete(_shape, 1, 6);
+    for (var _y = 0; _y < 64; _y++) for (var _x = 0; _x < 64; _x++) {
+        if (!NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x, _y)) continue;
+        tilemap_set_at_pixel(global.TMID_Water_Lower, NovaZeldaLab_CleanRoomWaterTile(_room, _shape, _x, _y), _room.x + _x * 8, _room.y + _y * 8);
+    }
+}
+
 function NovaZeldaLab_BeginCleanRoom(_scenario) {
     var _previous = global.CurrentRoomIndex;
     if (_previous >= 0) Dungeon_RoomDeActivate(_previous);
@@ -239,7 +315,7 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
     var _room = global.Level.Rooms[_index];
 
     for (var _map = 0; _map < array_length(global.TMID); _map++) tilemap_clear(global.TMID[_map], 0);
-    if (_scenario == "earth" || _scenario == "path-l-earth35" || _scenario == "path-l-earth88" || _scenario == "path-cap2-earth35" || _scenario == "path-cap3-earth35" || _scenario == "path-diag-earth35" || _scenario == "path-single-earth35" || _scenario == "path-cross-earth35") NovaZeldaLab_CleanRoomFillEarth(_room);
+    if (_scenario == "earth" || _scenario == "path-l-earth35" || _scenario == "path-l-earth88" || _scenario == "path-cap2-earth35" || _scenario == "path-cap3-earth35" || _scenario == "path-diag-earth35" || _scenario == "path-single-earth35" || _scenario == "path-cross-earth35" || string_pos("water-earth-", _scenario) == 1 || _scenario == "water-atlas") NovaZeldaLab_CleanRoomFillEarth(_room);
     else NovaZeldaLab_CleanRoomFillGrass(_room);
 
     if (_scenario == "paths35") NovaZeldaLab_CleanRoomPastePathFamily(_room, 35, 76, 64, 64);
@@ -273,6 +349,7 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
         NovaZeldaLab_CleanRoomPastePathFamily(_room, 35, 76, 64, 64);
         NovaZeldaLab_CleanRoomPastePathFamily(_room, 88, 76, 192, 64);
     }
+    NovaZeldaLab_CleanRoomWater(_room, _scenario);
 
     global.CurrentRoomIndex = _index;
     global.TransitionRoomIndex = -1;
@@ -284,9 +361,16 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
 
     // Deactivating the generated starting room also hides Link, who becomes the observer of the empty room.
     instance_activate_object(oLink);
+    var _waterFocus = string_copy(_scenario, 1, 6) == "water-";
+    var _focusX = _waterFocus ? 128 : 256, _focusY = _waterFocus ? 112 : 256;
+    var _waterFrom = environment_get_variable("ZELDA_LAB_WATER_FROM");
+    if (_waterFocus && _waterFrom == "left") _focusX = 48;
+    if (_waterFocus && _waterFrom == "right") _focusX = 216;
+    if (_waterFocus && _waterFrom == "top") _focusY = 32;
+    if (_waterFocus && _waterFrom == "bottom") _focusY = 180;
     with (oLink) {
-        x = _room.x + 256;
-        y = _room.y + 256;
+        x = _room.x + _focusX;
+        y = _room.y + _focusY;
         House_OldX = x;
         House_OldY = y;
         HitBox.x = x;

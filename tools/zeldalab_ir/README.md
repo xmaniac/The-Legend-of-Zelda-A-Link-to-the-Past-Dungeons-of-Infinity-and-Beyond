@@ -20,13 +20,17 @@ nativas está en [`terrain_catalog.py`](terrain_catalog.py) y se explica en
 `PARCIAL` sigue bloqueado, con su estado explicado en `rejected`; sólo las recetas `VERIFICADA` se habilitan.
 La matriz completa de escenarios, coordenadas, piezas, sustratos y resultados está en
 [`INFORME-VERIFICACION-CAMINOS.md`](INFORME-VERIFICACION-CAMINOS.md).
+El agua y las orillas se investigan aparte en [`INFORME-VERIFICACION-AGUA.md`](INFORME-VERIFICACION-AGUA.md):
+la familia nativa queda `PARCIAL`, sin `visual_verified` ni `gameplay_verified`, y no se convierte.
 
 `ZELDA_LAB_CLEAN_ROOM` activa el laboratorio propio: una entrada nueva en `global.Level.Rooms`, mapas vacíos y
 sólo el terreno nativo indicado, antes de que el renderizador HD-2D construya el primer modelo. No reutiliza el
 modelo ni los objetos de una habitación jugable. El valor `earth` produce la sala vacía; los valores `atlas35`,
 `atlas88`, `edges35`, `edges88`, `path-pad35`, `path-l35`, `path-cross35`, `path-l88` y los escenarios `earth`
 asociados documentan las piezas y combinaciones. El antiguo `ZELDA_LAB_NATIVE_FLOOR_PROBE` no se usa para las
-nuevas pruebas. Las capturas quedan en `build/`, nunca en Git.
+nuevas pruebas. Los escenarios `water-earth-*` y `water-grass-*` prueban la máscara sobre ambos sustratos;
+`ZELDA_LAB_WATER_FROM=left|right|top|bottom` aproxima a Link desde tierra para medir transitabilidad. Las capturas
+quedan en `build/`, nunca en Git.
 
 ## Ejecutar
 
@@ -59,7 +63,9 @@ el atributo no dice si el dibujo es césped o camino de tierra; por eso la extra
 ordinario, sin cambiar colisiones ni coordenadas. Los materiales de camino son `path_on_earth` (familia 35),
 `path_start_on_grass` (familia 88), las dos variantes de cinta interior `path_ribbon_on_*` y los pares no
 compatibles `path_on_grass` y `path_start_on_earth`, que se rechazan de forma explícita. El agua profunda `0x08`
-conserva el material semántico `water`.
+conserva `visual_material=water`, `collision=swim_only` y `water_access`: sin `swimming_ability` está bloqueada; con
+ella es nadable. La IR no deduce el objeto concreto que concede esa capacidad. El adaptador conserva esta dependencia
+aunque no la pueda ejecutar todavía.
 
 ## Extracción
 
@@ -129,5 +135,5 @@ sintéticos; no copian la rejilla original al repo.
 Comprueba coordenadas, dimensiones, los veinticuatro códigos clasificados, bits direccionales, colisiones, rechazo de
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
 bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
-las fuentes nativas y que una familia sólo identificada, como el agua, nunca llegue a un plan parcial. Las 32
-pruebas también cubren las recetas de caminos y la política de datos que acompaña a esta carpeta.
+las fuentes nativas y que el agua `PARCIAL`, con equivalencia visual y jugable pendientes, nunca llegue a un plan
+parcial. Las 33 pruebas también cubren `water_access`, las recetas de caminos y la política de datos.

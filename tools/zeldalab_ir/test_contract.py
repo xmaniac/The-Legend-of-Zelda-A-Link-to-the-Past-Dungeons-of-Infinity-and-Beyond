@@ -66,6 +66,19 @@ class ZeldaIRTests(unittest.TestCase):
         self.assertEqual(by_code["0x2B"], {("grade.ledge_directional", "directional_edge", 3)})
         self.assertEqual(len([v for v in by_code.values() if "walkable" in str(v)]), 2)
 
+    def test_deep_water_keeps_its_progression_gated_access(self):
+        values = validate(self.document())
+        water = [item for item in values if item["semantic"] == "water.deep"]
+        self.assertTrue(water)
+        self.assertTrue(all(item["water_access"] == {
+            "requirement": "swimming_ability", "without": "blocked", "with": "swim_only", "progression_gated": True,
+        } for item in water))
+        self.assertTrue(all(item["water_access"] is None for item in values if item["semantic"] != "water.deep"))
+        tampered = self.document()
+        next(item for item in tampered["cells"] if item["semantic"] == "water.deep")["water_access"]["without"] = "walkable"
+        with self.assertRaisesRegex(ContractError, "progression-gated swim_only"):
+            validate(tampered)
+
     def test_unknown_attribute_is_rejected(self):
         rows = synthetic_rows()
         rows[3][5] = 0xFF

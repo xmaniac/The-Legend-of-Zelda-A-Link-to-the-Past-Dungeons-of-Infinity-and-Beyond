@@ -134,14 +134,15 @@ def _attribute(code, count, contexts):
         return {
             "source_attribute": "0x08", "meaning": "agua profunda", "class": "water", "walkable": "no a pie; nadable con el equipo correspondiente",
             "triforge_behavior": "Kind.Water; tiledetect_deepwater. Entrar sin equipo de nado inicia el estado de agua profunda; con aletas Link nada.", "collision": "swim_only", "direction": None,
-            "contexts_0x2C": contexts, "cells_0x2C": count, "status": "IDENTIFICADA",
-            "summary": "La familia y el patron nativo de agua azul y sus doce bordes estan localizados en codigo. No deben habilitarse hasta probar lamina, orilla, lecho, profundidad y colision en una captura controlada.",
+            "contexts_0x2C": contexts, "cells_0x2C": count, "status": "PARCIAL",
+            "summary": "La familia nativa se pinta en beyond.exe sobre tierra y cesped, pero el laboratorio muestra solo una laminacion oscura con vegetacion del lecho, no el agua azul esperada, y no crea oWall. La parte visual sigue parcial y la jugable no es equivalente: 0x08 exige swim_only con progresion.",
             "native_candidates": [{
-                "id": "native.water.blue-86", "status": "IDENTIFICADA", "role": "lamina de agua azul y bordes nativos", "layer": "TMID_Water_Lower o TMID_Water_Upper, segun el piso nativo",
+                "id": "native.water.blue-86", "status": "PARCIAL", "visual_verified": False, "gameplay_verified": False,
+                "role": "familia de liquido azul y mascara de doce bordes nativos; representacion exterior aun no equivalente", "layer": "TMID_Water_Lower o TMID_Water_Upper, segun el piso nativo",
                 "sheet_origin": [86, 0], "size_tiles": [2, 2], "gids": [[86, 87], [242, 243]], "kind": "Liquid::kBlue",
                 "border_gids_by_case": {"TL": 398, "T": 400, "TR": 399, "L": 556, "R": 401, "BL": 554, "B": 557, "BR": 555, "inner_TL": 402, "inner_TR": 403, "inner_BL": 558, "inner_BR": 559},
-                "evidence": ["game/scripts/__Header.gml: WaterTileS", "game/scripts/__Dungeon_Draw_Water.gml", "engine/view/sheet.cpp: liquid, is_film", "engine/view/room_cells.cpp: kCellWater"],
-                "missing": "The GID family is identified, not a validated outdoor recipe. See the report for parity, border predicates and why a water tile alone is not the whole transition.",
+                "evidence": ["game/scripts/__Header.gml: WaterTileS", "game/scripts/__Dungeon_Draw_Water.gml", "engine/view/sheet.cpp: liquid, is_film", "engine/view/room_cells.cpp: kCellWater", "INFORME-VERIFICACION-AGUA.md: capturas reales de beyond.exe"],
+                "missing": "La lamina exterior se ve marron o verde oscura y conserva flores y hierba en el lecho; faltan recetas visuales por forma y sustrato. Link atraviesa el agua porque no hay oWall ni estado swim_only en DoIB.",
             }],
             "evidence": ["Triforge/src/Triforge.Game/ZeldaGame/TileDetect.cs: caso 0x08", "Triforge/src/Triforge.Game/ZeldaGame/Extensions/LinkMoving.cs: Kind.Water"],
         }

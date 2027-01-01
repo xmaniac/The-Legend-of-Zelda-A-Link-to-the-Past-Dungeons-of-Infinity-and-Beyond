@@ -6,8 +6,10 @@ nativas de DoIB. El catálogo ejecutable es `terrain_catalog.py`; el adaptador l
 lista de significados.
 
 La conclusión práctica es deliberadamente limitada: **tierra, hierba y caminos de tierra tienen recetas nativas
-verificadas**. Los caminos se probaron por separado y combinados en el laboratorio limpio. Hay familias nativas
-localizadas para agua, muros, árboles y setos, pero ninguna se activa hasta disponer de una captura controlada.
+verificadas**. Los caminos se probaron por separado y combinados en el laboratorio limpio. El agua nativa se pintó
+en capturas controladas, pero la lámina exterior queda `PARCIAL`: no reproduce el aspecto azul esperado y carece de
+la colisión y progresión de `swim_only`. El [informe de agua](INFORME-VERIFICACION-AGUA.md) separa ambas medidas.
+Hay familias localizadas para muros, árboles y setos, pero ninguna se activa hasta disponer de una receta cerrada.
 Taludes, bordes de salto y piedras redondas levantables carecen todavía de una correspondencia cerrada.
 
 ## 1. Resultado por estado
@@ -15,8 +17,8 @@ Taludes, bordes de salto y piedras redondas levantables carecen todavía de una 
 | Estado | Atributos de `0x2C` | Qué significa aquí |
 |---|---:|---|
 | VERIFICADA | 0 de 24 | Ningún atributo completo queda verificado por sí solo. Las recetas verificadas son correspondencias de `floor.ordinary` más un material y, para caminos, una vecindad anotados. |
-| IDENTIFICADA | 4 | `01`, `02`, `27` y `08`: existe una familia, coordenada o sistema nativo localizado, pendiente de prueba visual. |
-| PARCIAL | 3 | `00`, `48` y `50`: se resuelve sólo una parte del significado o de sus estados. |
+| IDENTIFICADA | 3 | `01`, `02` y `27`: existe una familia, coordenada o sistema nativo localizado, pendiente de prueba visual. |
+| PARCIAL | 4 | `00`, `48`, `08` y `50`: se resuelve sólo una parte del significado, del aspecto o de sus estados. |
 | DESCONOCIDA | 17 | Los dieciséis códigos direccionales de talud y borde y la piedra levantable `52`. |
 | INCOMPATIBLE | 0 | No se demostró que ningún caso sea irresoluble; sencillamente faltan recetas o pruebas. |
 
@@ -50,7 +52,7 @@ La investigación nativa se hizo sobre este repositorio: `game/scripts/__Dungeon
 | `01` | Muro sólido de arquitectura, roca u otra masa | No | `blocked`; `R14`, `Kind.Wall` | 499 | Muros de la casa `x=144…240, y=184…256`; fachadas y bordes por toda la pantalla | Familias de muros y relieve de `RoomBuilder`; no hay pieza única por código. **IDENTIFICADA** |
 | `02` | Igual a `01` en la colisión leída | No | `blocked`; `R14`, `Kind.Wall` | 157 | Frentes de la casa `y=256…272`; bordes de caminos y taludes | Misma familia nativa que `01`; el código no basta para elegir muro, roca o prop. **IDENTIFICADA** |
 | `27` | Masa de arbolado, troncos o setos no interactivos | No | `blocked`; `R14` y `misc`; no pertenece al grupo levantable | 161 | Noroeste boscoso y tocones al suroeste de la casa `x=48…120, y=176…272` | Bloque nativo de árboles del pueblo `(93,76)`, 8 × 10; falta huella, variante y colisión. **IDENTIFICADA** |
-| `08` | Agua profunda | No a pie; se nada con el equipo de nado | `swim_only`; `Kind.Water`, `tiledetect_deepwater` | 283 | Un cuerpo al este: `x=424…512, y=0…336` | Agua azul `(86,0)`, 2 × 2, y doce bordes localizados en `TMID_Water_*`. **IDENTIFICADA** |
+| `08` | Agua profunda | No: requiere capacidad de nado | `swim_only`; `Kind.Water`, `tiledetect_deepwater` | 283 | Un cuerpo al este: `x=424…512, y=0…336` | Máscara procedural `Liquid::kBlue` y doce bordes; capturas exteriores oscurecidas, sin `oWall` ni progresión. **PARCIAL** |
 | `50` | Vegetación u obstáculo interactivo | No mientras está presente | `blocked_while_present`; levantable, ranura 4, y dashable | 100 | Cuatro grupos de setos o matas y cuatro matas circulares aisladas del norte | Arte de setos del pueblo `(40,76)`, 5 × 6. Faltan los estados, la interacción y la retirada. **PARCIAL** |
 | `52` | Piedra redonda u obstáculo levantable | No mientras está presente | `blocked_while_present`; levantable, ranura 2, no dashable | 20 | Dos grupos frontales en `x=128…160` y `x=208…256`, `y=320…336` | No hay piedra redonda nativa levantable con huella y dos estados probados. **DESCONOCIDA** |
 
@@ -168,7 +170,7 @@ Resultados por geometría:
 | Ancho 2 sobre césped con borde orgánico | 88 / césped | No cierra el camino | **INCOMPATIBLE** |
 | Mezcla de sustratos alrededor de una arista o ventana sin margen | Cualquiera | No probada de forma exhaustiva | **PARCIAL**, bloqueada |
 
-El adaptador 1.5 traduce una L, intersecciones y ramas mediante vecindad. En un extremo vertical de ancho 2 o
+El adaptador 1.6 traduce una L, intersecciones y ramas mediante vecindad. En un extremo vertical de ancho 2 o
 3 reconoce el tramo terminal y sustituye las esquinas por hombros `Edge2`; en el interior mantiene `Edge1` y
 `Edge3`. La diagonal suave sólo se acepta con familia 35 sobre tierra. Una cinta de una celda debe anotarse con
 `path_ribbon_on_grass` o `path_ribbon_on_earth`, usa exclusivamente rellenos interiores y debe ser recta. Si una
@@ -178,8 +180,8 @@ pieza necesita otra, el plan queda bloqueado sin emitir mapas parciales.
 
 | Familia | Dónde aparece | Coordenadas o GID | Qué resuelve | Qué falta |
 |---|---|---|---|---|
-| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Lámina nativa reconocida por `Sheet::liquid` como `Liquid::kBlue` | Probar profundidad, lecho, animación, luz y colisión de agua |
-| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores | Probar cada caso, la paridad de fila y las uniones con la orilla de tierra |
+| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Máscara nativa reconocida por `Sheet::liquid` como `Liquid::kBlue`; el render exterior no es aún una lámina azul equivalente | `visual_verified=false`; mejorar lecho, artefactos y contraste sin trucos externos |
+| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores; máscara pintada en `water-*` | Algunas uniones aún muestran escalones o artefactos; `visual_verified=false`; sin colisión |
 | Setos del pueblo | `Sheet::kBlocks`, comentario *Village: hedges* | `(40,76)`, 5 × 6: cinco de vista superior y una fila frontal | Arte nativo de follaje recortado | Cuerpo físico, huella y estados entero, levantado o destruido |
 | Árboles del pueblo | `Sheet::kBlocks`, bloque `(93,76)`, 8 × 10 | GID `11.949…13.360` como rectángulo de arte | Familia de árboles y hojas reconocida por `Matter::kLeaves` | Selección de variante, escala, tronco y colisión por huella |
 | Arquitectura y relieve | `Sheet::wall_kind`, `kHouseWalls`; `RoomBuilder` | Rectángulo de arte `(101,76)`, 17 × 18; muros y relieve sin GID único | Casas, muros y volúmenes nativos | Clasificar cada masa `01/02`, su planta, altura, huecos y material |
@@ -189,7 +191,7 @@ Los GID de una familia rectangular son un rango de coordenadas de la hoja, no un
 catálogo los guarda para poder inspeccionar la familia; el adaptador sólo escribe los patrones de recetas
 `VERIFICADA`.
 
-### 4.4 Fronteras de agua localizadas
+### 4.4 Agua nativa: familia localizada, equivalencia exterior parcial
 
 Para `WaterTileS = 86`, el agua base usa las filas 0 y 1. El algoritmo nativo sustituye una celda de agua por
 uno de doce bordes según sus ocho vecinos:
@@ -203,9 +205,13 @@ uno de doce bordes según sus ocho vecinos:
 | Derecha | `(89,2)` | 401 | Inferior | `(89,3)` | 557 |
 | Inferior izquierda | `(86,3)` | 554 | Inferior derecha | `(87,3)` | 555 |
 
-La tabla resume las asignaciones `case 1…12` de `__Dungeon_Draw_Water.gml`. No es todavía una receta de río o
-orilla: el algoritmo es de interior y usa la paridad de la fila absoluta para el agua base. Tampoco se habilitó
-`0x08` en el adaptador.
+La tabla resume las asignaciones `case 1…12` de `__Dungeon_Draw_Water.gml`. El laboratorio `water-*` reproduce
+esas condiciones en celdas aisladas y en lago, canales, curva, cruz y ramificación sobre tierra y césped. Las
+capturas reales muestran que el motor toma los tiles como máscara procedural, pero en el exterior dejan ver el
+lecho oscurecido y su vegetación, con bordes marrones o verdes; no hay una lámina azul cerrada que se pueda declarar
+`visual_verified`. Link atraviesa la máscara en las cuatro direcciones porque el agua no crea `oWall`. DoIB no tiene
+aún `gameplay_verified` para `swim_only`. El adaptador 1.6 rechaza `0x08`, conserva `water_access` en la IR y no
+emite mapas. Los detalles y límites están en [INFORME-VERIFICACION-AGUA.md](INFORME-VERIFICACION-AGUA.md).
 
 ## 5. Transiciones y problemas abiertos
 
@@ -240,21 +246,22 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Hay 32 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+Hay 33 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
 hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
 extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta y
 que ningún plan bloqueado emita mapas parciales. Otras dos pruebas
 comprueban que la carpeta pública sólo contiene fuente y documentos y que la política de procedencia sigue escrita.
 
-El contrato del plan sube a `zlab-ir-to-doib/1.5` y el catálogo a `zlab-terrain-catalog/1.2`. Cada rechazo incluye
+El contrato del plan sube a `zlab-ir-to-doib/1.6` y el catálogo a `zlab-terrain-catalog/1.3`. Cada rechazo incluye
 estado, motivo y ejemplos. El adaptador escribe únicamente tierra, hierba y las recetas de camino verificadas;
-agua, muros, relieve, setos, árboles y obstáculos siguen bloqueados.
+agua, muros, relieve, setos, árboles y obstáculos siguen bloqueados. El agua conserva `water_access` con requisito
+`swimming_ability`, bloqueo sin él y `swim_only` con él; ninguna bandera de equivalencia se activa automáticamente.
 
 Se tomaron capturas nuevas con `beyond.exe` código 0 y `--strict` para la sala vacía, los atlas de ambas familias,
 los rellenos interiores, el rectángulo, la L, la cruz, los bordes de ambas familias, los extremos de ancho 2 y 3,
 la diagonal de ancho 3 y las cintas interiores de una celda sobre césped y tierra.
 Se repitieron la sala vacía y la L después de compilar el `main` actualizado `8a37bbe7`. Agua, árboles, setos,
-arquitectura y relieve permanecen como `IDENTIFICADA`.
+arquitectura y relieve permanecen como `IDENTIFICADA`; el agua queda `PARCIAL` con ambas equivalencias pendientes.
 
 El laboratorio limpio sólo se activa con `ZELDA_LAB_CLEAN_ROOM`; el camino normal no lo usa y no se tocó el
 exterior, el interior ni las transiciones de la casa. Las capturas y los atlas extraídos para inspección están en
