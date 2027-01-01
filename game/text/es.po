@@ -8933,3 +8933,8 @@ msgstr "¿Te importa vaciar mi balde de vomitar? Puede que lo necesite pronto."
 msgctxt "village.farmer.7"
 msgid "I'm lonely, hold me."
 msgstr "Me siento solo, abrázame."
+
+#. Entry in the home menu for the experimental Zelda Lab.
+msgctxt "zelda_lab.home.entry"
+msgid "Zelda lab: A Link to the Past"
+msgstr "Zelda lab: A Link to the Past"

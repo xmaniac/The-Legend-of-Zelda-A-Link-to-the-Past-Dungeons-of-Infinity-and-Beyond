@@ -8937,3 +8937,18 @@ msgstr "Ti dispiace svuotarmi la bacinella del vomito? Potrebbe servirmi presto.
 msgctxt "village.farmer.7"
 msgid "I'm lonely, hold me."
 msgstr "Mi sento solo, abbracciami."
+
+#. Entry in the home menu for the experimental Zelda Lab.
+msgctxt "zelda_lab.home.entry"
+msgid "Zelda lab: A Link to the Past"
+msgstr "Zelda lab: A Link to the Past"
+
+#. Below the picture of the hero stands what the row does.
+msgctxt "menus.pause.help.start_over.zelda_lab"
+msgid "Return to the start of this Zelda Lab run."
+msgstr "Torna all'inizio di questa partita di Zelda Lab."
+
+#. The pause menu.
+msgctxt "menus.pause.start_over.zelda_lab"
+msgid "This Zelda Lab run restarts from its initial state. Your DoIB adventure is not changed."
+msgstr "Questa partita di Zelda Lab riparte dal suo stato iniziale. La tua avventura DoIB non viene modificata."

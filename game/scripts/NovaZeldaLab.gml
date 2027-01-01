@@ -1,12 +1,16 @@
 // Experimental Zelda vertical slice. This mode borrows DoIB's existing room, objects, physics,
 // camera, HD-2D view and input. It is not the Zelda simulation and it never loads or writes its save.
 
+function NovaZeldaLab_DefaultLinkName() {
+    return "Link";
+}
+
 function NovaZeldaLab_Begin() {
 
     if (global.Users[global.UserIndex].Name == "") {
         var before = global.Users[global.UserIndex].Prefs;
         global.Users[global.UserIndex] = new User_Create();
-        global.Users[global.UserIndex].Name = "Link";
+        global.Users[global.UserIndex].Name = NovaZeldaLab_DefaultLinkName();
         if (Pref.SFX < array_length(before)) global.Users[global.UserIndex].Prefs[Pref.SFX] = before[Pref.SFX];
         if (Pref.Music < array_length(before)) global.Users[global.UserIndex].Prefs[Pref.Music] = before[Pref.Music];
         if (Pref.CRT < array_length(before)) global.Users[global.UserIndex].Prefs[Pref.CRT] = before[Pref.CRT];

@@ -493,6 +493,7 @@ function NovaTest_Draw(name) {
     return "Two words";
 }
 function NovaTest_Do(inside) { return inside ? "LEAVE" : "Ride|"; }
+function NovaTest_Fail() { throw "A diagnostic sentence"; }
 '''
     PROGRAM = '''
 #include "app/first_page.h"
