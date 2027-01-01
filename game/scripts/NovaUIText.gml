@@ -254,15 +254,24 @@ function NovaUI_DrawKey(binding, x, y, size, width, alpha) {
     var letters = NovaUI_KeyPixels(size) / ui.pixels;
     var edge = size / 8;
     var top = y - 7.5 * letters;
-    var ink = ui.ink, lettering = ui.lettering;
+    var ink = ui.ink;
     var colour = ink == undefined ? NovaButtonWhite : ink.colour;
     NovaUI_Fill(x + edge, top, width - 2 * edge, 16 * letters, merge_color(colour, c_black, 0.4), alpha, 2 * letters);
     NovaUI_Fill(x + edge, top, width - 2 * edge, 15 * letters, colour, alpha, 2 * letters);
-    ui.ink = {colour: colour, edge: 0};
-    ui.lettering = NovaLettering.Classic;
-    NovaUI_Text(x + width / 2, top, NovaKeyLabel(binding), letters, ink == undefined ? NovaInk : #E6D2A6, 0.5, alpha);
-    ui.ink = ink;
-    ui.lettering = lettering;
+    // The cap is only useful when its key name is readable. Draw that label with the game's own
+    // font here; the menu lettering path does not reach key caps drawn inside the HD-2D picture.
+    var previous_font = draw_get_font();
+    draw_set_font(global.Font_Blue);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_set_color(ink == undefined ? NovaInk : #E6D2A6);
+    draw_set_alpha(alpha * ui.alpha);
+    draw_text_transformed(x + width / 2, top + 7.5 * letters, NovaKeyLabel(binding), letters / 2, letters / 2, 0);
+    draw_set_font(previous_font);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 // What one sees of a button, for pictures that are painted again only when something on them changes

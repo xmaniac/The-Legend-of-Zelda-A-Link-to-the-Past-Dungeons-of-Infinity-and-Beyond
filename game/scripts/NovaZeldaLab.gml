@@ -63,6 +63,16 @@ function NovaZeldaLab_Prepare() {
     _house.Visited = true;
     Map_UpdateExploredRooms();
 
+    // The four interactive pots of this house hold one heart each. DoIB's normal pickup path
+    // reveals each reward when the pot is lifted and clears ContentsObj so it cannot be given twice.
+    var _labPots = 0;
+    with (oPot) {
+        if (RoomIndex != _targetIndex) continue;
+        ContentsObj = ItemClass.Heart;
+        _labPots++;
+    }
+    if (_labPots != 4) throw "Zelda Lab expected four interactive pots, found " + string(_labPots) + ".";
+
     // The shared house contains an open south passage. Keep it visible and non-interactive in this first contained room.
     var _doorX = _house.x + 120;
     var _doorY = _house.y + 216;
