@@ -4,6 +4,12 @@
 
 #macro NovaPlaceSize 19
 
+// The laboratory starts in Village room 8, but it is Link's house rather than DoIB's Rebel Village.
+// Keep the ordinary floor names untouched for every normal adventure.
+function NovaPlace_Name() {
+    return global.ZeldaLabMode ? Say("zelda_lab.place.link_house") : global.DungeonNames[global.Level.Index];
+}
+
 function NovaPlace_Draw(layout, covered) {
     if (!instance_exists(oHUD) || !oHUD.ShowLevelName) {
         PlaceAbove = undefined;
@@ -21,7 +27,7 @@ function NovaPlace_Draw(layout, covered) {
     }
 
     var coming = oHUD.ShowLevelName_FadeDir == 1;
-    var name = global.DungeonNames[global.Level.Index];
+    var name = NovaPlace_Name();
     var scale = layout.stage_height / 240;
     NovaUI_Begin(layout.stage_left + layout.stage_width / 2, layout.stage_top, scale);
     var width = NovaUI_HeadingWidth(name, NovaPlaceSize);

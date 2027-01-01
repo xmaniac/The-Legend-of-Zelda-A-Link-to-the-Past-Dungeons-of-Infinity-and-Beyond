@@ -1,0 +1,11 @@
+# The experimental Zelda Lab.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. Name shown over the picture when the experimental Zelda Lab begins.
+msgctxt "zelda_lab.place.link_house"
+msgid "Link's House"

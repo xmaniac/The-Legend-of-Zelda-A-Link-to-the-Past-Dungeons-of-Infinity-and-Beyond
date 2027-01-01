@@ -6984,6 +6984,11 @@ msgctxt "play.places.14"
 msgid "Agahnim"
 msgstr "아그님"
 
+#. Name shown over the picture when the experimental Zelda Lab begins.
+msgctxt "zelda_lab.place.link_house"
+msgid "Link's House"
+msgstr "링크의 집"
+
 #. Words that show for a moment
 msgctxt "play.alert.maxed_out"
 msgid "Maxed out"
