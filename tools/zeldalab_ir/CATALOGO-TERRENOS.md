@@ -180,8 +180,8 @@ pieza necesita otra, el plan queda bloqueado sin emitir mapas parciales.
 
 | Familia | Dónde aparece | Coordenadas o GID | Qué resuelve | Qué falta |
 |---|---|---|---|---|
-| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Máscara nativa reconocida por `Sheet::liquid` como `Liquid::kBlue`; el render exterior no es aún una lámina azul equivalente | `visual_verified=false`; mejorar lecho, artefactos y contraste sin trucos externos |
-| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores; máscara pintada en `water-*` | Algunas uniones aún muestran escalones o artefactos; `visual_verified=false`; sin colisión |
+| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Máscara nativa reconocida por `Sheet::liquid` como `Liquid::kBlue` | La campaña 3.2 colocó césped por error en el interior; hay que corregir GML y repetir capturas antes de juzgar la lámina |
+| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores; los doce bordes sí se escribieron correctamente y fueron los únicos líquidos de `water-*` | La evidencia actual sólo cubre ribetes; forma completa de la lámina y uniones siguen `visual_verified=false` |
 | Setos del pueblo | `Sheet::kBlocks`, comentario *Village: hedges* | `(40,76)`, 5 × 6: cinco de vista superior y una fila frontal | Arte nativo de follaje recortado | Cuerpo físico, huella y estados entero, levantado o destruido |
 | Árboles del pueblo | `Sheet::kBlocks`, bloque `(93,76)`, 8 × 10 | GID `11.949…13.360` como rectángulo de arte | Familia de árboles y hojas reconocida por `Matter::kLeaves` | Selección de variante, escala, tronco y colisión por huella |
 | Arquitectura y relieve | `Sheet::wall_kind`, `kHouseWalls`; `RoomBuilder` | Rectángulo de arte `(101,76)`, 17 × 18; muros y relieve sin GID único | Casas, muros y volúmenes nativos | Clasificar cada masa `01/02`, su planta, altura, huecos y material |
@@ -205,23 +205,18 @@ uno de doce bordes según sus ocho vecinos:
 | Derecha | `(89,2)` | 401 | Inferior | `(89,3)` | 557 |
 | Inferior izquierda | `(86,3)` | 554 | Inferior derecha | `(87,3)` | 555 |
 
-La tabla resume las asignaciones `case 1…12` de `__Dungeon_Draw_Water.gml`. El laboratorio `water-*` reproduce
-esas condiciones en celdas aisladas y en lago, canales, curva, cruz y ramificación sobre tierra y césped. Las
-capturas reales muestran que el motor toma los tiles como máscara procedural, pero en el exterior dejan ver el
-lecho oscurecido y su vegetación, con bordes marrones o verdes; no hay una lámina azul cerrada que se pueda declarar
-`visual_verified`. Link atraviesa la máscara en las cuatro direcciones porque el agua no crea `oWall`. DoIB no tiene
-aún `gameplay_verified` para `swim_only`. El adaptador 1.6 rechaza `0x08`, conserva `water_access` en la IR y no
-emite mapas. Los detalles y límites están en [INFORME-VERIFICACION-AGUA.md](INFORME-VERIFICACION-AGUA.md).
+La tabla resume las asignaciones `case 1…12` de `__Dungeon_Draw_Water.gml`. La revisión 3.3 confirmó que las
+capturas `water-*` contenían un error de construcción: los bordes usaron las filas correctas 2–3, pero el relleno
+interior escribió `GetTileID(86..87,86..87)` en vez de filas 0–1. Esos cuatro GID son arte de césped
+(`Sheet::kPatches`, `Matter::kGrass`), no líquido. El ribete sí activó `Liquid::kBlue` y permitió seleccionar los
+estilos; el interior fue suelo con meadow procedural, motivo por el que `--kinds` mostraba `ground` y `plant`.
+La explicación anterior que culpaba a `kRiver`, `FreePools` o la composición del agua queda invalidada. El informe
+[INFORME-VERIFICACION-AGUA.md](INFORME-VERIFICACION-AGUA.md) contiene el trazado completo y la corrección necesaria.
 
-La comparación `--kinds` con la sala de control identifica la causa exterior: la máscara entra como `kCellWater`,
-pero en piso 6 exterior se elige `kRiver`, que aporta lecho procedural cálido y compone escena, reflejos y
-vegetación; el interior se clasifica como `ground`/`plant`, no como una lámina `liquid` azul. No es un GID erróneo.
-No se retocan colores ni se superponen capas para ocultarlo. La campaña 3.2 ejecutó después `kPool`, `kTemple`,
-`kSewer`, `kPrison`, `kMoat` y `kLair` con su piso, bloque inferior nativo, control sin agua y `--kinds`. `kTemple`
-es el velo azul transparente más claro; `kPool` es teal; `kSewer` gris azulado; `kPrison` apenas tiñe el empedrado
-cálido; `kMoat` queda dominado por el prado; y `kLair` es índigo oscuro. En los seis el interior se clasifica como
-suelo, el líquido queda sobre todo en el ribete y aparecen plantas dentro del rectángulo. Quedan observados como
-candidatos, no verificados ni equivalentes a `0x08`/`0x09`.
+La campaña 3.2 sigue sirviendo como evidencia de los **ribetes** de `kPool`, `kTemple`, `kSewer`, `kPrison`, `kMoat`
+y `kLair` en sus estilos seleccionados, pero no como comparación de superficies completas. Ninguno se promociona:
+`visual_verified=false`, `gameplay_verified=false`. DoIB no aporta aún `swim_only`; Link atraviesa los ribetes porque
+no crean `oWall`. El adaptador 1.6 rechaza `0x08` y `0x09`, conserva `water_access` y no emite mapas.
 
 ## 5. Transiciones y problemas abiertos
 

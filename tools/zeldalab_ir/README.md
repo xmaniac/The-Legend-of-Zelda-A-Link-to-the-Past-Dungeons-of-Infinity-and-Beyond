@@ -22,9 +22,10 @@ La matriz completa de escenarios, coordenadas, piezas, sustratos y resultados es
 [`INFORME-VERIFICACION-CAMINOS.md`](INFORME-VERIFICACION-CAMINOS.md).
 El agua y las orillas se investigan aparte en [`INFORME-VERIFICACION-AGUA.md`](INFORME-VERIFICACION-AGUA.md):
 la familia nativa queda `PARCIAL`, sin `visual_verified` ni `gameplay_verified`, y no se convierte.
-La ampliación 3.2 documenta la causa exterior de `kRiver` mediante la comparación `--kinds` con una sala de control y
-la campaña aislada posterior de `kPool`, `kTemple`, `kSewer`, `kPrison`, `kMoat` y `kLair`, cada uno con su control.
-Todos siguen siendo candidatos sin `visual_verified` ni `gameplay_verified`.
+La campaña 3.2 comparó `kPool`, `kTemple`, `kSewer`, `kPrison`, `kMoat` y `kLair` con controles, pero la revisión
+3.3 halló que el relleno interior del laboratorio usaba por error GID de césped de filas 86–87. Sólo los ribetes eran
+agua. El informe explica el fallo y invalida la explicación anterior de 3.2; todos siguen siendo candidatos sin
+`visual_verified` ni `gameplay_verified`.
 
 `ZELDA_LAB_CLEAN_ROOM` activa el laboratorio propio: una entrada nueva en `global.Level.Rooms`, mapas vacíos y
 sólo el terreno nativo indicado, antes de que el renderizador HD-2D construya el primer modelo. No reutiliza el

@@ -1,5 +1,12 @@
 # Verificación de agua y orillas en el laboratorio nativo
 
+> **Corrección de la fase 3.3.** Las capturas de la fase 3.2 no contenían una lámina de agua en el interior: el
+> generador del laboratorio escribió por error GID de césped de las filas 86–87. Sólo los ribetes de las filas 2–3
+> eran líquido. Por tanto, las explicaciones de 3.2 sobre `kRiver`, el interior transparente, el lecho y las plantas de
+> cada estilo quedan **invalidadas como descripción del agua**. La campaña sigue siendo evidencia válida del ribete y de
+> la clasificación del error, pero no de una superficie completa. La corrección definitiva está en
+> [Fase 3.3](#fase-33-por-qué-el-interior-no-era-agua).
+
 Este informe registra la investigación de la fase 3 sobre `beyond.exe` y el código nativo. La conclusión no es un
 cierre completo: la familia y su máscara están identificadas y ejecutadas, pero la semejanza visual exterior y la
 equivalencia jugable de `0x08` no están verificadas. El adaptador no convierte agua.
@@ -137,7 +144,11 @@ deje ver más o menos pavimento no la convierte en `0x08` o `0x09` de Zelda.
 | Piscina interior | `kPool` y `kTemple` para agua clara; `kLair` sólo para cámara oscura | Capturados control/agua y `--kinds`; `visual_verified=false` para Zelda | Pendiente; el render no aporta colisión ni nado |
 | Foso o canal | `kMoat`, `kPrison`, `kSewer`, `kLair` según piso | Los cuatro capturados; ninguno reproduce por sí solo un foso azul cerrado ni queda verificado | Pendiente; los bordes de sala no son colisión del líquido |
 
-## Fase 3.2: causa del aspecto exterior
+## Fase 3.2: hipótesis exterior posteriormente invalidada
+
+**Aviso:** esta sección conserva la hipótesis que se sostuvo antes del trazado de 3.3. No es la causa del resultado;
+el relleno exterior también usó los GID erróneos descritos en Fase 3.3. No deben usarse sus conclusiones sobre
+`kRiver`, el lecho o `MeadowBuilder` como diagnóstico vigente.
 
 La sala `water-earth-uniform` se comparó con la sala de control `earth`, ejecutadas por separado con el mismo
 `beyond.exe`, semilla 6, pantalla, iluminación y relleno inferior `(44,34)`. La segunda no recibió ninguna escritura
@@ -172,7 +183,12 @@ que dependen de contexto real y deben medirse en salas limpias de su piso, con e
 Las capturas exteriores anteriores siguen siendo la evidencia de `kRiver`, siempre `PARCIAL`; ninguna se promociona
 a `visual_verified`.
 
-## Campaña aislada de los seis estilos de mazmorra
+## Campaña aislada de los seis estilos: evidencia de ribetes
+
+**Aviso de 3.3:** las cifras y paletas siguientes describen lo que se dibujó, pero el interior del rectángulo era
+el falso césped producido por el error de GID. Las variantes de estilo se seleccionaron y sus ribetes son evidencia
+válida; las frases de esta sección que atribuyen al agua el interior, las plantas o un lecho completo están
+invalidadas. La lectura corregida está en Fase 3.3.
 
 El laboratorio ganó una tabla que fija, antes del primer render de la sala nueva, tanto `global.Level.Index` como
 `TemplateClass=0` y `TemplateSubClass=0`. Lo segundo hace que `Level::find_room` calcule `is_outdoors=false`; cambiar
@@ -242,6 +258,162 @@ La campaña no promociona ningún estilo: `rendered=true` sólo significa que el
 conservan `visual_verified=false` y `gameplay_verified=false`. No hay todavía una receta satisfactoria para
 `deep_water` y sólo `kTemple`/`kPool` quedan como candidatos para el aspecto claro de `shallow_water`; ningún
 resultado autoriza a convertir `0x09` en ellos ni a declarar equivalencia jugable.
+
+## Fase 3.3: por qué el interior no era agua
+
+Esta fase fue sólo lectura y trazado. No se modificó GML, shaders, motor, adaptador ni IR y no se recompiló. La causa
+es un error de los datos de prueba, no una propiedad de `Water`, `GroundReader` o `FreePools`.
+
+### Causa confirmada: los GID interiores eran césped
+
+`NovaZeldaLab_CleanRoomWaterTile`, en `game/scripts/NovaZeldaLabCleanRoom.gml`, devuelve para el relleno:
+
+```gml
+GetTileID(86 + (_x mod 2), 86 + ((((_room.y div 8) + _y) mod 2)))
+```
+
+El segundo argumento de `GetTileID` es la fila. La fórmula nativa de `Dungeon_Draw_Water` sólo añade la paridad a la
+**columna**; la fila es `(TileY / 8) mod 2`, es decir, 0 o 1. El laboratorio sumó 86 también a la fila. Escribió:
+
+| Fase | GID escrito | Coordenada real | Qué es |
+|---|---:|---|---|
+| columna 86, fila 0 | 13.502 | `(86,86)` | arte de césped |
+| columna 87, fila 0 | 13.503 | `(87,86)` | arte de césped |
+| columna 86, fila 1 | 13.658 | `(86,87)` | arte de césped |
+| columna 87, fila 1 | 13.659 | `(87,87)` | arte de césped |
+
+Los cuatro GID correctos del bloque son `86`, `87`, `242` y `243`, en `(86..87, 0..1)`. Los doce bordes se seguían
+escribiendo con `GetTileID(86..91, 2..3)` y eran correctos. Por eso había un ribete líquido real alrededor de un
+interior que nunca fue agua.
+
+La contradicción es comprobable en el código:
+
+1. `Sheet::liquid` sólo devuelve `Liquid::kBlue` para columnas 86..103 y filas menores que 4. Las filas 86–87 no
+   pasan la condición.
+2. `Sheet::kPatches` declara `{84, 86, 17, 8, Matter::kGrass}`. Las cuatro coordenadas erróneas caen dentro y
+   `Sheet::matter` devuelve `Matter::kGrass`.
+3. `RoomCells::read_grid` añade `kCellWater` sólo si `Sheet::liquid` reconoce el tile. En el relleno erróneo no lo
+   añade. En cambio, el tile no vacío de `WaterLower` sí añade `kCellBed`.
+4. `RoomCells::read_matters` lee `WaterLower` antes que `FloorLower`. El tile erróneo tiene materia `kGrass`, por lo
+   que sustituye a la materia del pavimento para esa celda.
+5. `GroundReader::Maps::read` lee también el mapa de agua como capa de suelo cuando el tile no es líquido ni queda
+   omitido por `is_pool`. El resultado es arte de césped superpuesto al pavimento y una `GroundPlan` con materia de
+   hierba.
+
+Así, el píxel marrón/verde del interior y su vegetación no son una decisión de composición de `kRiver` o `kPool`:
+son el pavimento nativo más tiles de césped colocados por la prueba. Las diferencias interiores medidas en 3.2 no
+comparaban superficies de agua entre estilos. Sólo los colores y formas de los ribetes comparaban de verdad los estilos.
+
+### Origen confirmado de los píxeles `plant`
+
+Los grupos verdes adicionales eran geometría procedural real de `MeadowBuilder`, no reflejos, no un lecho del líquido
+y no arte generado por `LiquidLook`.
+
+- `MeadowBuilder::read_tile` calcula `ground.free = !hidden && !(cell & (wall | way | water)) && ...`. Sin
+  `kCellWater`, el falso césped queda libre. Con `ground.matter == Matter::kGrass`, activa `ground.grass` y pone
+  `has_lawn_=true`.
+- `MeadowBuilder::grow_tile` recorre cada celda con hierba y añade matas, briznas, tréboles y flores mediante
+  `Planter`; no depende del estilo del líquido. Su tirada espacial usa posición, semilla de sala y estado del suelo.
+- El resultado se convierte en `model.meadow_mesh` en `RoomBuilder::kMeadowMesh`. `Standing::draw_meadow` lo dibuja con
+  `ShaderSet::kMeadow`.
+- Al pedir `--kinds`, `Kinds::exchange` sustituye `kMeadow`, `kPlant` y sus variantes por `kIsPlant`, que devuelve
+  `PIXEL_PLANT`. Los píxeles verdes son, por tanto, la clasificación correcta de una malla de vegetación existente.
+
+Esto explica que los recuentos de `plant` fuesen casi idénticos en estilos de piedra distintos: todos recibían el
+mismo bloque de césped erróneo y el mismo tipo de lawn. `kMoat` ya tenía mucha vegetación en el control porque su
+sala de piso 0 usa el bloque de pradera `(94,86)`; su diferencia no era una propiedad vegetal de `kMoat`.
+
+### Qué dibujó realmente `Water` en aquellas capturas
+
+`Water` recibió únicamente las doce piezas de borde válidas. Construyó `shapes_` a partir de sus grabaciones de
+tiles, calculó las canvas de forma/anchura/suavidad en `Water::draw_canvases` y generó la máscara `shore`. El estilo
+se seleccionó de verdad: `RoomBuilder` toma `model.floor = level.floor()` y
+`RoomTiles::is_outdoors = place.is_outdoors`; `look_of(kBlue, floor, outdoors)` eligió `kPool`, `kTemple`,
+`kSewer`, `kPrison`, `kMoat` o `kLair` según el escenario. Los ribetes mostraron sus paletas y bordes, de modo que
+esa parte de la campaña permanece válida.
+
+El interior no estaba en `shapes_`: sus tiles no eran líquidos. `Water` no pinta ella sola una capa opaca final. El
+fragment shader de `ShaderSet::kRelief` muestrea la canvas `Water` en `shore`; `kPour` consulta el color del suelo/
+lecho, calcula profundidad, absorción, red de luz y color; `kOnWater` incorpora cielo, lámparas, reflejos y brillos.
+El fragmento final se mezcla dentro del mismo shader de relieve. En nuestro caso `shore.r` valía cero en el interior
+y sólo era positiva en la franja de borde; por eso el agua real quedó limitada al ribete.
+
+`Kinds` no provocó el problema. `kIsRelief` declara `PIXEL_LIQUID` sólo donde hay líquido (`Wet.x > 0`), la cara es
+suficientemente horizontal (`face.z > 0.93`) y la forma muestreada de `Water` supera el umbral. En el interior no
+había cobertura; devolver `PIXEL_GROUND` era exacto. `PIXEL_PLANT` procedía de la malla de meadow ya descrita.
+
+### Recorrido real de los datos en la campaña errónea
+
+```text
+GML de prueba
+├─ relleno interior: GetTileID(86..87, 86..87)
+│  └─ Sheet::liquid = kNone; Sheet::matter = kGrass
+│     └─ RoomCells: sin kCellWater; con kCellBed; matter = kGrass
+│        ├─ GroundReader: lee el tile como arte de suelo
+│        ├─ MeadowBuilder: free && kGrass -> has_lawn -> Planter -> meadow_mesh
+│        │  └─ Standing::draw_meadow (kMeadow) -> Kinds kIsPlant -> PIXEL_PLANT
+│        └─ Relief/ground (pared de agua sin cobertura) -> Kinds kIsRelief -> PIXEL_GROUND
+└─ doce bordes: GetTileID(86..91, 2..3)
+   └─ Sheet::liquid = kBlue -> RoomCells kCellWater -> RoomModel.liquids[0]=kBlue
+      ├─ look_of(piso, exterior) elige el estilo
+      └─ Water::draw_shapes/canvases -> shore.r > 0 sólo en el borde
+         └─ Relief kPour/kOnWater en el borde -> Kinds kIsRelief -> PIXEL_LIQUID
+```
+
+### Responsabilidades comprobadas
+
+| Componente | Responsabilidad | Papel en el fallo |
+|---|---|---|
+| `NovaZeldaLabCleanRoom.gml` | Elige escenario, piso, sustrato y GID de prueba | **Origen:** suma la paridad a la fila y escribe césped como relleno |
+| `Sheet::liquid/matter/is_film` | Reconoce líquidos y materia del dibujo | Prueba objetiva: los GID interiores no son líquido; son `kGrass` |
+| `RoomCells` | Marca `kCellWater`, materia, lecho y líquido de sala | Los bordes activan agua; el falso interior no recibe `kCellWater` |
+| `GroundReader` | Pinta imágenes de suelo y describe el piso | Superpone arte de césped; no inventa agua |
+| `FreePools` | Profundidad/charco libre para líquidos sin lecho propio | Sólo podía ver bordes película; no causó el interior ni lo rellenó |
+| `MeadowBuilder` | Convierte `Ground.matter/free` en vegetación procedural | **Origen directo de `plant`:** reaccionó al césped erróneo, no al líquido |
+| `Water` | Formas, orillas, canvas y uniformes del aspecto | Trabajó sólo con los bordes válidos; no sustituye tiles ausentes |
+| `Relief` (`kPour`, `kOnWater`) | Compone superficie, fondo, reflejos y luz dentro del shader del suelo | No recibió cobertura interior; `PIXEL_GROUND` era correcto |
+| `Kinds` | Clasifica lo que realmente se dibujó | No causó el fallo ni confundió plantas: eran `kMeadow` reales |
+
+### Papel de `FreePools` y comportamiento esperado con GID correctos
+
+Lo siguiente es una predicción de lectura, no una captura nueva:
+
+- Con el bloque correcto `(86..87,0..1)`, `Sheet::liquid` reconocería todo el interior y
+  `RoomCells::read_grid` pondría `kCellWater`. `MeadowBuilder::read_tile` devolvería `free=false` y
+  `grass=false`, por lo que el lawn falso no debería generarse en esas celdas.
+- `RoomBuilder::tiles_of` fija `tiles.has_bed = look_of(kBlue, floor, outdoors).has_bed()`, que es
+  `LiquidLook::ground[3] > 0`. `kRiver`, `kPool` y `kMoat` lo tienen; `kPrison`, `kSewer`, `kTemple` y `kLair` no.
+- `FreePools::kinds` omite el azul con lecho propio. Para los estilos sin lecho propio, las piezas de borde de filas
+  2–3 son `is_film` y siembran `kFree`; la propagación puede pasar a piezas `kBuilt` vecinas. `FreePools::read`
+  construye entonces la lámina de profundidad variable sobre el suelo real, no el arte bruto del tile.
+- Después `Relief::kPour` decide el fondo. Si `Ground.a > 0`, usa el lecho procedural del `LiquidLook`; si es cero,
+  parte del color del suelo inferior y le aplica transparencia, absorción, ondas y red de luz. El resultado visual
+  exacto de los seis estilos con cobertura interior completa sigue **pendiente de captura**.
+
+### Hipótesis descartadas y pendientes
+
+Descartadas por el código y las capturas existentes: GID de borde incorrectos, fallo de `shore`, `kRiver` como causa
+de las plantas, transparencia deliberada que deja ver el suelo en el interior, plantas generadas por `LiquidLook`,
+reflejos clasificados erróneamente como `plant`, error de `Kinds` y corrupción de la caché de compilación.
+
+Pendiente hasta nueva captura: apariencia real de la lámina completa de cada estilo, resultado visual de las piezas
+interiores animadas `(86..87,0..1)`, calidad de las uniones y confirmación de que el falso lawn desaparece. No se
+promociona ni se culpa a ningún estilo antes de esa prueba.
+
+### Alternativas técnicas para la siguiente fase
+
+| Alternativa | Componentes | Complejidad y riesgo | Valoración |
+|---|---|---|---|
+| Corregir sólo el generador GML de prueba | `NovaZeldaLabCleanRoom.gml`: fila `((room.y div 8 + y) mod 2)` sin sumar 86 | Muy baja; no toca motor ni juego normal | **Primera acción obligatoria.** Repetir controles y estilos antes de cualquier cambio de renderer |
+| Reutilizar otro `LiquidLook` nativo | Datos de escenario/piso real y `look_of`; sin cambio de motor si se elige contexto real | Baja en código, alta incertidumbre visual | Sólo tras capturas correctas. No fingir un piso cambiando únicamente una constante si el contexto de sala no corresponde |
+| Separar lecho y superficie | `Water`/`LiquidLook`, `relief_shaders.h` y posiblemente `GroundReader` | Alta; afecta todas las aguas y calidades | No justificada mientras el problema sea el generador de prueba |
+| Ajustar clasificación de celdas interiores | `RoomCells`, `GroundReader` o `Kinds` | Alta; puede ocultar síntoma y regresar suelos | Innecesaria: con GID correctos `kCellWater` y la materia ya están definidas |
+| Máscara de cobertura distinta | `Water::draw_shapes`, canvas de forma y shaders de orilla | Muy alta; cambia geometría procedural para todos los juegos | Sólo considerar si las piezas correctas dejan huecos que no puedan resolverse con reglas nativas |
+| Contexto Zelda explícito sobre el renderer existente | IR/adaptador futuro + `RoomBuilder::tiles_of`, `Water::look_in` o una variante de `LiquidLook` | Alta; requiere API y pruebas de regresión amplias | Posible fase posterior si el contexto real de DoIB no ofrece un estilo adecuado. No implementar ahora |
+
+El punto correcto inmediato es el generador de datos de prueba. Después se vuelve a medir el render nativo sin
+retocar colores, orden de capas, shaders ni clasificación. Sólo si el agua real sigue sin satisfacer la especificación
+tendrá sentido discutir una adaptación en `Water`/`Relief`; nunca en `Kinds`, que sólo diagnostica.
 
 ## Adaptador y límites
 
