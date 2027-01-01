@@ -4,12 +4,14 @@ Only the Python standard library is used. The format and its guarantees are in R
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 
 
 IR_VERSION = "zlab-ir/1.0"
 CELL_PIXELS = 8
+VISUAL_MATERIALS = {None, "water", "earth", "grass"}
 
 
 class ContractError(ValueError):
@@ -108,6 +110,32 @@ def canonical_bytes(document):
     return json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
 
 
+def annotate_visual(document, materials):
+    """Add material evidence from the reference picture without changing any collision attribute.
+
+    `materials` maps "x,y" local positions to 'earth' or 'grass'. The attributes alone cannot establish either
+    name; they are an explicit annotation. Every annotated cell must be ordinary floor and every ordinary floor
+    in the document must receive an annotation, so an adapter can never see an unexplained floor as a material.
+    """
+    validate(document)
+    result = copy.deepcopy(document)
+    required = {}
+    for item in result["cells"]:
+        if item["semantic"] == "floor.ordinary":
+            required["{},{}".format(item["local"]["x"], item["local"]["y"])] = item
+    if set(materials) != set(required):
+        missing = sorted(set(required) - set(materials))
+        extra = sorted(set(materials) - set(required))
+        raise ContractError("visual annotations do not cover ordinary floor exactly; missing={} extra={}".format(missing, extra))
+    for key, material in materials.items():
+        if material not in ("earth", "grass"):
+            raise ContractError("unsupported first-pass visual material {!r} at {}".format(material, key))
+        required[key]["visual_material"] = material
+    result["visual_evidence"] = "Reference render annotation; raw collision attributes alone do not establish grass or earth."
+    validate(result)
+    return result
+
+
 def digest(document):
     return hashlib.sha256(canonical_bytes(document)).hexdigest()
 
@@ -148,6 +176,12 @@ def validate(document):
         meaning = describe_attribute(value)
         if entry.get("semantic") != meaning["kind"] or entry.get("collision") != meaning["collision"] or entry.get("direction") != meaning["direction"]:
             raise ContractError("cell {}, {} changes the meaning of attribute {}".format(lx, ly, entry["source_attribute"]))
+        if entry.get("visual_material") not in VISUAL_MATERIALS:
+            raise ContractError("cell {}, {} has an unknown visual material".format(lx, ly))
+        if entry.get("semantic") == "water.deep" and entry.get("visual_material") != "water":
+            raise ContractError("deep water lost its water semantic material")
+        if entry.get("semantic") != "floor.ordinary" and entry.get("visual_material") in ("earth", "grass"):
+            raise ContractError("only ordinary floor may carry earth or grass in this first contract")
         if "gid" in entry:
             raise ContractError("Zelda IR must not contain a native GID")
     return cells

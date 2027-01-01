@@ -3,25 +3,31 @@
 Esta carpeta contiene el contrato mínimo para pasar una región de Triforge a DoIB sin introducir un renderizador
 paralelo. No depende de DoIB para leer o validar Zelda IR y no contiene datos de la ROM.
 
-## Límites de esta primera implementación
+## Alcance verificado
 
-El extractor y el IR están implementados y probados. El adaptador está implementado como **dry-run con rechazo
-explícito**: todavía no existe ninguna receta nativa verificada para los atributos de la ventana real. Por eso no
-escribe `TMID_*`, no crea instancias y no llega a `RoomBuilder`. Esto cumple la condición de parada: no convierte
-un atributo desconocido en suelo genérico ni inventa GID.
+El extractor, el IR y el adaptador están implementados y probados. El adaptador contiene dos recetas nativas de
+suelo, tierra y hierba, verificadas con capturas de `beyond.exe`. Solo transforma celdas de `floor.ordinary` cuya
+anotación visual sea `earth` o `grass`; el resto se rechaza y hace que el plan quede bloqueado. No inventa GID ni
+convierte un atributo sin evidencia visual en suelo.
+
+La prueba visual usa el mapa `TMID_Floor_Lower` de una sala residencial nativa y el renderizador HD-2D original.
+Los objetos decorativos que ya formaban parte de aquella sala pueden seguir apareciendo alrededor de la ventana:
+son una limitación de ese arnés de pruebas, no parte de las recetas. Una habitación nativa nueva y vacía queda
+fuera de este cambio.
 
 ## Ejecutar
 
 Desde la raíz de `Dungeons-of-Infinity-ZeldaLab`:
 
 ```sh
-python -B tools/zeldalab_ir/triforge_extractor.py PROBE.json salida.ir.json --at 384 272 --size 96 96
+python -B tools/zeldalab_ir/triforge_extractor.py PROBE.json salida.ir.json --at 384 336 --size 32 32 --visual-map mapa_visual.json
 python -B tools/zeldalab_ir/doib_adapter.py salida.ir.json --plan plan.json
 python -B -m unittest discover -s tools/zeldalab_ir -p "test_*.py"
 ```
 
-El segundo comando devuelve código 3 mientras el plan esté bloqueado. `PROBE.json` es la extracción local de
-Triforge descrita en `docs/research/DOIB-RENDERIZADOR-NATIVO-INFORME.md`; no se guarda en este repositorio.
+El segundo comando devuelve cero cuando todas las celdas tienen receta y tres cuando el plan queda bloqueado.
+`PROBE.json` es la extracción local de Triforge descrita en `docs/research/DOIB-RENDERIZADOR-NATIVO-INFORME.md`;
+no se guarda en este repositorio.
 
 ## Formato `zlab-ir/1.0`
 
@@ -34,8 +40,10 @@ dimensiones incoherentes, celdas duplicadas o fuera de ventana, desalineación, 
 cambios de semántica y cualquier campo `gid`.
 
 El atributo original y la interpretación visual son datos distintos. `0x00` y `0x48` son piso transitable, pero
-el atributo no dice si el dibujo es césped o camino de tierra; por eso su `visual_material` es `null`. El agua
-profunda `0x08` sí conserva el material semántico `water`.
+el atributo no dice si el dibujo es césped o camino de tierra; por eso la extracción cruda deja su
+`visual_material` en `null`. `annotate_visual` añade `earth` o `grass` a todas las celdas de piso ordinario desde
+una observación explícita de la referencia, sin cambiar colisiones ni coordenadas. El agua profunda `0x08` sí
+conserva el material semántico `water`.
 
 ## Extracción
 
@@ -64,17 +72,24 @@ La tabla es cerrada. Cualquier otro byte, incluso otro código real que aún no 
 
 ## Adaptador y correspondencias
 
-`doib_adapter.py` mantiene `RECIPES`, que en esta fase está vacío. Un plan bloqueado enumera cada semántica
-rechazada, cuántas celdas afecta, ejemplos con atributo y posición y el motivo concreto. Tampoco emite mapas,
-instancias ni colliders parciales.
+`doib_adapter.py` mantiene dos recetas cerradas. Ambas escriben únicamente `TMID_Floor_Lower`, usan el patrón
+nativo 2 × 2 con fase por celda, son transitables y no crean instancias ni colliders:
 
-Una receta solo podrá entrar cuando documente y pruebe: identificador estable de receta, GID/tiles nativos
-exactos, familia de material que reconoce `RoomBuilder`, objeto o tile que produce la colisión nativa, orientación,
-y una captura o prueba que demuestre la correspondencia. Hasta entonces, añadir una receta sería inventar una
-correspondencia.
+| Receta | Hoja | Patrón GID | Procedencia nativa |
+|---|---|---|---|
+| `village.floor.lower.earth-44-34` | `(44,34)` | `5348 5349 / 5504 5505` | `Dungeon_Draw_Floors`; `GroundReader` la interpreta como `kGarden` al aire libre |
+| `forest.floor.lower.grass-94-86` | `(94,86)` | `13510 13511 / 13666 13667` | `Dungeon_Draw_Floors` para `DungeonLevel.Start`; `Sheet::matter` la marca `kGrass` y `MeadowBuilder` genera la pradera |
+
+La capa superior provisional `(42,34)` no es una receta de hierba: no produjo una superficie verde en la prueba
+controlada. El bloque `(94,86)` funciona por sí solo en `Floor_Lower`; añadirlo también a `Floor_Upper` no forma
+parte de la receta verificada.
+
+Un plan bloqueado enumera cada semántica rechazada, cuántas celdas afecta, ejemplos con atributo y posición y el
+motivo concreto. Tampoco emite mapas, instancias ni colliders parciales.
 
 ## Pruebas
 
 `test_contract.py` usa únicamente la biblioteca estándar y datos sintéticos; no copia la rejilla original al repo.
 Comprueba coordenadas, dimensiones, los veinticuatro códigos clasificados, bits direccionales, colisiones, rechazo de
-atributos no soportados, imposibilidad de introducir GID, reproducibilidad y que el plan bloqueado no emita nada.
+atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
+bloqueado no emita nada.

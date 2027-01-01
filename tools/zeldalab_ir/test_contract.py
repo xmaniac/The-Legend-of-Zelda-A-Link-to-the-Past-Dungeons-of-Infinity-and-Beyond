@@ -7,7 +7,7 @@ import unittest
 
 from doib_adapter import RECIPES, plan
 from triforge_extractor import extract
-from zeldalab_ir import ATTRIBUTES, CELL_PIXELS, ContractError, canonical_bytes, describe_attribute, digest, make_document, validate
+from zeldalab_ir import ATTRIBUTES, CELL_PIXELS, ContractError, annotate_visual, canonical_bytes, describe_attribute, digest, make_document, validate
 
 
 ORIGIN = (2048, 2560)
@@ -116,8 +116,54 @@ class ZeldaIRTests(unittest.TestCase):
 
 
 class AdapterTests(unittest.TestCase):
-    def test_no_unverified_native_recipe_exists(self):
-        self.assertEqual(RECIPES, {})
+    def grass_earth_ir(self):
+        document = make_document("synthetic 4 x 4 probe", ORIGIN, {"x": 384, "y": 336, "width": 32, "height": 32}, [
+            [0x00, 0x48, 0x48, 0x48], [0x00, 0x00, 0x48, 0x48], [0x00, 0x00, 0x00, 0x48], [0x00, 0x00, 0x00, 0x00],
+        ])
+        materials = {}
+        for item in document["cells"]:
+            materials["{},{}".format(item["local"]["x"], item["local"]["y"])] = "grass" if item["source_attribute"] == "0x48" else "earth"
+        return annotate_visual(document, materials)
+
+    def test_only_verified_native_floor_recipes_are_registered(self):
+        self.assertEqual(set(RECIPES), {("floor.ordinary", "earth"), ("floor.ordinary", "grass")})
+        self.assertEqual(RECIPES[("floor.ordinary", "earth")]["layers"][0]["pattern"], [[5348, 5349], [5504, 5505]])
+        self.assertEqual(RECIPES[("floor.ordinary", "grass")]["layers"][0]["pattern"], [[13510, 13511], [13666, 13667]])
+
+    def test_grass_and_earth_plan_writes_exact_native_tiles(self):
+        result = plan(self.grass_earth_ir())
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual((result["cells"], result["mapped_cells"]), (16, 16))
+        lower = result["native_maps"]["Floor_Lower"]
+        self.assertEqual((lower["tmid"], len(lower["writes"])), ("TMID_Floor_Lower", 16))
+        self.assertEqual(set(result["native_maps"]), {"Floor_Lower"})
+        expected = {
+            (384, 336): 5348, (392, 336): 13511, (400, 336): 13510, (408, 336): 13511,
+            (384, 344): 5504, (392, 344): 5505, (400, 344): 13666, (408, 344): 13667,
+            (384, 352): 5348, (392, 352): 5349, (400, 352): 5348, (408, 352): 13511,
+            (384, 360): 5504, (392, 360): 5505, (400, 360): 5504, (408, 360): 5505,
+        }
+        got = {(item["local"]["x"], item["local"]["y"]): item["gid"] for item in lower["writes"]}
+        self.assertEqual(got, expected)
+        self.assertNotIn(5346, got.values())  # provisional upper-layer candidate, not a grass recipe
+        self.assertEqual(result["native_instances"], [])
+        self.assertEqual(result["native_colliders"], [])
+
+    def test_floor_without_visual_evidence_is_not_converted(self):
+        document = make_document("unannotated", ORIGIN, {"x": 384, "y": 336, "width": 16, "height": 8}, [[0x00, 0x48]])
+        result = plan(document)
+        self.assertEqual((result["status"], result["mapped_cells"], result["native_maps"]), ("blocked", 0, {}))
+        self.assertEqual(result["rejected"][0]["semantic"], "floor.ordinary / no visual evidence")
+
+    def test_annotations_must_cover_exact_floor_and_keep_collision(self):
+        base = make_document("annotation", ORIGIN, {"x": 384, "y": 336, "width": 16, "height": 8}, [[0x00, 0x48]])
+        annotated = annotate_visual(base, {"384,336": "earth", "392,336": "grass"})
+        self.assertEqual([c["collision"] for c in annotated["cells"]], ["walkable", "walkable"])
+        self.assertNotEqual(digest(base), digest(annotated))
+        with self.assertRaisesRegex(ContractError, "do not cover"):
+            annotate_visual(base, {"384,336": "earth"})
+        with self.assertRaisesRegex(ContractError, "unsupported first-pass"):
+            annotate_visual(base, {"384,336": "earth", "392,336": "magic"})
 
     def test_adapter_refuses_to_turn_unknown_correspondences_into_floor(self):
         document = make_document("synthetic contract fixture", ORIGIN, WINDOW, synthetic_rows())
@@ -126,11 +172,8 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result["cells"], 144)
         self.assertEqual(result["mapped_cells"], 0)
         self.assertEqual(sum(item["cells"] for item in result["rejected"]), 144)
-        unresolved_names = {
-            "floor.ordinary", "water.deep", "solid.architecture_or_rock", "obstacle.woodland",
-            "obstacle.interactive_foliage", "obstacle.round_stone", "grade.slope_directional", "grade.ledge_directional"
-        }
-        self.assertEqual({item["semantic"] for item in result["rejected"]}, unresolved_names)
+        self.assertIn("floor.ordinary / no visual evidence", {item["semantic"] for item in result["rejected"]})
+        self.assertIn("water.deep / water", {item["semantic"] for item in result["rejected"]})
         self.assertTrue(all(item["reason"] for item in result["rejected"]))
 
     def test_blocked_plan_emits_no_maps_instances_or_colliders(self):

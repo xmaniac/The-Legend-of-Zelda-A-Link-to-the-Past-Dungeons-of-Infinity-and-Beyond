@@ -156,6 +156,7 @@ function NovaZeldaLab_HouseExitComplete() {
     var _world = global.ZeldaLabWorld;
     if (_world == undefined) exit;
     _world.chestOpened = _world.chestOpened || (instance_exists(_world.chest) && _world.chest.image_index > 0);
+    if (environment_get_variable("ZELDA_LAB_NATIVE_FLOOR_PROBE") == "1") NovaZeldaLab_InstallNativeFloorProbe(_world);
     NovaZeldaLab_ExteriorLook();
 }
 

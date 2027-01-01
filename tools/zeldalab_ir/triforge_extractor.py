@@ -5,7 +5,7 @@ import argparse
 import json
 import sys
 
-from zeldalab_ir import CELL_PIXELS, ContractError, canonical_bytes, digest, make_document
+from zeldalab_ir import CELL_PIXELS, ContractError, annotate_visual, canonical_bytes, digest, make_document
 
 
 def extract(probe, x=384, y=272, width=96, height=96):
@@ -33,10 +33,14 @@ def main(argv=None):
     parser.add_argument("output", help="Zelda IR JSON to write")
     parser.add_argument("--at", nargs=2, type=int, default=[384, 272], metavar=("X", "Y"))
     parser.add_argument("--size", nargs=2, type=int, default=[96, 96], metavar=("WIDTH", "HEIGHT"))
+    parser.add_argument("--visual-map", help="JSON object mapping local 'x,y' floor cells to earth or grass")
     args = parser.parse_args(argv)
     with open(args.probe, encoding="utf-8") as stream:
         probe = json.load(stream)
     document = extract(probe, args.at[0], args.at[1], args.size[0], args.size[1])
+    if args.visual_map:
+        with open(args.visual_map, encoding="utf-8") as stream:
+            document = annotate_visual(document, json.load(stream))
     with open(args.output, "wb") as stream:
         stream.write(canonical_bytes(document) + b"\n")
     print("{} cells, {} x {} px, sha256 {}".format(len(document["cells"]), document["window"]["width"], document["window"]["height"], digest(document)))
