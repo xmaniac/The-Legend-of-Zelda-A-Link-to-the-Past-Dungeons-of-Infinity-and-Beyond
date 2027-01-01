@@ -44,6 +44,9 @@ LetterSheet LetterSheet::read(std::string_view file, std::string_view sprite) {
     while (!file.empty()) {
         std::string_view line = file.substr(0, file.find('\n'));
         file.remove_prefix(std::min(line.size() + 1, file.size()));
+        // Generated sheets keep the line endings of the computer that made them. A Windows checkout and pack
+        // therefore end each line in CRLF, and the carriage return would become part of the last word above.
+        if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
         const std::string_view kind = next_word(line);
         if (kind == "sheet") is_meant = names(line, sprite);
         if (!is_meant) continue;

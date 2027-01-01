@@ -10,5 +10,7 @@ int main() {
     check(read("1114111 2147483647") == std::vector<uint32_t>{0x10ffff}, "the last sign");
     check(read("2147483647 2147483647").empty(), "a range behind it");
     check(read("-1 1") == std::vector<uint32_t>{0, 1}, "a negative beginning");
+    check(LetterSheet::read("sheet small\r\nfrom 32 34\r\n", "small").letters == std::vector<uint32_t>{32, 33, 34},
+          "a sheet written on Windows");
     return result();
 }
