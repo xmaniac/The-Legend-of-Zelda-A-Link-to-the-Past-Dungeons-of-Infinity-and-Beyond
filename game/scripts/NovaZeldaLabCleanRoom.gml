@@ -292,7 +292,7 @@ function NovaZeldaLab_CleanRoomWaterTile(_room, _shape, _x, _y) {
     if (!_tr && _t && _r) _case = 10;
     if (!_bl && _b && _l) _case = 11;
     if (!_br && _b && _r) _case = 12;
-    if (_case == 0) return GetTileID(86 + (_x mod 2), 86 + ((((_room.y div 8) + _y) mod 2)));
+    if (_case == 0) return GetTileID(86 + (_x mod 2), (((_room.y div 8) + _y) mod 2));
     switch (_case) {
         case 1: return GetTileID(86, 2);
         case 2: return GetTileID(88, 2);

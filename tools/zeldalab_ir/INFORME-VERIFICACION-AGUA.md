@@ -1,15 +1,16 @@
 # Verificación de agua y orillas en el laboratorio nativo
 
-> **Corrección de la fase 3.3.** Las capturas de la fase 3.2 no contenían una lámina de agua en el interior: el
+> **Corrección de las fases 3.3 y 3.4.** Las capturas de la fase 3.2 no contenían una lámina de agua en el interior: el
 > generador del laboratorio escribió por error GID de césped de las filas 86–87. Sólo los ribetes de las filas 2–3
 > eran líquido. Por tanto, las explicaciones de 3.2 sobre `kRiver`, el interior transparente, el lecho y las plantas de
 > cada estilo quedan **invalidadas como descripción del agua**. La campaña sigue siendo evidencia válida del ribete y de
-> la clasificación del error, pero no de una superficie completa. La corrección definitiva está en
-> [Fase 3.3](#fase-33-por-qué-el-interior-no-era-agua).
+> la clasificación del error, pero no de una superficie completa. 3.3 encontró la causa y 3.4 corrigió una línea del
+> GML, recompiló una vez y repitió la campaña. Los resultados vigentes son los de
+> [Fase 3.4](#fase-34-validación-con-los-gids-correctos).
 
-Este informe registra la investigación de la fase 3 sobre `beyond.exe` y el código nativo. La conclusión no es un
-cierre completo: la familia y su máscara están identificadas y ejecutadas, pero la semejanza visual exterior y la
-equivalencia jugable de `0x08` no están verificadas. El adaptador no convierte agua.
+Este informe registra la investigación de la fase 3 sobre `beyond.exe` y el código nativo. Tras corregir el generador
+de prueba, 3.4 demuestra que seis estilos pintan superficies completas con su agua nativa; `kRiver` exterior sigue
+pendiente de repetir. La equivalencia jugable de `0x08` no está verificada y el adaptador no convierte agua.
 
 ## Dos verificaciones independientes
 
@@ -415,6 +416,95 @@ El punto correcto inmediato es el generador de datos de prueba. Después se vuel
 retocar colores, orden de capas, shaders ni clasificación. Sólo si el agua real sigue sin satisfacer la especificación
 tendrá sentido discutir una adaptación en `Water`/`Relief`; nunca en `Kinds`, que sólo diagnostica.
 
+## Fase 3.4: validación con los GID correctos
+
+La única modificación funcional fue en `NovaZeldaLab_CleanRoomWaterTile`:
+
+```diff
+- GetTileID(86 + (_x mod 2), 86 + (((_room.y div 8) + _y) mod 2))
++ GetTileID(86 + (_x mod 2), (((_room.y div 8) + _y) mod 2))
+```
+
+No se modificaron motor, shaders, otras funciones GML, IR, reglas de conversión ni recetas. Se hizo una sola
+compilación incremental y las doce ejecuciones posteriores terminaron con código 0.
+
+### Validación previa de datos
+
+El sistema de tiles confirma `GID = fila × 156 + columna` y `Sheet::liquid` reconoce azul en columnas 86..103 y
+filas 0..3. `Sheet::kPatches` sólo asigna `Matter::kGrass` a `{84,86,17,8}`.
+
+| Columna | Fila | GID | `Sheet::liquid` | `Sheet::matter` |
+|---:|---:|---:|---|---|
+| 86 | 0 | 86 | `Liquid::kBlue` | `kNone`, no `kGrass` |
+| 87 | 0 | 87 | `Liquid::kBlue` | `kNone`, no `kGrass` |
+| 86 | 1 | 242 | `Liquid::kBlue` | `kNone`, no `kGrass` |
+| 87 | 1 | 243 | `Liquid::kBlue` | `kNone`, no `kGrass` |
+
+La simulación estática del rectángulo de 16 × 14 celdas dio 224 celdas: 168 de relleno interior con esos cuatro
+GID y 56 bordes con los casos 1–8, todos usando filas líquidas 2–3. `RoomCells::read_grid` comprueba `Sheet::liquid`
+en `TMID_Water_Lower`, por lo que toda cobertura reconocida recibe `kCellWater`. El código ya no contiene la suma de
+86 a la fila; una prueba automática nueva fija esta regresión.
+
+### Doce ejecuciones nuevas
+
+Se repitieron los seis pares control/agua en procesos nuevos, semilla 6, 1280 × 960, `--strict`, `--kinds`, luz
+neutra del laboratorio y el mismo sustrato dentro de cada par. Cada proceso produjo `shot_320.png` y
+`kinds_320.png` en `build/water-3.4-{pool,temple,sewer,prison,moat,lair}-{control,water}`. Las capturas erróneas
+`water-3.2-*` permanecen aparte y no se usan para evaluar superficies.
+
+En los seis escenarios con agua, la forma azul de `--kinds` cubre el rectángulo interior completo, sin celdas de
+`ground` dentro. Ya no hay píxeles `plant` dentro del agua en ninguno. La vegetación legítima permanece fuera:
+`kMoat` conserva el prado de su control alrededor del estanque; `kSewer` conserva unas pocas plantas exteriores de su
+sala. Si el relleno hubiera seguido siendo el césped erróneo, esas marcas aparecerían dentro con la misma firma que
+en 3.2; ya no lo hacen.
+
+Se repitió la rejilla de muestreo cada 4 píxeles de 3.2. `ground/liquid/plant` son muestras exactas de `PixelKind`;
+el RGB medio usa la misma región interior y no pretende ser una métrica perceptual.
+
+| Estilo | `ground` control / agua | `liquid` control / agua | `plant` control / agua | RGB medio control → agua |
+|---|---:|---:|---:|---|
+| `kPool` | 75.542 / 59.380 | 0 / 16.175 | 0 / 0 | (107,6 · 139,2 · 138,4) → (78,8 · 96,0 · 172,7) |
+| `kTemple` | 75.542 / 59.802 | 0 / 15.753 | 0 / 0 | (128,8 · 147,7 · 188,7) → (78,7 · 99,4 · 185,6) |
+| `kSewer` | 75.482 / 60.043 | 0 / 15.467 | 60 / 45 | (88,8 · 100,3 · 103,8) → (77,6 · 92,5 · 151,2) |
+| `kPrison` | 75.542 / 59.773 | 0 / 15.782 | 0 / 0 | (136,6 · 108,3 · 82,3) → (82,6 · 94,2 · 132,2) |
+| `kMoat` | 71.207 / 56.034 | 0 / 16.174 | 4.335 / 3.347 | (103,3 · 172,6 · 61,8) → (54,3 · 78,4 · 136,6) |
+| `kLair` | 75.542 / 59.815 | 0 / 15.740 | 0 / 0 | (80,3 · 74,0 · 86,4) → (65,3 · 81,7 · 131,8) |
+
+La cobertura líquida muestreada subió de 1.692–2.866 muestras en las capturas erróneas a 15.467–16.175, y el
+desplazamiento medio hacia azul es ahora claro en todos los estilos. La reducción de muestras `ground` es compatible
+con que el plano de agua pase a ocupar esa cobertura; las muestras de hierba exterior bajan en `kSewer`/`kMoat`
+porque parte de la región muestreada ahora es agua y el prado queda fuera de ella, no porque el líquido lo genere.
+
+### Evaluación visual corregida
+
+| Estilo | Superficie observada | Lecho, transparencia y orilla | Candidatura visual, no equivalencia |
+|---|---|---|---|
+| `kPool` | Azul periwinkle intenso y uniforme, con volumen suave y reflejos de Link. | `own_bed=true`; el dibujo romboidal del control queda oculto dentro. Ribete oscuro grueso, redondeado y continuo. | Fuerte candidato a piscina profunda o recipiente interior; posible referencia exterior profunda, siempre como candidato. |
+| `kTemple` | Azul claro violáceo, luminoso y translúcido. | `own_bed=false`; el pavimento romboidal sigue visible a través del agua. Contorno irregular y suavemente ondulado. | Mejor candidato visual para agua somera de mazmorra, piscina clara o canal de templo. |
+| `kSewer` | Azul violáceo medio, algo más frío y oscuro que `kTemple`. | Sin lecho propio; la piedra ondulada y la iluminación cálida inferior siguen presentes. Orilla irregular, a veces poco marcada. | Candidato a canal o cámara inundada de alcantarilla; conserva bien el pavimento original. |
+| `kPrison` | Azul medio translúcido sobre un suelo cálido; el contraste de color es fuerte. | Sin lecho propio; adoquines y luz ámbar se reconocen bajo el agua. Borde azul oscuro irregular. | Buen candidato a lámina poco profunda sobre pavimento o celda inundada; no para agua azul opaca. |
+| `kMoat` | Azul real profundo y saturado, el más oscuro de los azules opacos. | `own_bed=true`; oculta por completo el prado dentro del contorno, mientras éste permanece fuera. Ribete verde oscuro fino y definido. | Candidato visual principal a lago exterior, foso o agua profunda; falta probar `kRiver` correcto y contexto exterior real. |
+| `kLair` | Azul violáceo oscuro y translúcido. | Sin lecho propio; adoquines morados y luz cálida al fondo siguen visibles. Contorno oscuro irregular. | Candidato a piscina de cámara oscura o agua poco profunda de guarida. |
+
+Las seis muestran continuidad interior, variación de profundidad/color y reflejos que antes no podían evaluarse. Las
+superficies opacas de `kPool`/`kMoat` ocultan el pavimento; las cuatro restantes permiten verlo. La diferencia coincide
+con `has_bed` y con la composición descrita en 3.3. Las instantáneas demuestran el aspecto en luz neutra; no miden por
+sí solas velocidad de animación, comportamiento con oleaje, cambios de cámara, noche, luces móviles ni integración
+en una habitación jugable completa.
+
+`kRiver` exterior no se incluyó en esta campaña de seis y sus capturas anteriores quedan invalidadas. Sigue siendo
+candidato pendiente de una prueba con los GID corregidos. `kMoat` es ahora una alternativa visual fuerte para agua
+exterior profunda, pero no se convierte en equivalencia por parecerse al azul de ALttP.
+
+### Límites y estado
+
+- `visual_verified=false` y `gameplay_verified=false` para todos. Se ha superado la validación técnica de que el
+  render nativo recibe y pinta agua real; falta el conjunto de evidencia requerido para promocionar una receta.
+- `0x08` sigue siendo `deep_water/swim_only` y `0x09`, `shallow_water/walkable`. No se implementó nado ni se cambió
+  la transitabilidad. Los estilos se proponen desde su aspecto, no desde su colisión inexistente.
+- Siguen pendientes las uniones y combinaciones exteriores con los GID corregidos, `kRiver`, contextos de cámara y
+  luz, animación observada y la adaptación jugable posterior.
+
 ## Adaptador y límites
 
 `doib_adapter.py` 1.6 y `terrain_catalog.py` 1.3 describen la familia como `PARCIAL`, con `visual_verified=false` y
@@ -422,7 +512,7 @@ tendrá sentido discutir una adaptación en `Water`/`Relief`; nunca en `Kinds`, 
 emite `native_maps={}`, `native_instances=[]` y `native_colliders=[]`. El bloqueo no se debe a que falte reconocer
 el agua, sino a que todavía no existe una receta exterior visual y jugablemente equivalente.
 
-La fase no se declara cerrada. Los estilos ya están observados, pero falta conseguir una representación exterior y
-de piscina que no arrastre vegetación ni quede dominada por el pavimento, reglas cerradas para todas las uniones y
-sustratos, precedencia con caminos y, en una fase posterior, la adaptación de `swim_only`, del objeto o capacidad y
-de sus estados de progresión.
+La representación nativa ya está demostrada con los GID corregidos. La fase no se declara cerrada porque faltan
+`kRiver` exterior con datos válidos, reglas cerradas para todas las uniones y sustratos, precedencia con caminos,
+evidencia de animación y contexto de cámara, promoción formal de recetas visuales y, en una fase posterior, la
+adaptación de `swim_only`, del objeto o capacidad y de sus estados de progresión.

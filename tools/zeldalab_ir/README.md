@@ -22,10 +22,10 @@ La matriz completa de escenarios, coordenadas, piezas, sustratos y resultados es
 [`INFORME-VERIFICACION-CAMINOS.md`](INFORME-VERIFICACION-CAMINOS.md).
 El agua y las orillas se investigan aparte en [`INFORME-VERIFICACION-AGUA.md`](INFORME-VERIFICACION-AGUA.md):
 la familia nativa queda `PARCIAL`, sin `visual_verified` ni `gameplay_verified`, y no se convierte.
-La campaña 3.2 comparó `kPool`, `kTemple`, `kSewer`, `kPrison`, `kMoat` y `kLair` con controles, pero la revisión
-3.3 halló que el relleno interior del laboratorio usaba por error GID de césped de filas 86–87. Sólo los ribetes eran
-agua. El informe explica el fallo y invalida la explicación anterior de 3.2; todos siguen siendo candidatos sin
-`visual_verified` ni `gameplay_verified`.
+La revisión 3.3 halló que la campaña 3.2 usaba por error GID de césped de filas 86–87 en el interior. La fase 3.4
+corrigió ese generador y repitió los seis pares control/agua: `--kinds` clasifica ahora toda la superficie como
+`liquid` y no aparecen plantas dentro. Los estilos siguen siendo candidatos visuales sin `visual_verified` ni
+`gameplay_verified`; `kRiver` exterior queda pendiente con los GID corregidos.
 
 `ZELDA_LAB_CLEAN_ROOM` activa el laboratorio propio: una entrada nueva en `global.Level.Rooms`, mapas vacíos y
 sólo el terreno nativo indicado, antes de que el renderizador HD-2D construya el primer modelo. No reutiliza el
@@ -142,4 +142,4 @@ Comprueba coordenadas, dimensiones, los veinticuatro atributos de `0x2C` más `0
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
 bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
 las fuentes nativas y que el agua `PARCIAL`, con equivalencia visual y jugable pendientes, nunca llegue a un plan
-parcial. Las 36 pruebas también cubren ambos tipos de agua, los siete estilos candidatos, `water_access`, las recetas de caminos y la política de datos.
+parcial. Las 37 pruebas también cubren ambos tipos de agua, los siete estilos candidatos, la regresión de filas de agua del laboratorio, `water_access`, las recetas de caminos y la política de datos.

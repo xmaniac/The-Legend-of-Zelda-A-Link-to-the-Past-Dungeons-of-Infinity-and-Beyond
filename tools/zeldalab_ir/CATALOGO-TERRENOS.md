@@ -180,8 +180,8 @@ pieza necesita otra, el plan queda bloqueado sin emitir mapas parciales.
 
 | Familia | Dónde aparece | Coordenadas o GID | Qué resuelve | Qué falta |
 |---|---|---|---|---|
-| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Máscara nativa reconocida por `Sheet::liquid` como `Liquid::kBlue` | La campaña 3.2 colocó césped por error en el interior; hay que corregir GML y repetir capturas antes de juzgar la lámina |
-| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores; los doce bordes sí se escribieron correctamente y fueron los únicos líquidos de `water-*` | La evidencia actual sólo cubre ribetes; forma completa de la lámina y uniones siguen `visual_verified=false` |
+| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Máscara nativa reconocida por `Sheet::liquid` como `Liquid::kBlue`; con GML corregido cubre todo el interior en la campaña 3.4 | `visual_verified=false` como receta Zelda: falta cerrar animación, contexto y uniones; `kRiver` exterior sigue pendiente |
+| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores; los bordes 3.4 forman ribetes continuos alrededor de seis superficies completas | Formas irregulares y uniones requieren más casos; sin colisión ni `gameplay_verified` |
 | Setos del pueblo | `Sheet::kBlocks`, comentario *Village: hedges* | `(40,76)`, 5 × 6: cinco de vista superior y una fila frontal | Arte nativo de follaje recortado | Cuerpo físico, huella y estados entero, levantado o destruido |
 | Árboles del pueblo | `Sheet::kBlocks`, bloque `(93,76)`, 8 × 10 | GID `11.949…13.360` como rectángulo de arte | Familia de árboles y hojas reconocida por `Matter::kLeaves` | Selección de variante, escala, tronco y colisión por huella |
 | Arquitectura y relieve | `Sheet::wall_kind`, `kHouseWalls`; `RoomBuilder` | Rectángulo de arte `(101,76)`, 17 × 18; muros y relieve sin GID único | Casas, muros y volúmenes nativos | Clasificar cada masa `01/02`, su planta, altura, huecos y material |
@@ -213,10 +213,13 @@ estilos; el interior fue suelo con meadow procedural, motivo por el que `--kinds
 La explicación anterior que culpaba a `kRiver`, `FreePools` o la composición del agua queda invalidada. El informe
 [INFORME-VERIFICACION-AGUA.md](INFORME-VERIFICACION-AGUA.md) contiene el trazado completo y la corrección necesaria.
 
-La campaña 3.2 sigue sirviendo como evidencia de los **ribetes** de `kPool`, `kTemple`, `kSewer`, `kPrison`, `kMoat`
-y `kLair` en sus estilos seleccionados, pero no como comparación de superficies completas. Ninguno se promociona:
-`visual_verified=false`, `gameplay_verified=false`. DoIB no aporta aún `swim_only`; Link atraviesa los ribetes porque
-no crean `oWall`. El adaptador 1.6 rechaza `0x08` y `0x09`, conserva `water_access` y no emite mapas.
+La fase 3.4 corrigió una sola línea GML, recompiló una vez y repitió los doce procesos. `--kinds` clasifica ahora
+todo el rectángulo como `liquid`, sin `ground` ni `plant` en el interior. `kPool` y `kMoat`, con lecho propio, dan
+superficies azules más profundas y opacas; `kTemple`, `kSewer`, `kPrison` y `kLair`, sin lecho propio, dejan ver el
+pavimento con distinta transparencia. Son candidatos visuales fuertes para piscina profunda, agua somera, canal y
+foso, pero ninguno se promociona: `visual_verified=false`, `gameplay_verified=false`. `kRiver` exterior se vuelve a
+probar con los GID corregidos. DoIB no aporta aún `swim_only`; el adaptador 1.6 rechaza `0x08` y `0x09`, conserva
+`water_access` y no emite mapas.
 
 ## 5. Transiciones y problemas abiertos
 
@@ -251,7 +254,7 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Hay 36 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+Hay 37 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
 hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
 extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta y
 que ningún plan bloqueado emita mapas parciales. Otras dos pruebas

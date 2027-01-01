@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
 from doib_adapter import RECIPES, plan
 from terrain_catalog import CATALOG, SHEET_COLUMNS, STATUSES, gid, status_counts, validate_catalog
@@ -107,8 +108,15 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(styles["kRiver"]["status"], "PARCIAL")
         expected_floors = {"kPool": 1, "kTemple": 9, "kSewer": 5, "kPrison": 3, "kMoat": 0, "kLair": 11}
         self.assertEqual({name: styles[name]["lab_floor"] for name in expected_floors}, expected_floors)
-        self.assertTrue(all(style["rendered"] for style in styles.values()))
+        self.assertFalse(styles["kRiver"]["rendered"])
+        self.assertTrue(all(style["rendered"] for name, style in styles.items() if name != "kRiver"))
         self.assertTrue(all(style["status"] == "IDENTIFICADO" for name, style in styles.items() if name != "kRiver"))
+
+    def test_lab_water_fill_uses_the_native_interior_rows_only(self):
+        source = (Path(__file__).resolve().parents[2] / "game/scripts/NovaZeldaLabCleanRoom.gml").read_text(encoding="utf-8")
+        self.assertIn("GetTileID(86 + (_x mod 2), (((_room.y div 8) + _y) mod 2))", source)
+        self.assertNotIn("GetTileID(86 + (_x mod 2), 86 +", source)
+        self.assertEqual([row * 156 + column for row in (0, 1) for column in (86, 87)], [86, 87, 242, 243])
 
 
 if __name__ == "__main__":
