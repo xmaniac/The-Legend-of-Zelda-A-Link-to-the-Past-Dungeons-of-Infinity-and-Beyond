@@ -11,6 +11,7 @@ import collections
 import json
 import sys
 
+from terrain_catalog import CATALOG, validate_catalog
 from zeldalab_ir import ContractError, digest, validate
 
 
@@ -39,37 +40,38 @@ RECIPES = {
     },
 }
 
-UNRESOLVED = {
-    "floor.ordinary": "0x00 and 0x48 are both walkable floor; the original attribute alone does not distinguish grass from earth, so an explicit reference annotation is required.",
-    "water.deep": "DoIB has native Water and TMID_Water_* layers, but the complete GID pattern, depths and bank pieces for this geometry have not been established or tested.",
-    "solid.architecture_or_rock": "code 0x01/0x02 is a solid but can belong to different native wall, slope or prop material families.",
-    "obstacle.woodland": "the original woodland collision has no verified native tree/hedge form and collision pair.",
-    "obstacle.interactive_foliage": "the original interactive foliage needs a native prop, its art identity and interaction; a wall alone is insufficient.",
-    "obstacle.round_stone": "the original round stones need a native prop and round collision; a rectangular oWall would not preserve the footprint.",
-    "grade.slope_directional": "DoIB's native relief reads heights and slopes from specific native tile patterns; no tested pattern reproduces these directional Triforge codes.",
-    "grade.ledge_directional": "the direction belongs to the original cliff edge; a native ledge recipe and its collision/one-way movement have not been established.",
-}
+validate_catalog()
+
+
+def _unresolved(item):
+    """Return the catalog status and reason for a cell that has no enabled recipe."""
+    entry = CATALOG[int(item["source_attribute"], 16)]
+    reason = entry["summary"]
+    if item["semantic"] == "floor.ordinary":
+        reason = ("0x00 y 0x48 son piso transitable; el atributo no distingue cesped, tierra o camino. "
+                  "Se necesita una anotacion visual explicita y, para caminos o bordes dentro de una celda, una receta que todavia no existe.")
+    return entry["status"], reason
 
 
 def plan(document):
     cells = validate(document)
-    rejected = collections.Counter()
-    examples = {}
     maps = collections.OrderedDict()
     for recipe in RECIPES.values():
         for layer in recipe["layers"]:
             maps.setdefault(layer["map"], {"tmid": layer["tmid"], "writes": []})
     mapped = 0
+    rejected_items = {}
     for item in cells:
         semantic = item["semantic"]
         material = item.get("visual_material")
         recipe = RECIPES.get((semantic, material))
         if recipe is None:
             label = semantic + (" / " + material if material else " / no visual evidence")
-            rejected[label] += 1
-            examples.setdefault(label, [])
-            if len(examples[label]) < 4:
-                examples[label].append({"local": item["local"], "source_attribute": item["source_attribute"]})
+            status, reason = _unresolved(item)
+            rejected_items.setdefault(label, {"semantic": label, "cells": 0, "status": status, "reason": reason, "examples": []})
+            rejected_items[label]["cells"] += 1
+            if len(rejected_items[label]["examples"]) < 4:
+                rejected_items[label]["examples"].append({"local": item["local"], "source_attribute": item["source_attribute"]})
             continue
         mapped += 1
         local = item["local"]
@@ -78,9 +80,10 @@ def plan(document):
             maps[layer["map"]]["writes"].append({"local": local, "gid": layer["pattern"][phase_y][phase_x]})
     maps = collections.OrderedDict((name, value) for name, value in maps.items() if value["writes"])
     result = {
-        "adapter_contract": "zlab-ir-to-doib/1.2",
+        "adapter_contract": "zlab-ir-to-doib/1.3",
+        "terrain_catalog": "zlab-terrain-catalog/1.0",
         "ir_digest": digest(document),
-        "status": "ready" if not rejected else "blocked",
+        "status": "ready" if not rejected_items else "blocked",
         "cells": len(cells),
         "mapped_cells": mapped,
         "native_room": {"origin": [256, 512], "size": [512, 512], "local_to_native": "native = room.origin + ir.local"},
@@ -89,10 +92,7 @@ def plan(document):
         "native_colliders": [],
         "recipes": {recipe["name"]: {"layers": recipe["layers"], "collision": recipe["collision"], "evidence": recipe["evidence"]}
                     for recipe in RECIPES.values()},
-        "rejected": [
-            {"semantic": name, "cells": count, "reason": UNRESOLVED.get(name, "no verified native correspondence"), "examples": examples[name]}
-            for name, count in sorted(rejected.items())
-        ],
+        "rejected": [rejected_items[name] for name in sorted(rejected_items)],
     }
     return result
 

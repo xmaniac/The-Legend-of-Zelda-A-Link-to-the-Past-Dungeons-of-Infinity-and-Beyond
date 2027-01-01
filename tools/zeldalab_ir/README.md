@@ -10,6 +10,11 @@ suelo, tierra y hierba, verificadas con capturas de `beyond.exe`. Solo transform
 anotación visual sea `earth` o `grass`; el resto se rechaza y hace que el plan quede bloqueado. No inventa GID ni
 convierte un atributo sin evidencia visual en suelo.
 
+El catálogo completo de los 24 atributos de `LinksHouse (0x2C)`, sus contextos, direcciones y posibles familias
+nativas está en [`terrain_catalog.py`](terrain_catalog.py) y se explica en
+[`CATALOGO-TERRENOS.md`](CATALOGO-TERRENOS.md). El adaptador consulta ese catálogo: un caso `IDENTIFICADA` o
+`PARCIAL` sigue bloqueado, con su estado explicado en `rejected`; sólo las recetas `VERIFICADA` se habilitan.
+
 La prueba visual usa el mapa `TMID_Floor_Lower` de una sala residencial nativa y el renderizador HD-2D original.
 Los objetos decorativos que ya formaban parte de aquella sala pueden seguir apareciendo alrededor de la ventana:
 son una limitación de ese arnés de pruebas, no parte de las recetas. Una habitación nativa nueva y vacía queda
@@ -23,6 +28,7 @@ Desde la raíz de `Dungeons-of-Infinity-ZeldaLab`:
 python -B tools/zeldalab_ir/triforge_extractor.py PROBE.json salida.ir.json --at 384 336 --size 32 32 --visual-map mapa_visual.json
 python -B tools/zeldalab_ir/doib_adapter.py salida.ir.json --plan plan.json
 python -B -m unittest discover -s tools/zeldalab_ir -p "test_*.py"
+python -B tools/zeldalab_ir/terrain_catalog.py
 ```
 
 El segundo comando devuelve cero cuando todas las celdas tienen receta y tres cuando el plan queda bloqueado.
@@ -89,7 +95,9 @@ motivo concreto. Tampoco emite mapas, instancias ni colliders parciales.
 
 ## Pruebas
 
-`test_contract.py` usa únicamente la biblioteca estándar y datos sintéticos; no copia la rejilla original al repo.
+`test_contract.py` y `test_catalog.py` usan únicamente la biblioteca estándar y datos sintéticos; no copian la
+rejilla original al repo.
 Comprueba coordenadas, dimensiones, los veinticuatro códigos clasificados, bits direccionales, colisiones, rechazo de
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
-bloqueado no emita nada.
+bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
+las fuentes nativas y que una familia sólo identificada, como el agua, nunca llegue a un plan parcial.
