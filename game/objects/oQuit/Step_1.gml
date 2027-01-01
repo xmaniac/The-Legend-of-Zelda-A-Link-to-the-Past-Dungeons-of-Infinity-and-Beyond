@@ -1,10 +1,12 @@
 if(global.NovaOpenGame != undefined && !NovaOpen_Depart()) exit;
 
-audio_stop_all();
-NovaTell_Quit(QuitTo);
+var _LabRestart = global.ZeldaLabMode && QuitTo == 0; // the laboratory starts its own contained run again
 
-if(QuitTo == 0) User_DelSaveData(); //another run begins
-if(QuitTo == 0 || !NovaTrail_Kept()){
+audio_stop_all();
+if(!_LabRestart) NovaTell_Quit(QuitTo);
+
+if(QuitTo == 0 && !_LabRestart) User_DelSaveData(); //another run begins
+if(!_LabRestart && (QuitTo == 0 || !NovaTrail_Kept())){
 	NovaStairs_End(, NovaSaved_IsOnlyHere(global.UserIndex));
 	User_SaveStats();
 }
@@ -23,6 +25,10 @@ gc_collect();
 
 global.SaveLevel = false;
 if(global.NovaOpenGame != undefined) NovaOpen_Finish();
+if(_LabRestart){
+	global.ZeldaLabStart = true;
+	global.Continue = false;
+}
 
 switch(QuitTo){
 	case 0:

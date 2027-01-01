@@ -3777,6 +3777,11 @@ msgid "Begin again on floor 1 with the same hero, gear and challenges. This adve
 msgstr "להתחיל שוב בקומה 1 עם אותו גיבור, אותו ציוד ואותם אתגרים. ההרפתקה הזאת תסתיים."
 
 #. Below the picture of the hero stands what the row does.
+msgctxt "menus.pause.help.start_over.zelda_lab"
+msgid "Return to the start of this Zelda Lab run."
+msgstr "לחזור לתחילת ההרצה הזאת של Zelda Lab."
+
+#. Below the picture of the hero stands what the row does.
 msgctxt "menus.pause.help.keys"
 msgid "Check or change your keys."
 msgstr "לראות או לשנות את המקשים שלך."
@@ -3850,6 +3855,11 @@ msgstr "ההרפתקה הזאת תסתיים, והשמירה שלה תימחק. 
 msgctxt "menus.pause.start_over.detail"
 msgid "This adventure ends. You begin again on floor 1."
 msgstr "ההרפתקה הזאת תסתיים. מתחילים שוב בקומה 1."
+
+#. The pause menu.
+msgctxt "menus.pause.start_over.zelda_lab"
+msgid "This Zelda Lab run restarts from its initial state. Your DoIB adventure is not changed."
+msgstr "ההרצה הזאת של Zelda Lab מתחילה מחדש ממצבה הראשוני. ההרפתקה שלך ב-DoIB לא משתנה."
 
 msgctxt "menus.custom_challenges"
 msgid "Custom challenges"

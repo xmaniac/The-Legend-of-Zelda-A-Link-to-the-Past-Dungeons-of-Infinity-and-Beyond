@@ -296,7 +296,7 @@ function NovaPause_Help() {
         case NovaPauseRow.Resume: return Say("menus.pause.help.resume");
         case NovaPauseRow.Options: return Say("menus.pause.help.options");
         case NovaPauseRow.Controls: return input_profile_get() == "keyboard" ? Say("menus.pause.help.keys") : Say("menus.pause.help.buttons");
-        case NovaPauseRow.StartOver: return Say("menus.pause.help.start_over");
+        case NovaPauseRow.StartOver: return Say(global.ZeldaLabMode ? "menus.pause.help.start_over.zelda_lab" : "menus.pause.help.start_over");
         case NovaPauseRow.QuitTitle: return NovaPause_WhatIsLost(false);
         case NovaPauseRow.QuitDesktop: return NovaWords_Then(Say("menus.pause.help.quit"), NovaPause_WhatIsLost(true));
         case NovaPauseRow.Code: return Say("together.code_detail");
@@ -341,7 +341,7 @@ function NovaPause_DrawQuestion() {
         var pair_question = Focus == NovaPauseRow.Leave ? Say("together.leave_question") : Say("together.goodbye_question", {name: beyond_net_friend()});
         NovaMenu_Dialog(pair_question, NovaPause_Help(), DialogFocus, Say("menus.yes"), Say("menus.no"));
     } else if (Focus == NovaPauseRow.Part) NovaMenu_Dialog(beyond_party_now() == 0 ? Say("menus.pause.alone.ask") : Say("menus.pause.part.ask"), NovaPause_WhoParts(), DialogFocus, NovaPause_Name(Focus));
-    else if (Focus == NovaPauseRow.StartOver) NovaMenu_Dialog(Say("menus.pause.start_over"), (global.NovaExplorer || NovaPause_IsSaved()) ? Say("menus.pause.start_over.saved") : Say("menus.pause.start_over.detail"), DialogFocus, Say("menus.pause.rows.4"));
+    else if (Focus == NovaPauseRow.StartOver) NovaMenu_Dialog(Say("menus.pause.start_over"), global.ZeldaLabMode ? Say("menus.pause.start_over.zelda_lab") : ((global.NovaExplorer || NovaPause_IsSaved()) ? Say("menus.pause.start_over.saved") : Say("menus.pause.start_over.detail")), DialogFocus, Say("menus.pause.rows.4"));
     else NovaMenu_Dialog(Focus == NovaPauseRow.QuitTitle ? Say("menus.pause.to_title") : Say("menus.pause.quit"), NovaPause_WhatIsLost(Focus == NovaPauseRow.QuitDesktop), DialogFocus, Say("menus.pause.quit.yes"));
 }
 

@@ -87,8 +87,9 @@ function NovaUI_Init() {
     ui.serif = font_add_letters(sNovaSerif, -20);
     ui.kerning = NovaUI_Kerning(NovaUI_SerifPairs());
     ui.heading = {letters: ui.serif, kerning: ui.kerning, bold: 0.12, shades: 1, drop: 0.03, known: {}};
-    // Thin letters get lost over a picture. So these are a little bolder, and the shade lies all round them
-    ui.smooth_letters = {letters: font_add_letters(sNovaSans, -20), kerning: NovaUI_Kerning(NovaUI_SansPairs()), bold: 0.3, shades: 2, drop: 0, known: {}};
+    // Thin letters get lost over a picture. So these are a little bolder, lie in a shade all round them, and keep
+    // a touch more air between their strokes so cream body text stays readable over dark glass.
+    ui.smooth_letters = {letters: font_add_letters(sNovaSans, -18), kerning: NovaUI_Kerning(NovaUI_SansPairs()), bold: 0.3, shades: 2, drop: 0, known: {}};
     NovaUI_Uniforms(ui);
     // glass: colour and opacity. line: the same. shape: cut of the corners, distance of the line from the edge, its width, reach of the
     // shade. shade: opacity, how far down it falls, opacity of the weave, light along the line. sheen: light from above

@@ -3794,6 +3794,11 @@ msgid "Begin again on floor 1 with the same hero, gear and challenges. This adve
 msgstr "Começar de novo no andar 1 com o mesmo herói, equipamento e desafios. Esta aventura termina."
 
 #. Below the picture of the hero stands what the row does.
+msgctxt "menus.pause.help.start_over.zelda_lab"
+msgid "Return to the start of this Zelda Lab run."
+msgstr "Voltar ao início desta partida do Zelda Lab."
+
+#. Below the picture of the hero stands what the row does.
 msgctxt "menus.pause.help.keys"
 msgid "Check or change your keys."
 msgstr "Ver ou mudar as suas teclas."
@@ -3867,6 +3872,11 @@ msgstr "Esta aventura termina, junto com o que foi salvo. Você começa de novo 
 msgctxt "menus.pause.start_over.detail"
 msgid "This adventure ends. You begin again on floor 1."
 msgstr "Esta aventura termina. Você começa de novo no andar 1."
+
+#. The pause menu.
+msgctxt "menus.pause.start_over.zelda_lab"
+msgid "This Zelda Lab run restarts from its initial state. Your DoIB adventure is not changed."
+msgstr "Esta partida do Zelda Lab recomeça do estado inicial. Sua aventura de DoIB não é alterada."
 
 msgctxt "menus.custom_challenges"
 msgid "Custom challenges"
