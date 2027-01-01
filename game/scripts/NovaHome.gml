@@ -19,8 +19,11 @@ function NovaHome_Free() {
 function NovaHome_Layout() {
     var free = NovaHome_Free(), high = free[1] - free[0], more = high - 300, width = 168 + 0.29 * min(more, 280), above = 7 + 0.1 * min(more, 500);
     // With a save, network play and Quit there is a seventh row. Take its space from the gap below the logo.
+    // Zelda Lab can be the eighth; share the height of seven rows so it never pushes a normal option away.
     var count = max(6, array_length(NovaMenu_HomeRows()));
-    var step = 26 + 0.03 * min(more, 300), rows = count * step, fingers = 4.77 * NovaTouch_Finger() / global.NovaScreen.scale;
+    var step = 26 + 0.03 * min(more, 300);
+    if (count > 7) step *= 7 / count;
+    var rows = count * step, fingers = 4.77 * NovaTouch_Finger() / global.NovaScreen.scale;
     // On the glass of a phone each row is as high as a finger, and the name leaves them their room
     if (fingers > rows) {
         if (more > 0) above = 4;

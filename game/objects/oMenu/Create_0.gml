@@ -55,6 +55,9 @@ global.LinkCharacterIndex = 0;
 
 NovaChallenges_Apply(NovaChallenges_None());
 
+// The experimental build chooses Zelda Lab from the home menu, also for a new profile.
+// DoIB normally starts its first adventure without showing that page.
+global.NovaFirst = false;
 NovaMenu_Init();
 
 // Development-only fast entry for reproducible captures. Normal players choose the laboratory row in the menu.
