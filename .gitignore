@@ -18,3 +18,45 @@ Saves/
 *.jks
 *.keystore
 *.p12
+
+# Original games, extracted data and other local media that must not be committed
+*.sfc
+*.smc
+*.fig
+*.swc
+*.gd3
+*.gd7
+*.dx2
+*.bsx
+*.rom
+*.dat
+*.bin
+*.sav
+*.save
+*.state
+
+# Compiled objects and native binaries made by local builds
+*.a
+*.o
+*.obj
+*.lo
+*.la
+*.lib
+*.dll
+*.so
+*.dylib
+*.pdb
+*.ilk
+*.class
+*.pyc
+*.pyo
+
+# Local tools, logs and private configuration
+.vs/
+.idea/
+*.user
+*.log
+*.tmp
+.env
+.env.*
+!.env.example

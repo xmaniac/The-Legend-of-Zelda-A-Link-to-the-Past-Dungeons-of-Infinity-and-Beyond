@@ -10,6 +10,7 @@ function Menu_StartGame(){
 }
 
 function Menu_ContinueGame(){
+	global.ZeldaLabStart = false;
 	audio_stop_all();
 	audio_play_sound(Sound_TextDone, 1, false);
 	global.SaveLevel = true;

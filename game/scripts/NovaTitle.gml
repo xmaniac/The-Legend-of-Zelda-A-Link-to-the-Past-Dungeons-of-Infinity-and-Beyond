@@ -107,6 +107,12 @@ function NovaTitle_Init() {
 function NovaTitle_Waiting(time) { return time == global.NovaTitle_Course.opens - 1 && !PlaceIsThere; }
 
 function NovaTitle_Step() {
+    // Development-only direct path: enter the menu on the first title step, where the laboratory row is chosen.
+    if (environment_get_variable("ZELDA_LAB_AUTOSTART") == "1") {
+        global.NovaFirst = false;
+        room_goto_next();
+        exit;
+    }
     if (global.NovaFirst) NovaParty_Listen();
     AltTabCheck();
     // Started for the benchmark, which begins in the menu

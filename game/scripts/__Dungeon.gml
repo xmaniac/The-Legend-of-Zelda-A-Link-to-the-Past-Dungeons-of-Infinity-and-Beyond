@@ -898,7 +898,10 @@ function Dungeon_InitLevel(_LevelIndex){
 			SpawnBoss(_RoomIndex);
 		}
 
-		var SpawnedSpecialObs = Dungeon_Draw_SpecialObjs(_RoomIndex);
+		// The laboratory uses the authored contents of its house template. Do not apply this dungeon plan's
+		// random special-object and retry rules to that one room.
+		var _LabHouse = global.ZeldaLabStart && _RoomIndex == global.Level.RoomIndex_Entrance;
+		var SpawnedSpecialObs = _LabHouse ? true : Dungeon_Draw_SpecialObjs(_RoomIndex);
 
 		if(!DEBUG && !SpawnedSpecialObs){
 

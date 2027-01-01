@@ -1,6 +1,9 @@
 NovaTrail_Begin();
 global.Paused = false;
 
+var _ZeldaLabStart = global.ZeldaLabStart && !global.Continue;
+global.ZeldaLabMode = _ZeldaLabStart;
+
 global.MenuInst = noone;
 
 global.DisableMenus = false;
@@ -50,14 +53,19 @@ if(NovaStairs_Goes()){
 	Dungeon_InitSaveLevel(global.ContinueLevel);
 	oRender.FadeIn();
 }else{
-	if(DEBUG){
+	if(_ZeldaLabStart){
+		// The village tileset supplies the authored walls, floor and furniture of the residential house.
+		Dungeon_InitLevel(DungeonLevel.Village);
+		NovaZeldaLab_Prepare();
+	}else if(DEBUG){
 		Dungeon_InitLevel(DungeonLevel.Aghanim2);
 	}else{
 		Dungeon_InitLevel(DungeonLevel.Start);
 	}
 }
 
-if(!DEBUG && !_Continues) User_DelSaveData(); //a new run takes the place of the saved one, which stays otherwise until the next Save Tent or its end
+if(!DEBUG && !_Continues && !_ZeldaLabStart) User_DelSaveData(); //the experimental scene leaves the player's DoIB save alone
+if(_ZeldaLabStart) global.ZeldaLabStart = false;
 
 
 

@@ -57,6 +57,13 @@ NovaChallenges_Apply(NovaChallenges_None());
 
 NovaMenu_Init();
 
+// Development-only fast entry for reproducible captures. Normal players choose the laboratory row in the menu.
+if(environment_get_variable("ZELDA_LAB_AUTOSTART") == "1"){
+	global.NovaFirst = false;
+	Page = "home";
+	NovaZeldaLab_Begin();
+}
+
 depth = -100;
 
 //The very first adventure begins without a menu

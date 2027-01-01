@@ -63,6 +63,8 @@ function Data_InitGlobals(){
 	global.Continue = false;
 	global.SaveLevel = false;
 	global.ContinueLevel = 0;
+	global.ZeldaLabStart = false;
+	global.ZeldaLabMode = false;
 
 	global.CrashSoundID = 0;
 

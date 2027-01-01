@@ -131,6 +131,8 @@ function NovaMenu_HomeRows() {
     array_push(rows, "options");
     if (beyond_can_quit()) array_push(rows, "quit");
     if (is_struct(NovaSave_Of(global.UserIndex))) array_insert(rows, 0, "continue");
+    // Experimental entry. It sits beside New adventure and never replaces or loads its save.
+    array_insert(rows, 1, "zelda");
     return rows;
 }
 
@@ -196,8 +198,9 @@ function NovaMenu_Confirm() {
     switch (Page) {
         case "home":
             switch (NovaMenu_HomeRows()[Focus]) {
-                case "continue": NovaMenu_Continue(); break;
-                case "new": NovaSetup_Open(); break;
+                case "continue": global.ZeldaLabStart = false; NovaMenu_Continue(); break;
+                case "new": global.ZeldaLabStart = false; NovaSetup_Open(); break;
+                case "zelda": NovaZeldaLab_Begin(); break;
                 case "player": NovaMenu_Go("players", NovaPlayers_RowOf(global.UserIndex)); break;
                 case "couch":
                     NovaMenu_Go("together", 0);
@@ -402,6 +405,7 @@ function NovaHome_RowName(row) {
     switch (row) {
         case "continue": return Say("menus.home.continue");
         case "new": return Say("menus.home.new");
+        case "zelda": return "Zelda lab: A Link to the Past";
         case "player": return Say("menus.home.player");
         case "couch": return Say("together.couch");
         case "network": return NovaTogether_Title();
