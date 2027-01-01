@@ -11,8 +11,10 @@ import json
 
 IR_VERSION = "zlab-ir/1.0"
 CELL_PIXELS = 8
-VISUAL_MATERIALS = {None, "water", "earth", "grass", "path_on_grass", "path_on_earth", "path_start_on_grass"}
-ANNOTATED_MATERIALS = {"earth", "grass", "path_on_grass", "path_on_earth", "path_start_on_grass"}
+VISUAL_MATERIALS = {None, "water", "earth", "grass", "path_on_earth", "path_on_grass", "path_start_on_grass",
+                    "path_start_on_earth", "path_ribbon_on_grass", "path_ribbon_on_earth"}
+ANNOTATED_MATERIALS = {"earth", "grass", "path_on_earth", "path_on_grass", "path_start_on_grass",
+                        "path_start_on_earth", "path_ribbon_on_grass", "path_ribbon_on_earth"}
 
 
 class ContractError(ValueError):

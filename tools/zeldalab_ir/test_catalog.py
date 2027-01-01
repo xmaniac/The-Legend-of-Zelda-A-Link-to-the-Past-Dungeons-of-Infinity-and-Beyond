@@ -72,7 +72,7 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(statuses["obstacle.round_stone / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(statuses["grade.slope_directional / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(statuses["grade.ledge_directional / no visual evidence"], "DESCONOCIDA")
-        self.assertEqual(result["terrain_catalog"], "zlab-terrain-catalog/1.1")
+        self.assertEqual(result["terrain_catalog"], "zlab-terrain-catalog/1.2")
 
     def test_water_annotation_never_leaks_an_unverified_gid_into_a_plan(self):
         document = make_document("water only", ORIGIN, {"x": 424, "y": 0, "width": 8, "height": 8}, [[0x08]])

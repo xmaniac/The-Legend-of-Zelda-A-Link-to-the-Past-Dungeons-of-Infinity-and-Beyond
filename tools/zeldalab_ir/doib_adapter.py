@@ -46,27 +46,33 @@ _PATH_COLUMNS = [37, 37, 36, 38, 37, 35, 39, 35, 39]
 _PATH_ROWS = [78, 77, 78, 78, 79, 76, 76, 77, 77]
 _PATH_EDGES = {
     35: {"N": (37, 76), "E": (39, 78), "S": (37, 80), "W": (35, 78),
-         "NW": (38, 80), "NE": (36, 80), "SW": (38, 76), "SE": (36, 76)},
+         "NW": (36, 77), "NE": (38, 77), "SW": (36, 79), "SE": (38, 79)},
     88: {"N": (90, 76), "E": (92, 78), "S": (90, 80), "W": (88, 78),
-         "NW": (91, 80), "NE": (89, 80), "SW": (91, 76), "SE": (89, 76)},
+         "NW": (89, 77), "NE": (91, 77), "SW": (89, 79), "SE": (91, 79)},
 }
-PATH_MATERIALS = ("path_on_grass", "path_on_earth", "path_start_on_grass")
+PATH_MATERIALS = ("path_on_earth", "path_start_on_grass")
+RIBBON_MATERIALS = ("path_ribbon_on_grass", "path_ribbon_on_earth")
 PATH_RECIPES = {
-    "path_on_grass": {
-        "name": "village.path.water-lower.35-76-on-grass", "family": 35, "substrate": "grass", "substrate_layer": _GRASS,
-        "collision": "walkable earth surface; the overlay creates no oWall",
-        "evidence": "clean laboratory: core, rounded rectangle, L and cross; beyond.exe captures with grass substrate",
-    },
     "path_on_earth": {
         "name": "village.path.water-lower.35-76-on-earth", "family": 35, "substrate": "earth", "substrate_layer": _EARTH,
         "collision": "walkable earth surface; the overlay creates no oWall",
-        "evidence": "clean laboratory: L over native garden earth; beyond.exe capture",
+        "evidence": "clean laboratory over garden earth: rectangle, L, cross, three-cell capped ribbon, two-cell capped ribbon and smooth diagonal; beyond.exe captures",
     },
     "path_start_on_grass": {
         "name": "start.path.water-lower.88-76-on-grass", "family": 88, "substrate": "grass", "substrate_layer": _GRASS,
         "collision": "walkable earth surface; the overlay creates no oWall",
-        "evidence": "clean laboratory: L over native meadow; beyond.exe capture. Not enabled over earth: green sawtooth fringe was observed there.",
+        "evidence": "clean laboratory over native meadow: rectangle, L, three-cell capped ribbon; beyond.exe captures. Two-cell ribbon leaves gaps and a diagonal is zigzag, so both are rejected.",
     },
+}
+RIBBON_RECIPES = {
+    "path_ribbon_on_grass": {"name": "interior.path.water-lower.35-76.on-grass", "substrate": "grass", "substrate_layer": _GRASS,
+                                "evidence": "one-cell straight ribbon over native meadow using only full interior variants; beyond.exe capture"},
+    "path_ribbon_on_earth": {"name": "interior.path.water-lower.35-76.on-earth", "substrate": "earth", "substrate_layer": _EARTH,
+                               "evidence": "one-cell straight ribbon over native garden earth using only full interior variants; beyond.exe capture"},
+}
+UNSUPPORTED_PATH_MATERIALS = {
+    "path_on_grass": ("PARCIAL", "family 35 is the soil-edge set (kGrowsSoilEdge); it renders over grass but is not the native grass pairing. Use path_start_on_grass."),
+    "path_start_on_earth": ("INCOMPATIBLE", "family 88 carries the green grass-edge art (kGrowsEdge); over earth it produces a green sawtooth fringe. Use path_on_earth."),
 }
 
 validate_catalog()
@@ -91,6 +97,10 @@ def _path_selection(item, material, cells_by_position):
 
     def at(c, r):
         return cells_by_position.get((c * 8, r * 8))
+
+    def is_path(c, r):
+        cell = at(c, r)
+        return cell is not None and cell.get("visual_material") in PATH_MATERIALS
 
     neighbours = {"N": at(column, row - 1), "E": at(column + 1, row), "S": at(column, row + 1), "W": at(column - 1, row)}
     if any(neighbour is None for neighbour in neighbours.values()):
@@ -118,8 +128,86 @@ def _path_selection(item, material, cells_by_position):
         pair = "".join(side for side in ("N", "E", "S", "W") if side in missing)
         adjacent = {"NW": "NW", "NE": "NE", "ES": "SE", "SW": "SW"}
         if pair in adjacent:
+            # At the free end of a vertical two- or three-cell ribbon, Edge2 is the near-vertical rounded
+            # shoulder. It is selected only when the next row has the same terminal run, so ordinary
+            # rectangle corners continue to use Edge1.
+            if pair in ("NW", "NE", "ES", "SW"):
+                start = column
+                while is_path(start - 1, row):
+                    start -= 1
+                end = column
+                while is_path(end + 1, row):
+                    end += 1
+                width = end - start + 1
+                top = "N" in missing
+                bottom = "S" in missing
+                shoulder = (pair in ("NW", "SW") and column == start) or (pair in ("NE", "ES") and column == end)
+                inward = row + 1 if top else row - 1
+                terminal = shoulder and width in (2, 3) and all(is_path(c, inward) for c in range(start, end + 1))
+                if terminal:
+                    if width == 2 and family == 88:
+                        return None, "INCOMPATIBLE", "the two-cell grass cap leaves repeated gaps; the verified grass ribbons are at least three cells wide"
+                    left = pair in ("NW", "SW")
+                    if family == 35:
+                        coordinates = (36 if left else 38, 76 if top else 80)
+                    else:
+                        coordinates = (89 if left else 91, 76 if top else 80)
+                    return coordinates, None, None
             return _PATH_EDGES[family][adjacent[pair]], None, None
+    if len(missing) == 3:
+        # The measured smooth diagonal is a three-cell ribbon shifted one cell per row. At either
+        # closed end one straight Edge3 side points into the ribbon; every other cell uses interior,
+        # straight or Edge1 pieces through the rules above.
+        only = [side for side in ("N", "E", "S", "W") if side not in missing]
+        diagonal = ((only == ["E"] and all(is_path(column + step, row + 1) for step in (1, 2, 3))) or
+                    (only == ["W"] and all(is_path(column - step, row - 1) for step in (1, 2, 3))))
+        if diagonal and family == 35:
+            return _PATH_EDGES[family]["W" if only == ["E"] else "E"], None, None
+        if diagonal:
+            return None, "INCOMPATIBLE", "the family-88 diagonal renders as a stair-stepped zigzag, not the verified smooth diagonal; use earth family 35 for that geometry"
     return None, "PARCIAL", "opposite, isolated or one-cell-thin path cases were not verified; they are not replaced by generic fill"
+
+
+def _ribbon_selection(item, material, cells_by_position):
+    """Interior-only straight ribbon. Its full tiles have square ends and no organic boundary."""
+    recipe = RIBBON_RECIPES[material]
+    local = item["local"]
+    column, row = local["x"] // 8, local["y"] // 8
+
+    def at(c, r):
+        return cells_by_position.get((c * 8, r * 8))
+
+    # Find the connected ribbon inside the window. A missing context at its edge is not guessed.
+    todo, component = [(column, row)], set()
+    while todo:
+        c, r = todo.pop()
+        if (c, r) in component:
+            continue
+        cell = at(c, r)
+        if cell is None:
+            return None, "PARCIAL", "a one-cell ribbon reaches the window boundary; include its complete component and a one-cell margin"
+        if cell.get("visual_material") != material:
+            continue
+        component.add((c, r))
+        todo.extend(((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)))
+    if len(component) < 2:
+        return None, "PARCIAL", "an isolated interior tile is not a verified path ribbon"
+    if len({c for c, _ in component}) != 1 and len({r for _, r in component}) != 1:
+        return None, "PARCIAL", "one-cell ribbons are verified only while straight; bends need a boundary recipe that the native interior tiles do not provide"
+
+    substrate = recipe["substrate"]
+    for c, r in component:
+        for dc in (-1, 0, 1):
+            for dr in (-1, 0, 1):
+                if dc == 0 and dr == 0:
+                    continue
+                neighbour = at(c + dc, r + dr)
+                if neighbour is None:
+                    return None, "PARCIAL", "the substrate around a one-cell ribbon is incomplete in the window"
+                if neighbour.get("visual_material") != material and neighbour.get("visual_material") != substrate:
+                    return None, "PARCIAL", "one-cell ribbons were verified only over one continuous {} substrate".format(substrate)
+    variant = (column + row * 2) % 9
+    return (_PATH_COLUMNS[variant], _PATH_ROWS[variant]), None, None
 
 
 def _add_write(maps, layer, local, tile):
@@ -142,11 +230,17 @@ def plan(document):
         recipe = RECIPES.get((semantic, material))
         if recipe is None:
             label = semantic + (" / " + material if material else " / no visual evidence")
-            if semantic == "floor.ordinary" and material in PATH_RECIPES:
-                coordinates, status, why = _path_selection(item, material, cells_by_position)
+            if semantic == "floor.ordinary" and (material in PATH_RECIPES or material in RIBBON_MATERIALS or material in UNSUPPORTED_PATH_MATERIALS):
+                if material in UNSUPPORTED_PATH_MATERIALS:
+                    status, why = UNSUPPORTED_PATH_MATERIALS[material]
+                    coordinates = None
+                elif material in RIBBON_MATERIALS:
+                    coordinates, status, why = _ribbon_selection(item, material, cells_by_position)
+                else:
+                    coordinates, status, why = _path_selection(item, material, cells_by_position)
                 if coordinates is not None:
                     mapped += 1
-                    substrate = PATH_RECIPES[material]["substrate_layer"]
+                    substrate = (RIBBON_RECIPES[material] if material in RIBBON_MATERIALS else PATH_RECIPES[material])["substrate_layer"]
                     phase_x, phase_y = (item["local"]["x"] // 8) & 1, (item["local"]["y"] // 8) & 1
                     _add_write(maps, substrate, item["local"], substrate["pattern"][phase_y][phase_x])
                     path_layer = {"map": "Water_Lower", "tmid": "TMID_Water_Lower"}
@@ -170,8 +264,8 @@ def plan(document):
             _add_write(maps, layer, local, layer["pattern"][phase_y][phase_x])
     maps = collections.OrderedDict((name, value) for name, value in maps.items() if value["writes"])
     result = {
-        "adapter_contract": "zlab-ir-to-doib/1.4",
-        "terrain_catalog": "zlab-terrain-catalog/1.1",
+        "adapter_contract": "zlab-ir-to-doib/1.5",
+        "terrain_catalog": "zlab-terrain-catalog/1.2",
         "ir_digest": digest(document),
         "status": "ready" if not rejected_items else "blocked",
         "cells": len(cells),
@@ -187,7 +281,10 @@ def plan(document):
              for recipe in RECIPES.values()] +
             [(recipe["name"], {"layer": {"map": "Water_Lower", "tmid": "TMID_Water_Lower"}, "family": recipe["family"],
               "substrate": recipe["substrate"], "collision": recipe["collision"], "evidence": recipe["evidence"]})
-             for recipe in PATH_RECIPES.values()]
+             for recipe in PATH_RECIPES.values()] +
+            [(recipe["name"], {"layer": {"map": "Water_Lower", "tmid": "TMID_Water_Lower"}, "family": 35,
+              "substrate": recipe["substrate"], "geometry": "straight interior-only ribbon", "evidence": recipe["evidence"]})
+             for recipe in RIBBON_RECIPES.values()]
         ),
         "rejected": [rejected_items[name] for name in sorted(rejected_items)],
     }

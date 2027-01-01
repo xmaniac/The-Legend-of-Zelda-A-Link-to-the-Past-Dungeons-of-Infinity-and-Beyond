@@ -89,10 +89,10 @@ function NovaZeldaLab_CleanRoomPathPadEdge3(_room) {
     for (var _row = 0; _row < 10; _row++) {
         for (var _column = 0; _column < 16; _column++) {
             var _gid;
-            if (_row == 0 && _column == 0) _gid = GetTileID(38, 80);
-            else if (_row == 0 && _column == 15) _gid = GetTileID(36, 80);
-            else if (_row == 9 && _column == 0) _gid = GetTileID(38, 76);
-            else if (_row == 9 && _column == 15) _gid = GetTileID(36, 76);
+            if (_row == 0 && _column == 0) _gid = GetTileID(36, 77);
+            else if (_row == 0 && _column == 15) _gid = GetTileID(38, 77);
+            else if (_row == 9 && _column == 0) _gid = GetTileID(36, 79);
+            else if (_row == 9 && _column == 15) _gid = GetTileID(38, 79);
             else if (_row == 0) _gid = GetTileID(37, 76);
             else if (_row == 9) _gid = GetTileID(37, 80);
             else if (_column == 0) _gid = GetTileID(35, 78);
@@ -108,6 +108,12 @@ function NovaZeldaLab_CleanRoomPathPadEdge3(_room) {
 
 function NovaZeldaLab_CleanRoomPathOccupied(_shape, _x, _y) {
     if (_x < 0 || _y < 0 || _x >= 64 || _y >= 64) return false;
+    if (_shape == "diag") {
+        for (var _step = 0; _step < 12; _step++) {
+            if (_y == 10 + _step && _x >= 20 + _step && _x <= 22 + _step) return true;
+        }
+        return false;
+    }
     if (_shape == "cross") {
         return (_y >= 18 && _y <= 22 && _x >= 16 && _x <= 45) || (_x >= 26 && _x <= 30 && _y >= 10 && _y <= 30);
     }
@@ -144,22 +150,82 @@ function NovaZeldaLab_CleanRoomPathUnion(_room, _shape, _family) {
                 }
             } else if (_missing == 2) {
                 if (_family == 35) {
-                    if (!_n && !_w) { _column = 38; _row = 80; }
-                    else if (!_n && !_e) { _column = 36; _row = 80; }
-                    else if (!_s && !_w) { _column = 38; _row = 76; }
-                    else if (!_s && !_e) { _column = 36; _row = 76; }
+                    if (!_n && !_w) { _column = 36; _row = 77; }
+                    else if (!_n && !_e) { _column = 38; _row = 77; }
+                    else if (!_s && !_w) { _column = 36; _row = 79; }
+                    else if (!_s && !_e) { _column = 38; _row = 79; }
                     else throw "Zelda Lab path union reached an unresolved opposite-edge case at " + string(_x) + "," + string(_y) + ".";
                 } else {
-                    if (!_n && !_w) { _column = 91; _row = 80; }
-                    else if (!_n && !_e) { _column = 89; _row = 80; }
-                    else if (!_s && !_w) { _column = 91; _row = 76; }
-                    else if (!_s && !_e) { _column = 89; _row = 76; }
+                    if (!_n && !_w) { _column = 89; _row = 77; }
+                    else if (!_n && !_e) { _column = 91; _row = 77; }
+                    else if (!_s && !_w) { _column = 89; _row = 79; }
+                    else if (!_s && !_e) { _column = 91; _row = 79; }
                     else throw "Zelda Lab path union reached an unresolved opposite-edge case at " + string(_x) + "," + string(_y) + ".";
                 }
+            } else if (_shape == "diag" && _missing == 3 && (_e || _w)) {
+                // Closed ends of the diagonal strip: the only neighbour points into a straight side.
+                if (_family == 35) { _column = _e ? 35 : 39; _row = 78; }
+                else { _column = _e ? 88 : 92; _row = 78; }
             } else {
                 throw "Zelda Lab path union reached an unresolved tip case at " + string(_x) + "," + string(_y) + ".";
             }
             tilemap_set_at_pixel(global.TMID_Water_Lower, GetTileID(_column, _row), _room.x + _x * 8, _room.y + _y * 8);
+        }
+    }
+}
+
+function NovaZeldaLab_CleanRoomPathSingleCore(_room) {
+    var _interiorX = [37, 37, 36, 38, 37, 35, 39, 35, 39];
+    var _interiorY = [78, 77, 78, 78, 79, 76, 76, 77, 77];
+    for (var _row = 10; _row <= 25; _row++) {
+        var _variant = (26 + _row * 2) mod 9;
+        tilemap_set_at_pixel(global.TMID_Water_Lower, GetTileID(_interiorX[_variant], _interiorY[_variant]),
+            _room.x + 26 * 8, _room.y + _row * 8);
+    }
+}
+
+function NovaZeldaLab_CleanRoomPathCapTwo(_room, _family) {
+    // A two-cell-wide vertical path. Edge2 is the near-vertical rounded cap: its inward normal is
+    // SSE/NNE on the left and SSW/NNW on the right. Edge3 carries the straight sides.
+    var _topLeft = _family == 35 ? GetTileID(36, 76) : GetTileID(89, 76);
+    var _topRight = _family == 35 ? GetTileID(38, 76) : GetTileID(91, 76);
+    var _bottomLeft = _family == 35 ? GetTileID(36, 80) : GetTileID(89, 80);
+    var _bottomRight = _family == 35 ? GetTileID(38, 80) : GetTileID(91, 80);
+    var _left = _family == 35 ? GetTileID(35, 78) : GetTileID(88, 78);
+    var _right = _family == 35 ? GetTileID(39, 78) : GetTileID(92, 78);
+    for (var _row = 10; _row <= 25; _row++) {
+        for (var _column = 26; _column <= 27; _column++) {
+            var _gid;
+            if (_row == 10) _gid = _column == 26 ? _topLeft : _topRight;
+            else if (_row == 25) _gid = _column == 26 ? _bottomLeft : _bottomRight;
+            else _gid = _column == 26 ? _left : _right;
+            tilemap_set_at_pixel(global.TMID_Water_Lower, _gid, _room.x + _column * 8, _room.y + _row * 8);
+        }
+    }
+}
+
+function NovaZeldaLab_CleanRoomPathCapThree(_room, _family) {
+    var _interiorX = [37, 37, 36, 38, 37, 35, 39, 35, 39];
+    var _interiorY = [78, 77, 78, 78, 79, 76, 76, 77, 77];
+    for (var _row = 10; _row <= 25; _row++) {
+        for (var _column = 25; _column <= 27; _column++) {
+            var _local = _column - 25;
+            var _columnGid, _rowGid;
+            if (_row == 10) {
+                if (_family == 35) { _columnGid = 36 + _local; _rowGid = 76; }
+                else { _columnGid = 89 + _local; _rowGid = 76; }
+            } else if (_row == 25) {
+                if (_family == 35) { _columnGid = 36 + _local; _rowGid = 80; }
+                else { _columnGid = 89 + _local; _rowGid = 80; }
+            } else if (_local == 0) {
+                _columnGid = _family == 35 ? 35 : 88; _rowGid = 78;
+            } else if (_local == 2) {
+                _columnGid = _family == 35 ? 39 : 92; _rowGid = 78;
+            } else {
+                var _variant = (_column + _row * 2) mod 9;
+                _columnGid = _interiorX[_variant]; _rowGid = _interiorY[_variant];
+            }
+            tilemap_set_at_pixel(global.TMID_Water_Lower, GetTileID(_columnGid, _rowGid), _room.x + _column * 8, _room.y + _row * 8);
         }
     }
 }
@@ -172,7 +238,7 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
     var _room = global.Level.Rooms[_index];
 
     for (var _map = 0; _map < array_length(global.TMID); _map++) tilemap_clear(global.TMID[_map], 0);
-    if (_scenario == "earth" || _scenario == "path-l-earth35" || _scenario == "path-l-earth88") NovaZeldaLab_CleanRoomFillEarth(_room);
+    if (_scenario == "earth" || _scenario == "path-l-earth35" || _scenario == "path-l-earth88" || _scenario == "path-cap2-earth35" || _scenario == "path-cap3-earth35" || _scenario == "path-diag-earth35" || _scenario == "path-single-earth35" || _scenario == "path-cross-earth35") NovaZeldaLab_CleanRoomFillEarth(_room);
     else NovaZeldaLab_CleanRoomFillGrass(_room);
 
     if (_scenario == "paths35") NovaZeldaLab_CleanRoomPastePathFamily(_room, 35, 76, 64, 64);
@@ -186,10 +252,22 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
     if (_scenario == "path-core35") NovaZeldaLab_CleanRoomPathCore(_room);
     if (_scenario == "path-pad35") NovaZeldaLab_CleanRoomPathPadEdge3(_room);
     if (_scenario == "path-cross35") NovaZeldaLab_CleanRoomPathUnion(_room, "cross", 35);
+    if (_scenario == "path-cross88") NovaZeldaLab_CleanRoomPathUnion(_room, "cross", 88);
+    if (_scenario == "path-cross-earth35") NovaZeldaLab_CleanRoomPathUnion(_room, "cross", 35);
     if (_scenario == "path-l35") NovaZeldaLab_CleanRoomPathUnion(_room, "l", 35);
     if (_scenario == "path-l88") NovaZeldaLab_CleanRoomPathUnion(_room, "l", 88);
     if (_scenario == "path-l-earth35") NovaZeldaLab_CleanRoomPathUnion(_room, "l", 35);
     if (_scenario == "path-l-earth88") NovaZeldaLab_CleanRoomPathUnion(_room, "l", 88);
+    if (_scenario == "path-cap2-35") NovaZeldaLab_CleanRoomPathCapTwo(_room, 35);
+    if (_scenario == "path-cap2-88") NovaZeldaLab_CleanRoomPathCapTwo(_room, 88);
+    if (_scenario == "path-cap2-earth35") NovaZeldaLab_CleanRoomPathCapTwo(_room, 35);
+    if (_scenario == "path-cap3-35") NovaZeldaLab_CleanRoomPathCapThree(_room, 35);
+    if (_scenario == "path-cap3-88") NovaZeldaLab_CleanRoomPathCapThree(_room, 88);
+    if (_scenario == "path-cap3-earth35") NovaZeldaLab_CleanRoomPathCapThree(_room, 35);
+    if (_scenario == "path-diag88") NovaZeldaLab_CleanRoomPathUnion(_room, "diag", 88);
+    if (_scenario == "path-diag-earth35") NovaZeldaLab_CleanRoomPathUnion(_room, "diag", 35);
+    if (_scenario == "path-single-35") NovaZeldaLab_CleanRoomPathSingleCore(_room);
+    if (_scenario == "path-single-earth35") NovaZeldaLab_CleanRoomPathSingleCore(_room);
     if (_scenario == "paths-both") {
         NovaZeldaLab_CleanRoomPastePathFamily(_room, 35, 76, 64, 64);
         NovaZeldaLab_CleanRoomPastePathFamily(_room, 88, 76, 192, 64);

@@ -18,6 +18,8 @@ El catálogo completo de los 24 atributos de `LinksHouse (0x2C)`, sus contextos,
 nativas está en [`terrain_catalog.py`](terrain_catalog.py) y se explica en
 [`CATALOGO-TERRENOS.md`](CATALOGO-TERRENOS.md). El adaptador consulta ese catálogo: un caso `IDENTIFICADA` o
 `PARCIAL` sigue bloqueado, con su estado explicado en `rejected`; sólo las recetas `VERIFICADA` se habilitan.
+La matriz completa de escenarios, coordenadas, piezas, sustratos y resultados está en
+[`INFORME-VERIFICACION-CAMINOS.md`](INFORME-VERIFICACION-CAMINOS.md).
 
 `ZELDA_LAB_CLEAN_ROOM` activa el laboratorio propio: una entrada nueva en `global.Level.Rooms`, mapas vacíos y
 sólo el terreno nativo indicado, antes de que el renderizador HD-2D construya el primer modelo. No reutiliza el
@@ -53,9 +55,11 @@ cambios de semántica y cualquier campo `gid`.
 
 El atributo original y la interpretación visual son datos distintos. `0x00` y `0x48` son piso transitable, pero
 el atributo no dice si el dibujo es césped o camino de tierra; por eso la extracción cruda deja su
-`visual_material` en `null`. `annotate_visual` añade `earth`, `grass`, `path_on_grass`, `path_on_earth` o
-`path_start_on_grass` a todas las celdas de piso ordinario desde una observación explícita, sin cambiar
-colisiones ni coordenadas. El agua profunda `0x08` conserva el material semántico `water`.
+`visual_material` en `null`. `annotate_visual` añade el sustrato o camino observado a todas las celdas de piso
+ordinario, sin cambiar colisiones ni coordenadas. Los materiales de camino son `path_on_earth` (familia 35),
+`path_start_on_grass` (familia 88), las dos variantes de cinta interior `path_ribbon_on_*` y los pares no
+compatibles `path_on_grass` y `path_start_on_earth`, que se rechazan de forma explícita. El agua profunda `0x08`
+conserva el material semántico `water`.
 
 ## Extracción
 
@@ -98,19 +102,22 @@ parte de la receta verificada.
 
 Los caminos se resolvieron con una matriz de vecinos en el laboratorio limpio. La capa `TMID_Water_Lower` lleva
 el patrón `Style::kTrodden`; debajo, `TMID_Floor_Lower` conserva el sustrato nativo. El interior usa las nueve
-variantes que `TemplateObjGID.Dirt` elige en `__Dungeon_Draw_FloorObjs.gml`; las aristas rectas y esquinas
-convexas se eligieron entre las familias medidas:
+variantes que `TemplateObjGID.Dirt` elige. `growth_of` identifica las coordenadas `35..39` como `kGrowsSoilEdge`
+y las `88..92` como `kGrowsEdge`; por eso el par nativo es familia 35 sobre tierra y familia 88 sobre césped.
 
 | Receta | Sustrato | Familia de borde | Piezas habilitadas |
 |---|---|---|---|
-| `village.path.water-lower.35-76-on-grass` | Hierba `(94,86)` | `(35..39,76..80)` | Nueve rellenos, cuatro rectas, cuatro esquinas |
-| `village.path.water-lower.35-76-on-earth` | Tierra `(44,34)` | `(35..39,76..80)` | Mismo conjunto para una L cerrada |
-| `start.path.water-lower.88-76-on-grass` | Hierba `(94,86)` | `(88..92,76..80)` | Doce aristas `Start`; el interior sigue siendo familia 35 |
+| `village.path.water-lower.35-76-on-earth` | Tierra `(44,34)` | `(35..39,76..80)` | Interior compartido; `Edge3` rectas, `Edge1` esquinas, `Edge2` hombros redondeados para anchos 2 y 3; diagonal suave de ancho 3 |
+| `start.path.water-lower.88-76-on-grass` | Hierba `(94,86)` | `(88..92,76..80)` | Interior compartido; `Edge3`, `Edge1` y hombros `Edge2` para extremos de ancho 3 |
+| `interior.path.water-lower.35-76.on-{grass,earth}` | Hierba o tierra | Sólo rellenos interiores | Cinta recta de una celda, con extremos cuadrados y sin borde orgánico |
 
-Las capturas limpias verifican un rectángulo redondeado, una L y una cruz. La variante `Start` sólo se habilita
-sobre césped continuo: sobre tierra mostró un ribete verde escalonado. Se rechazan como `PARCIAL` las celdas de
-camino sin margen de una celda, las rodeadas de un sustrato mixto, las diagonales, los extremos aislados y los
-casos de lados opuestos. Las piezas `Edge1` no se habilitan hasta encontrar su geometría de uso.
+Las capturas limpias verifican rectángulo, L, cruz, extremos redondeados de ancho 2 sobre tierra y de ancho 3
+sobre ambos sustratos, cinta diagonal de ancho 3 sobre tierra y cintas interiores de una celda. La familia 88
+sobre tierra queda `INCOMPATIBLE`: su arte contiene el ribete verde de césped y produce un borde escalonado.
+La familia 35 sobre césped queda `PARCIAL`: se dibuja, pero el motor la registra como arista de suelo y no es el
+par nativo; el adaptador no la usa. También se rechazan el extremo de ancho 2 sobre césped, la diagonal de la
+familia 88 por quedar escalonada, las cintas interiores dobladas, los sustratos mixtos, los casos de lados
+opuestos y cualquier celda sin su vecindad completa.
 
 Un plan bloqueado enumera cada semántica rechazada, cuántas celdas afecta, ejemplos con atributo y posición y el
 motivo concreto. Tampoco emite mapas, instancias ni colliders parciales.
@@ -122,5 +129,5 @@ sintéticos; no copian la rejilla original al repo.
 Comprueba coordenadas, dimensiones, los veinticuatro códigos clasificados, bits direccionales, colisiones, rechazo de
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
 bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
-las fuentes nativas y que una familia sólo identificada, como el agua, nunca llegue a un plan parcial. Las 27
+las fuentes nativas y que una familia sólo identificada, como el agua, nunca llegue a un plan parcial. Las 32
 pruebas también cubren las recetas de caminos y la política de datos que acompaña a esta carpeta.

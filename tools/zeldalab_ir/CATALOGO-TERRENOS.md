@@ -45,7 +45,7 @@ La investigación nativa se hizo sobre este repositorio: `game/scripts/__Dungeon
 
 | Código | Significado en Triforge | ¿Transitable? | Colisión y estado | Celdas | Contextos observados en `0x2C` | Posible equivalencia DoIB y estado |
 |---|---|---|---|---:|---|---|
-| `00` | Piso normal | Sí | `walkable`; `normal_tiles` | 1.459 | Red ordinaria: suelo abierto, jardines, claros y corredor sur | Tierra, hierba y caminos `(35,76)`/`(88,76)` verificados con anotación y vecindad. Mezclas finas y diagonales pendientes. **PARCIAL** |
+| `00` | Piso normal | Sí | `walkable`; `normal_tiles` | 1.459 | Red ordinaria: suelo abierto, jardines, claros y corredor sur | Tierra, hierba y las geometrías de camino documentadas abajo verificadas con anotación y vecindad. Mezclas finas y sustratos mixtos pendientes. **PARCIAL** |
 | `48` | Piso normal; además registra `destruction_aftermath` | Sí | `walkable`; el atributo no describe el dibujo | 1.028 | Pradera noroeste, jardines, riberas y corredores | Las mismas recetas verificadas; no se deduce el material por ser `48`. **PARCIAL** |
 | `01` | Muro sólido de arquitectura, roca u otra masa | No | `blocked`; `R14`, `Kind.Wall` | 499 | Muros de la casa `x=144…240, y=184…256`; fachadas y bordes por toda la pantalla | Familias de muros y relieve de `RoomBuilder`; no hay pieza única por código. **IDENTIFICADA** |
 | `02` | Igual a `01` en la colisión leída | No | `blocked`; `R14`, `Kind.Wall` | 157 | Frentes de la casa `y=256…272`; bordes de caminos y taludes | Misma familia nativa que `01`; el código no basta para elegir muro, roca o prop. **IDENTIFICADA** |
@@ -122,31 +122,57 @@ la mezcla `doib_native_floor_mixture_beyond.png`. Las capturas nuevas se hiciero
 primer fotograma y pintó sólo suelo nativo. La captura `build/clean-lab-main-earth/shots/shot_320.png`, tomada con
 el `main` actualizado, no contiene fachada, cofres ni muebles. Los escenarios de caminos parten de esa misma sala.
 
-La familia `(35..39,76..80)` contiene nueve rellenos interiores, cuatro aristas rectas y cuatro esquinas convexas.
-El interior repite las nueve coordenadas que usa `TemplateObjGID.Dirt`: `(37,78)`, `(37,77)`, `(36,78)`,
-`(38,78)`, `(37,79)`, `(35,76)`, `(39,76)`, `(35,77)` y `(39,77)`. Las aristas se colocan en
-`TMID_Water_Lower` sobre una base ya escrita en `TMID_Floor_Lower`:
+El interior compartido repite las nueve coordenadas de `TemplateObjGID.Dirt`: `(37,78)`, `(37,77)`, `(36,78)`,
+`(38,78)`, `(37,79)`, `(35,76)`, `(39,76)`, `(35,77)` y `(39,77)`. Las doce piezas de borde de cada familia
+no son doce formas equivalentes. `engine/view/growth.cpp` define para cada una una línea de separación y la
+dirección hacia el interior del camino. Esa tabla permitió corregir la clasificación inicial:
 
-| Borde ausente | Recta familia 35 | Recta familia 88 | Esquina de la familia 35 | Esquina de la familia 88 |
-|---|---|---|---|---|
-| Norte | `(37,76)` | `(90,76)` | Noroeste `(38,80)` | Noroeste `(91,80)` |
-| Este | `(39,78)` | `(92,78)` | Noreste `(36,80)` | Noreste `(89,80)` |
-| Sur | `(37,80)` | `(90,80)` | Suroeste `(38,76)` | Suroeste `(91,76)` |
-| Oeste | `(35,78)` | `(88,78)` | Sureste `(36,76)` | Sureste `(89,76)` |
-
-Se verificaron visualmente un rectángulo redondeado, una L y una cruz de cinco celdas de grosor. Las uniones
-quedaron continuas, con el borde herbáceo nativo sobre césped y el borde de tierra y piedras sobre tierra. La
-familia 88 sólo se habilitó sobre césped continuo: sobre la base de tierra produjo un ribete verde escalonado.
-
-| Receta adaptadora | Sustrato | Capa del camino | Evidencia visual local |
+| Borde | Recta `Edge3` 35 / 88 | Esquina convexa `Edge1` 35 / 88 | Hombro redondeado `Edge2` 35 / 88 |
 |---|---|---|---|
-| `village.path.water-lower.35-76-on-grass` | `(94,86)` | `TMID_Water_Lower` | `path-core35`, `path-pad35`, `path-cross35`, `path-l35` |
-| `village.path.water-lower.35-76-on-earth` | `(44,34)` | `TMID_Water_Lower` | `path-l-earth35` |
-| `start.path.water-lower.88-76-on-grass` | `(94,86)` | `TMID_Water_Lower` | `path-l88` |
+| Norte | `(37,76)` / `(90,76)` | Noroeste `(36,77)` / `(89,77)` | Superior izquierdo `(36,76)` / `(89,76)` |
+| Este | `(39,78)` / `(92,78)` | Noreste `(38,77)` / `(91,77)` | Superior derecho `(38,76)` / `(91,76)` |
+| Sur | `(37,80)` / `(90,80)` | Suroeste `(36,79)` / `(89,79)` | Inferior izquierdo `(36,80)` / `(89,80)` |
+| Oeste | `(35,78)` / `(88,78)` | Sureste `(38,79)` / `(91,79)` | Inferior derecho `(38,80)` / `(91,80)` |
 
-`path-l-earth88` confirmó por qué no se habilita esa cuarta combinación. `Edge1`, los extremos de una sola
-celda, los lados opuestos y las diagonales permanecen fuera del adaptador y bloquean el plan como `PARCIAL`.
-Una celda de camino junto al borde de la ventana tampoco se interpreta como extremo: falta su vecindad.
+Las piezas `Edge2` tienen normales casi verticales: SSE, SSW, NNE y NNW. Son los hombros de una terminación
+redondeada, no esquinas de un rectángulo. La primera composición que las usó como esquinas se descartó al
+descubrir la tabla de crecimiento; las capturas finales usan `Edge1` en esquinas y `Edge2` sólo en extremos
+terminales comprobados.
+
+`growth_of` asigna `kGrowsSoilEdge` a las coordenadas 35…39 y `kGrowsEdge` a 88…92. La selección de niveles de
+`Dungeon_Draw_Floors` también elige hierba para `Start` y suelo de jardín para el pueblo. El par nativo es, por
+tanto, **35 sobre tierra** y **88 sobre césped**. Las cuatro combinaciones se probaron en salas separadas:
+
+| Familia / sustrato | Resultado visual | Estado |
+|---|---|---|
+| 35 sobre tierra | Recta, rectángulo, L, cruz, extremos de ancho 2 y 3 y diagonal de ancho 3 continuos | **VERIFICADA** |
+| 88 sobre césped | Rectángulo, L y extremo redondeado de ancho 3 continuos; borde nativo festoneado | **VERIFICADA** |
+| 35 sobre césped | Se dibuja y forma una superficie continua, pero el motor la registra como arista de suelo y el generador nativo no la elige bajo hierba | **PARCIAL**, no se usa |
+| 88 sobre tierra | El arte de borde contiene el verde de césped; aparecen franjas verdes escalonadas sobre la tierra | **INCOMPATIBLE**; se usa 35 sobre tierra |
+
+El ribete verde de 88 sobre tierra no se oculta ni se cubre: pertenece a los píxeles de esa familia. No existe
+una receta de la familia 88 que lo elimine con las piezas estudiadas; la combinación nativa correcta es cambiar
+a la familia 35.
+
+Resultados por geometría:
+
+| Geometría | Familia y sustrato | Evidencia local de `beyond.exe` | Estado |
+|---|---|---|---|
+| Rectas, rectángulo, esquinas `Edge1`, L y cruz | 35 / tierra y 88 / césped | `corrected-path-l-earth35`, `corrected-path-l88`, `final-path-cross-earth35`, `final-path-cross88` | **VERIFICADA** sólo para los pares nativos |
+| Extremo redondeado de ancho 3 | 35 / tierra y 88 / césped | `lab-path-cap3-earth35`, `lab-path-cap3-88` | **VERIFICADA** |
+| Extremo redondeado de ancho 2 | 35 / tierra | `lab-path-cap2-earth35` | **VERIFICADA** |
+| Extremo de ancho 2 | 88 / césped | `lab-path-cap2-88`: puntos de tierra separados por césped | **INCOMPATIBLE** para esa silueta |
+| Diagonal de tres celdas desplazada una por fila | 35 / tierra | `lab-path-diag-earth35`: cinta continua y suave | **VERIFICADA** |
+| La misma diagonal | 88 / césped | `lab-path-diag88`: escalones dentados, no una curva suave | **INCOMPATIBLE** para curva suave |
+| Cinta recta de una celda con rellenos interiores | 35 / tierra y 35 / césped | `lab-path-single-earth35`, `lab-path-single-35`: cinta recta, extremos cuadrados, sin ribete orgánico | **VERIFICADA** como receta interior; vueltas y extremos redondeados de una celda no existen en este juego de piezas |
+| Ancho 2 sobre césped con borde orgánico | 88 / césped | No cierra el camino | **INCOMPATIBLE** |
+| Mezcla de sustratos alrededor de una arista o ventana sin margen | Cualquiera | No probada de forma exhaustiva | **PARCIAL**, bloqueada |
+
+El adaptador 1.5 traduce una L, intersecciones y ramas mediante vecindad. En un extremo vertical de ancho 2 o
+3 reconoce el tramo terminal y sustituye las esquinas por hombros `Edge2`; en el interior mantiene `Edge1` y
+`Edge3`. La diagonal suave sólo se acepta con familia 35 sobre tierra. Una cinta de una celda debe anotarse con
+`path_ribbon_on_grass` o `path_ribbon_on_earth`, usa exclusivamente rellenos interiores y debe ser recta. Si una
+pieza necesita otra, el plan queda bloqueado sin emitir mapas parciales.
 
 ### 4.3 Familias identificadas, aún no habilitadas
 
@@ -189,9 +215,11 @@ convierte en un escalón de esa rejilla. Es suficiente para la primera receta y 
 todo el camino.
 
 **Caminos sobre césped y tierra.** `Style::kTrodden` se superpone en `TMID_Water_Lower`; `GroundReader` lee sus
-píxeles parciales y deja ver el sustrato en los bordes. El interior y las uniones de una L y una cruz están
-verificados. No lo están el arte `Edge1`, las trayectorias de una celda de ancho, las diagonales ni una frontera
-que mezcle césped y tierra alrededor de la misma pieza.
+píxeles parciales y deja ver el sustrato. Están verificados el rectángulo, las rectas, `Edge1`, `Edge2` en
+extremos, la L, la cruz, la diagonal suave 35/tierra y las cintas interiores rectas de una celda. La familia 88
+no sirve sobre tierra; no cierra extremos de ancho 2 ni produce una diagonal suave sobre césped. Tampoco se
+resuelven una frontera que mezcle sustratos alrededor de la misma pieza, las vueltas de una cinta de una celda ni
+un extremo redondeado de esa cinta interior.
 
 **Taludes, esquinas y acantilados.** `Slopes` calcula alturas a partir de la distancia a celdas sólidas y de la
 cercanía al piso; `MeadowBuilder::grow_cliff` coloca vegetación en la coronación. La geometría es continua y no
@@ -212,17 +240,19 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Hay 27 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+Hay 32 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
 hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
-rechazos por borde o sustrato incompleto y que ningún plan bloqueado emita mapas parciales. Otras dos pruebas
+extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta y
+que ningún plan bloqueado emita mapas parciales. Otras dos pruebas
 comprueban que la carpeta pública sólo contiene fuente y documentos y que la política de procedencia sigue escrita.
 
-El contrato del plan sube a `zlab-ir-to-doib/1.4` y el catálogo a `zlab-terrain-catalog/1.1`. Cada rechazo incluye
-estado, motivo y ejemplos. El adaptador escribe únicamente tierra, hierba y las tres recetas de camino verificadas;
+El contrato del plan sube a `zlab-ir-to-doib/1.5` y el catálogo a `zlab-terrain-catalog/1.2`. Cada rechazo incluye
+estado, motivo y ejemplos. El adaptador escribe únicamente tierra, hierba y las recetas de camino verificadas;
 agua, muros, relieve, setos, árboles y obstáculos siguen bloqueados.
 
 Se tomaron capturas nuevas con `beyond.exe` código 0 y `--strict` para la sala vacía, los atlas de ambas familias,
-los rellenos interiores, el rectángulo, la L, la cruz, los bordes de ambas familias y las bases de césped y tierra.
+los rellenos interiores, el rectángulo, la L, la cruz, los bordes de ambas familias, los extremos de ancho 2 y 3,
+la diagonal de ancho 3 y las cintas interiores de una celda sobre césped y tierra.
 Se repitieron la sala vacía y la L después de compilar el `main` actualizado `8a37bbe7`. Agua, árboles, setos,
 arquitectura y relieve permanecen como `IDENTIFICADA`.
 
@@ -252,6 +282,6 @@ datos reales de la ROM y queda enlazada desde `AGENTS.md`.
    y una prueba de recorrido o interacción. Sólo entonces la correspondencia pasa a `VERIFICADA`.
 
 Con este catálogo ya no hay que empezar desde cero para interpretar una pantalla: cada atributo de `LinksHouse` tiene
-un significado, recuento y contexto, y cada hueco nativo tiene un estado honesto. La conversión sistemática de la
-pantalla completa seguirá bloqueada mientras caminos, orillas, relieve, obstáculos y salas limpias no superen sus
-pruebas.
+un significado, recuento y contexto, y cada hueco nativo tiene un estado honesto. Los caminos quedan cerrados para
+las geometrías y combinaciones enumeradas; la conversión sistemática de la pantalla completa seguirá bloqueada
+mientras orillas, relieve, obstáculos y las distintas superficies que comparten una celda no superen sus pruebas.
