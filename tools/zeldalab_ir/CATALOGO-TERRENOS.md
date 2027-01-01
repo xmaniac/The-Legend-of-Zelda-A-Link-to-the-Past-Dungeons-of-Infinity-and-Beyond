@@ -213,6 +213,12 @@ lecho oscurecido y su vegetación, con bordes marrones o verdes; no hay una lám
 aún `gameplay_verified` para `swim_only`. El adaptador 1.6 rechaza `0x08`, conserva `water_access` en la IR y no
 emite mapas. Los detalles y límites están en [INFORME-VERIFICACION-AGUA.md](INFORME-VERIFICACION-AGUA.md).
 
+La comparación `--kinds` con la sala de control identifica la causa exterior: la máscara entra como `kCellWater`,
+pero en piso 6 exterior se elige `kRiver`, que aporta lecho procedural cálido y compone escena, reflejos y
+vegetación; el interior se clasifica como `ground`/`plant`, no como una lámina `liquid` azul. No es un GID erróneo.
+No se retocan colores ni se superponen capas para ocultarlo. Los demás estilos requieren todavía capturas limpias
+en sus pisos reales y permanecen identificados, no verificados.
+
 ## 5. Transiciones y problemas abiertos
 
 **Tierra y hierba.** La ventana de 32 × 32 px usó una clase visual por celda. La captura demuestra que ambas
@@ -246,7 +252,7 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Hay 35 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+Hay 36 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
 hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
 extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta y
 que ningún plan bloqueado emita mapas parciales. Otras dos pruebas

@@ -84,6 +84,15 @@ WATER_REASONS = {
                       "vadeo. Que Link pueda cruzar los tiles de DoIB no verifica por si solo esta correspondencia."),
 }
 WATER_CANDIDATES = {"deep_water": "none (swim_only absent)", "shallow_water": "wading surface candidate; not verified"}
+WATER_STYLE_CANDIDATES = {
+    "kRiver": {"liquid": "kBlue", "floors": "6 outdoors", "own_bed": True, "evidence": "controlled exterior capture; brown/green composition with scene vegetation", "status": "PARCIAL"},
+    "kPool": {"liquid": "kBlue", "floors": "6 indoors and unhandled floors", "own_bed": True, "evidence": "engine look_of only", "status": "IDENTIFICADO"},
+    "kMoat": {"liquid": "kBlue", "floors": "0", "own_bed": True, "evidence": "engine look_of only", "status": "IDENTIFICADO"},
+    "kPrison": {"liquid": "kBlue", "floors": "3", "own_bed": False, "evidence": "engine look_of only", "status": "IDENTIFICADO"},
+    "kSewer": {"liquid": "kBlue", "floors": "5", "own_bed": False, "evidence": "engine look_of only", "status": "IDENTIFICADO"},
+    "kTemple": {"liquid": "kBlue", "floors": "9", "own_bed": False, "evidence": "engine look_of only", "status": "IDENTIFICADO"},
+    "kLair": {"liquid": "kBlue", "floors": "11", "own_bed": False, "evidence": "engine look_of only", "status": "IDENTIFICADO"},
+}
 UNSUPPORTED_PATH_MATERIALS = {
     "path_on_grass": ("PARCIAL", "family 35 is the soil-edge set (kGrowsSoilEdge); it renders over grass but is not the native grass pairing. Use path_start_on_grass."),
     "path_start_on_earth": ("INCOMPATIBLE", "family 88 carries the green grass-edge art (kGrowsEdge); over earth it produces a green sawtooth fringe. Use path_on_earth."),
@@ -311,6 +320,7 @@ def plan(document):
                 {"semantic": "shallow_water", "origin": "0x09", "doib_style_candidate": "none verified; possibly kTemple or kPool after controlled dungeon captures",
                  "visual_verified": False, "gameplay_verified": False, "collision": "walkable", "progression_gated": False},
             ],
+            "water_styles": {name: dict(style, visual_verified=False, gameplay_verified=False) for name, style in WATER_STYLE_CANDIDATES.items()},
         },
         "recipes": dict(
             [(recipe["name"], {"layers": recipe["layers"], "collision": recipe["collision"], "evidence": recipe["evidence"]})

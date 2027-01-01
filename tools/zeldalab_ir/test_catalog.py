@@ -97,6 +97,15 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(entry["examples"][0]["water_access"], {"requirement": "none", "without": "walkable", "with": "walkable", "progression_gated": False})
         self.assertEqual([row["origin"] for row in result["equivalence"]["water_matrix"]], ["0x08", "0x09"])
 
+    def test_all_native_blue_styles_remain_candidates_until_captured(self):
+        document = make_document("style catalogue", ORIGIN, {"x": 0, "y": 0, "width": 8, "height": 8}, [[0x08]])
+        styles = plan(document)["equivalence"]["water_styles"]
+        self.assertEqual(set(styles), {"kRiver", "kPool", "kMoat", "kPrison", "kSewer", "kTemple", "kLair"})
+        self.assertTrue(all(style["liquid"] == "kBlue" for style in styles.values()))
+        self.assertTrue(all(not style["visual_verified"] and not style["gameplay_verified"] for style in styles.values()))
+        self.assertEqual([name for name, style in styles.items() if style["own_bed"]], ["kRiver", "kPool", "kMoat"])
+        self.assertEqual(styles["kRiver"]["status"], "PARCIAL")
+
 
 if __name__ == "__main__":
     unittest.main()

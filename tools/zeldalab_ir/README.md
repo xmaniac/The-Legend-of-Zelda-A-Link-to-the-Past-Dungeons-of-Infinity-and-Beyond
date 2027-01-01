@@ -22,6 +22,8 @@ La matriz completa de escenarios, coordenadas, piezas, sustratos y resultados es
 [`INFORME-VERIFICACION-CAMINOS.md`](INFORME-VERIFICACION-CAMINOS.md).
 El agua y las orillas se investigan aparte en [`INFORME-VERIFICACION-AGUA.md`](INFORME-VERIFICACION-AGUA.md):
 la familia nativa queda `PARCIAL`, sin `visual_verified` ni `gameplay_verified`, y no se convierte.
+La ampliación 3.2 documenta la causa exterior de `kRiver` mediante la comparación `--kinds` con una sala de control;
+los estilos de mazmorra siguen identificados por código y pendientes de captura aislada.
 
 `ZELDA_LAB_CLEAN_ROOM` activa el laboratorio propio: una entrada nueva en `global.Level.Rooms`, mapas vacíos y
 sólo el terreno nativo indicado, antes de que el renderizador HD-2D construya el primer modelo. No reutiliza el
@@ -138,4 +140,4 @@ Comprueba coordenadas, dimensiones, los veinticuatro atributos de `0x2C` más `0
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
 bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
 las fuentes nativas y que el agua `PARCIAL`, con equivalencia visual y jugable pendientes, nunca llegue a un plan
-parcial. Las 35 pruebas también cubren ambos tipos de agua, `water_access`, las recetas de caminos y la política de datos.
+parcial. Las 36 pruebas también cubren ambos tipos de agua, los siete estilos candidatos, `water_access`, las recetas de caminos y la política de datos.

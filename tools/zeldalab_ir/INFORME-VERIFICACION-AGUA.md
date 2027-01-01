@@ -137,6 +137,51 @@ deje ver más o menos pavimento no la convierte en `0x08` o `0x09` de Zelda.
 | Piscina interior | `kPool` para lecho propio; `kTemple` para suelo visible | `IDENTIFICADO`, sin captura controlada en esta ronda | Pendiente; el render no aporta colisión ni nado |
 | Foso o canal | `kMoat`, `kPrison`, `kSewer`, `kLair` según piso | `IDENTIFICADO`, sin correspondencia uno a uno | Pendiente; los bordes de sala no son colisión del líquido |
 
+## Fase 3.2: causa del aspecto exterior
+
+La sala `water-earth-uniform` se comparó con la sala de control `earth`, ejecutadas por separado con el mismo
+`beyond.exe`, semilla 6, pantalla, iluminación y relleno inferior `(44,34)`. La segunda no recibió ninguna escritura
+en `TMID_Water_Lower`. También se tomaron capturas `--kinds` de ambas. Las imágenes están en
+`build/water-run-water-earth-uniform/shots/shot_320.png`, `build/water-kinds-uniform/shots/` y
+`build/water-control-earth-kinds/shots/`; son evidencia local ignorada por Git.
+
+La cadena nativa observada es ésta:
+
+1. `NovaZeldaLab_CleanRoomWater` escribe los GID azules en `TMID_Water_Lower`. `RoomCells::read_grid` comprueba
+   `Sheet::liquid` y añade `kCellWater`; el registro de `beyond.exe` confirma que se construyen los shaders
+   `shore`/`wide shore`. La máscara sí llega al renderizador.
+2. La sala de control conserva el mismo suelo y la misma luz, pero sólo muestra la vegetación rala del estilo
+   `kGarden`. Al cubrir la sala con el relleno azul aparecen muchos más grupos verdes, también en el interior del
+   rectángulo y de los canales.
+3. `--kinds` permite distinguir el origen. En la sala con agua, el color azul reservado a `PixelKind::kLiquid`
+   domina una franja de borde; el interior queda clasificado como `ground`, y los grupos verdes como `plant`
+   (su forma coincide con hierba y flores nativas). No son píxeles azules del líquido ni una textura externa.
+4. En exterior y piso 6, `look_of(Liquid::kBlue, 6, outdoors)` elige `kRiver`. Su `LiquidLook` contiene un lecho
+   procedural cálido (`ground = {0.62, 0.53, 0.38, 1}`), además de absorción, reflexión y luz. `ground[3] > 0` hace
+   `has_bed=true`. En `FreePools::kinds`, el azul con lecho propio no pasa al tratamiento libre de película/charco.
+   `RoomBuilder` construye con esa variante la lámina exterior y el lecho; el agua y la escena se componen en los
+   pases procedurales. Por eso el resultado es marrón/verdoso, muestra la vegetación de la escena y no una lámina
+   azul continua, aunque las piezas se hayan escrito correctamente.
+
+La causa no es un GID equivocado, una hoja mal descodificada ni falta de recompilación. Es la selección y
+composición de `kRiver` en este suelo exterior uniforme. Cambiar sus constantes de color, añadir una capa azul por
+encima o desactivar `MeadowBuilder` serían soluciones paralelas o retoques arbitrarios, prohibidos por esta fase.
+Tampoco se puede escoger `kPool` o `kTemple` solamente cambiando el piso de `global.Level`: son aspectos del motor
+que dependen de contexto real y deben medirse en salas limpias de su piso, con el renderizador sin cambiar.
+
+Resultado de la ampliación sin nueva compilación:
+
+- Se reutilizan las capturas exteriores ya obtenidas para lago rectangular, lago irregular, río/canal horizontal y
+  vertical, curva, ramificación, canal estrecho y fondos de tierra y césped. Todas siguen siendo `PARCIAL`; no se
+  promociona ninguna a `visual_verified`.
+- `kPool`, `kMoat`, `kPrison`, `kSewer`, `kTemple`, `kLair` y `kRiver` quedan clasificados por código en la tabla
+  anterior. Sólo `kRiver` tiene captura exterior controlada en esta ronda; los estilos de mazmorra no tienen aún una
+  captura aislada y permanecen `IDENTIFICADO`, no verificados.
+- `deep_water 0x08` sigue sin candidato visual ni jugable verificado. `shallow_water 0x09` sigue sin receta; no se
+  deduce de un azul concreto. La IR 1.1 y el adaptador 1.6 conservan la diferencia y continúan bloqueando el plan.
+- La ampliación no requiere cambios GML ni una nueva compilación pesada. Las 35 pruebas existentes más la nueva
+  comprobación de la matriz de estilos pasan (36) sin modificarse las recetas de caminos, tierra o césped.
+
 ## Adaptador y límites
 
 `doib_adapter.py` 1.6 y `terrain_catalog.py` 1.3 describen la familia como `PARCIAL`, con `visual_verified=false` y
