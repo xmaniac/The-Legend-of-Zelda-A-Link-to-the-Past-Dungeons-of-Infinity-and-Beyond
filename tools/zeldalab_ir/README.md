@@ -3,22 +3,28 @@
 Esta carpeta contiene el contrato mínimo para pasar una región de Triforge a DoIB sin introducir un renderizador
 paralelo. No depende de DoIB para leer o validar Zelda IR y no contiene datos de la ROM.
 
+Antes de añadir pruebas, recetas o archivos, lee la [política de procedencia y distribución](POLITICA-DATOS.md).
+La ROM y los recursos extraídos permanecen siempre en el equipo del usuario; este repositorio sólo versiona
+código, documentación y metadatos agregados.
+
 ## Alcance verificado
 
-El extractor, el IR y el adaptador están implementados y probados. El adaptador contiene dos recetas nativas de
-suelo, tierra y hierba, verificadas con capturas de `beyond.exe`. Solo transforma celdas de `floor.ordinary` cuya
-anotación visual sea `earth` o `grass`; el resto se rechaza y hace que el plan quede bloqueado. No inventa GID ni
-convierte un atributo sin evidencia visual en suelo.
+El extractor, el IR y el adaptador están implementados y probados. El adaptador contiene recetas nativas para
+tierra, hierba y caminos de tierra, verificadas con capturas de `beyond.exe` en el laboratorio limpio. Solo
+transforma celdas de `floor.ordinary` con anotación visual explícita; el resto se rechaza y bloquea el plan. No
+inventa GID ni convierte un atributo sin evidencia visual en suelo.
 
 El catálogo completo de los 24 atributos de `LinksHouse (0x2C)`, sus contextos, direcciones y posibles familias
 nativas está en [`terrain_catalog.py`](terrain_catalog.py) y se explica en
 [`CATALOGO-TERRENOS.md`](CATALOGO-TERRENOS.md). El adaptador consulta ese catálogo: un caso `IDENTIFICADA` o
 `PARCIAL` sigue bloqueado, con su estado explicado en `rejected`; sólo las recetas `VERIFICADA` se habilitan.
 
-La prueba visual usa el mapa `TMID_Floor_Lower` de una sala residencial nativa y el renderizador HD-2D original.
-Los objetos decorativos que ya formaban parte de aquella sala pueden seguir apareciendo alrededor de la ventana:
-son una limitación de ese arnés de pruebas, no parte de las recetas. Una habitación nativa nueva y vacía queda
-fuera de este cambio.
+`ZELDA_LAB_CLEAN_ROOM` activa el laboratorio propio: una entrada nueva en `global.Level.Rooms`, mapas vacíos y
+sólo el terreno nativo indicado, antes de que el renderizador HD-2D construya el primer modelo. No reutiliza el
+modelo ni los objetos de una habitación jugable. El valor `earth` produce la sala vacía; los valores `atlas35`,
+`atlas88`, `edges35`, `edges88`, `path-pad35`, `path-l35`, `path-cross35`, `path-l88` y los escenarios `earth`
+asociados documentan las piezas y combinaciones. El antiguo `ZELDA_LAB_NATIVE_FLOOR_PROBE` no se usa para las
+nuevas pruebas. Las capturas quedan en `build/`, nunca en Git.
 
 ## Ejecutar
 
@@ -47,9 +53,9 @@ cambios de semántica y cualquier campo `gid`.
 
 El atributo original y la interpretación visual son datos distintos. `0x00` y `0x48` son piso transitable, pero
 el atributo no dice si el dibujo es césped o camino de tierra; por eso la extracción cruda deja su
-`visual_material` en `null`. `annotate_visual` añade `earth` o `grass` a todas las celdas de piso ordinario desde
-una observación explícita de la referencia, sin cambiar colisiones ni coordenadas. El agua profunda `0x08` sí
-conserva el material semántico `water`.
+`visual_material` en `null`. `annotate_visual` añade `earth`, `grass`, `path_on_grass`, `path_on_earth` o
+`path_start_on_grass` a todas las celdas de piso ordinario desde una observación explícita, sin cambiar
+colisiones ni coordenadas. El agua profunda `0x08` conserva el material semántico `water`.
 
 ## Extracción
 
@@ -78,7 +84,7 @@ La tabla es cerrada. Cualquier otro byte, incluso otro código real que aún no 
 
 ## Adaptador y correspondencias
 
-`doib_adapter.py` mantiene dos recetas cerradas. Ambas escriben únicamente `TMID_Floor_Lower`, usan el patrón
+`doib_adapter.py` mantiene dos recetas base cerradas. Ambas escriben únicamente `TMID_Floor_Lower`, usan el patrón
 nativo 2 × 2 con fase por celda, son transitables y no crean instancias ni colliders:
 
 | Receta | Hoja | Patrón GID | Procedencia nativa |
@@ -90,14 +96,31 @@ La capa superior provisional `(42,34)` no es una receta de hierba: no produjo un
 controlada. El bloque `(94,86)` funciona por sí solo en `Floor_Lower`; añadirlo también a `Floor_Upper` no forma
 parte de la receta verificada.
 
+Los caminos se resolvieron con una matriz de vecinos en el laboratorio limpio. La capa `TMID_Water_Lower` lleva
+el patrón `Style::kTrodden`; debajo, `TMID_Floor_Lower` conserva el sustrato nativo. El interior usa las nueve
+variantes que `TemplateObjGID.Dirt` elige en `__Dungeon_Draw_FloorObjs.gml`; las aristas rectas y esquinas
+convexas se eligieron entre las familias medidas:
+
+| Receta | Sustrato | Familia de borde | Piezas habilitadas |
+|---|---|---|---|
+| `village.path.water-lower.35-76-on-grass` | Hierba `(94,86)` | `(35..39,76..80)` | Nueve rellenos, cuatro rectas, cuatro esquinas |
+| `village.path.water-lower.35-76-on-earth` | Tierra `(44,34)` | `(35..39,76..80)` | Mismo conjunto para una L cerrada |
+| `start.path.water-lower.88-76-on-grass` | Hierba `(94,86)` | `(88..92,76..80)` | Doce aristas `Start`; el interior sigue siendo familia 35 |
+
+Las capturas limpias verifican un rectángulo redondeado, una L y una cruz. La variante `Start` sólo se habilita
+sobre césped continuo: sobre tierra mostró un ribete verde escalonado. Se rechazan como `PARCIAL` las celdas de
+camino sin margen de una celda, las rodeadas de un sustrato mixto, las diagonales, los extremos aislados y los
+casos de lados opuestos. Las piezas `Edge1` no se habilitan hasta encontrar su geometría de uso.
+
 Un plan bloqueado enumera cada semántica rechazada, cuántas celdas afecta, ejemplos con atributo y posición y el
 motivo concreto. Tampoco emite mapas, instancias ni colliders parciales.
 
 ## Pruebas
 
-`test_contract.py` y `test_catalog.py` usan únicamente la biblioteca estándar y datos sintéticos; no copian la
-rejilla original al repo.
+`test_contract.py`, `test_catalog.py` y `test_provenance.py` usan únicamente la biblioteca estándar y datos
+sintéticos; no copian la rejilla original al repo.
 Comprueba coordenadas, dimensiones, los veinticuatro códigos clasificados, bits direccionales, colisiones, rechazo de
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
 bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
-las fuentes nativas y que una familia sólo identificada, como el agua, nunca llegue a un plan parcial.
+las fuentes nativas y que una familia sólo identificada, como el agua, nunca llegue a un plan parcial. Las 27
+pruebas también cubren las recetas de caminos y la política de datos que acompaña a esta carpeta.

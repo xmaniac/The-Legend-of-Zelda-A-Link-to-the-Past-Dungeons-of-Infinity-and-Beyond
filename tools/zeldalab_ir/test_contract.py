@@ -5,7 +5,7 @@ import copy
 import json
 import unittest
 
-from doib_adapter import RECIPES, plan
+from doib_adapter import PATH_RECIPES, RECIPES, plan
 from triforge_extractor import extract
 from zeldalab_ir import ATTRIBUTES, CELL_PIXELS, ContractError, annotate_visual, canonical_bytes, describe_attribute, digest, make_document, validate
 
@@ -182,6 +182,73 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result["native_instances"], [])
         self.assertEqual(result["native_colliders"], [])
         self.assertNotIn('"gid"', json.dumps(result))
+
+    def path_ir(self, material="path_on_grass", substrate="grass"):
+        materials = {}
+        rows = [[0x00] * 9 for _ in range(9)]
+        for row in range(9):
+            for column in range(9):
+                occupied = (row >= 1 and row <= 6 and column >= 1 and column <= 3) or (row >= 4 and row <= 6 and column >= 1 and column <= 7)
+                materials["{},{}".format(256 + column * 8, 256 + row * 8)] = material if occupied else substrate
+        document = make_document("synthetic thick L path", ORIGIN, {"x": 256, "y": 256, "width": 72, "height": 72}, rows)
+        return annotate_visual(document, materials)
+
+    def test_verified_village_path_writes_base_and_water_lower_for_a_closed_l(self):
+        result = plan(self.path_ir())
+        self.assertEqual((result["status"], result["mapped_cells"]), ("ready", 81))
+        self.assertEqual(set(result["native_maps"]), {"Floor_Lower", "Water_Lower"})
+        self.assertEqual(len(result["native_maps"]["Floor_Lower"]["writes"]), 81)
+        water = result["native_maps"]["Water_Lower"]
+        self.assertEqual(water["tmid"], "TMID_Water_Lower")
+        writes = {(item["local"]["x"], item["local"]["y"]): item["gid"] for item in water["writes"]}
+        self.assertEqual(len(writes), 30)
+        self.assertEqual(writes[(272, 264)], 11893)   # top straight, family 35
+        self.assertEqual(writes[(264, 264)], 12518)   # outer north-west corner
+        self.assertEqual(writes[(272, 272)], 12206)   # interior variant 3
+        self.assertEqual(result["native_instances"], [])
+        self.assertEqual(result["native_colliders"], [])
+        self.assertIn("village.path.water-lower.35-76-on-grass", result["recipes"])
+
+    def test_path_over_earth_and_start_boundary_have_their_own_recipes(self):
+        earth = plan(self.path_ir("path_on_earth", "earth"))
+        self.assertEqual(earth["status"], "ready")
+        lower = earth["native_maps"]["Floor_Lower"]["writes"]
+        self.assertEqual(lower[0], {"local": {"x": 256, "y": 256}, "gid": 5348})
+        self.assertEqual(len(earth["native_maps"]["Water_Lower"]["writes"]), 30)
+
+        start = plan(self.path_ir("path_start_on_grass", "grass"))
+        self.assertEqual(start["status"], "ready")
+        water = {(item["local"]["x"], item["local"]["y"]): item["gid"] for item in start["native_maps"]["Water_Lower"]["writes"]}
+        self.assertEqual(water[(272, 264)], 11946)   # Start north straight, family 88
+        self.assertEqual(water[(264, 264)], 12571)   # Start north-west corner
+        self.assertEqual(water[(272, 272)], 12206)   # interior remains family 35
+        self.assertEqual(set(PATH_RECIPES), {"path_on_grass", "path_on_earth", "path_start_on_grass"})
+
+    def test_mixed_or_incomplete_path_context_is_blocked_without_partial_maps(self):
+        document = self.path_ir()
+        # Earth beneath one outer meadow boundary: the Start recipe and mixed-substrate boundaries are unverified.
+        document["cells"][2]["visual_material"] = "earth"
+        result = plan(document)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(result["native_maps"], {})
+        self.assertTrue(any("continuous grass substrate" in item["reason"] for item in result["rejected"]))
+
+        narrow = make_document("one-cell path", ORIGIN, {"x": 256, "y": 256, "width": 72, "height": 72}, [[0x00] * 9 for _ in range(9)])
+        mats = {}
+        for row in range(9):
+            for column in range(9):
+                mats["{},{}".format(256 + column * 8, 256 + row * 8)] = "path_on_grass" if row == 4 and 1 <= column <= 7 else "grass"
+        result = plan(annotate_visual(narrow, mats))
+        self.assertEqual((result["status"], result["native_maps"]), ("blocked", {}))
+        self.assertTrue(any(item["status"] == "PARCIAL" and "opposite" in item["reason"] for item in result["rejected"]))
+
+    def test_path_cell_without_its_neighbourhood_is_not_assumed_to_be_a_tip(self):
+        document = make_document("path reaches window boundary", ORIGIN, {"x": 256, "y": 256, "width": 24, "height": 24}, [[0x48] * 3 for _ in range(3)])
+        materials = {"{},{}".format(256 + c * 8, 256 + r * 8): "path_on_grass" for r in range(3) for c in range(3)}
+        result = plan(annotate_visual(document, materials))
+        self.assertEqual((result["status"], result["mapped_cells"], result["native_maps"]), ("blocked", 1, {}))
+        self.assertEqual(result["rejected"][0]["status"], "PARCIAL")
+        self.assertIn("window boundary", result["rejected"][0]["reason"])
 
 
 if __name__ == "__main__":

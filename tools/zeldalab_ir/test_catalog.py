@@ -42,7 +42,7 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(grass["gids"], RECIPES[("floor.ordinary", "grass")]["layers"][0]["pattern"])
         self.assertEqual((earth["layer"], grass["layer"]), ("TMID_Floor_Lower", "TMID_Floor_Lower"))
 
-    def test_identified_families_have_exact_coordinates_but_are_not_enabled(self):
+    def test_water_is_identified_while_both_path_families_are_verified_in_the_catalog(self):
         water = CATALOG[0x08]["native_candidates"][0]
         self.assertEqual((water["status"], water["sheet_origin"], water["size_tiles"]), ("IDENTIFICADA", [86, 0], [2, 2]))
         self.assertEqual(water["gids"], [[86, 87], [242, 243]])
@@ -51,8 +51,12 @@ class TerrainCatalogTests(unittest.TestCase):
             "inner_TL": 402, "inner_TR": 403, "inner_BL": 558, "inner_BR": 559,
         })
         paths = CATALOG[0x00]["native_candidates"][2]
-        self.assertEqual((paths["status"], paths["sheet_origin"], paths["size_tiles"]), ("IDENTIFICADA", [35, 76], [5, 5]))
+        self.assertEqual((paths["status"], paths["sheet_origin"], paths["size_tiles"]), ("VERIFICADA", [35, 76], [5, 5]))
         self.assertEqual((paths["gids"][0], paths["gids"][-1]), (gid(35, 76), gid(39, 80)))
+        self.assertEqual(paths["straight_cells"], {"N": gid(37, 76), "E": gid(39, 78), "S": gid(37, 80), "W": gid(35, 78)})
+        start = CATALOG[0x00]["native_candidates"][3]
+        self.assertEqual((start["status"], start["layer"]), ("VERIFICADA", "TMID_Water_Lower over native grass only"))
+        self.assertEqual(start["straight_cells"], {"N": gid(90, 76), "E": gid(92, 78), "S": gid(90, 80), "W": gid(88, 78)})
         self.assertEqual(CATALOG[0x27]["native_candidates"][0]["gids"][0], gid(93, 76))
         self.assertEqual(CATALOG[0x50]["native_candidates"][0]["gids"][0], gid(40, 76))
         self.assertEqual(RECIPES.keys(), {("floor.ordinary", "earth"), ("floor.ordinary", "grass")})
@@ -68,7 +72,7 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(statuses["obstacle.round_stone / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(statuses["grade.slope_directional / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(statuses["grade.ledge_directional / no visual evidence"], "DESCONOCIDA")
-        self.assertEqual(result["terrain_catalog"], "zlab-terrain-catalog/1.0")
+        self.assertEqual(result["terrain_catalog"], "zlab-terrain-catalog/1.1")
 
     def test_water_annotation_never_leaks_an_unverified_gid_into_a_plan(self):
         document = make_document("water only", ORIGIN, {"x": 424, "y": 0, "width": 8, "height": 8}, [[0x08]])

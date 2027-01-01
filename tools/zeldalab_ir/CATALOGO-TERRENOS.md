@@ -5,16 +5,16 @@ clasificados, localizados en `0x2C`, relacionados con su comportamiento de Trifo
 nativas de DoIB. El catálogo ejecutable es `terrain_catalog.py`; el adaptador lo consulta y no mantiene una segunda
 lista de significados.
 
-La conclusión práctica es deliberadamente limitada: **solo tierra y hierba, con una anotación visual explícita,
-tienen receta nativa habilitada**. Hay familias nativas localizadas para agua, muros, árboles, setos y caminos,
-pero ninguna se activa hasta disponer de una captura controlada. Taludes, bordes de salto y piedras redondas
-levantables carecen todavía de una correspondencia cerrada.
+La conclusión práctica es deliberadamente limitada: **tierra, hierba y caminos de tierra tienen recetas nativas
+verificadas**. Los caminos se probaron por separado y combinados en el laboratorio limpio. Hay familias nativas
+localizadas para agua, muros, árboles y setos, pero ninguna se activa hasta disponer de una captura controlada.
+Taludes, bordes de salto y piedras redondas levantables carecen todavía de una correspondencia cerrada.
 
 ## 1. Resultado por estado
 
 | Estado | Atributos de `0x2C` | Qué significa aquí |
 |---|---:|---|
-| VERIFICADA | 0 de 24 | Ningún atributo completo queda verificado por sí solo. Las dos recetas verificadas son correspondencias de `floor.ordinary` más un material anotado. |
+| VERIFICADA | 0 de 24 | Ningún atributo completo queda verificado por sí solo. Las recetas verificadas son correspondencias de `floor.ordinary` más un material y, para caminos, una vecindad anotados. |
 | IDENTIFICADA | 4 | `01`, `02`, `27` y `08`: existe una familia, coordenada o sistema nativo localizado, pendiente de prueba visual. |
 | PARCIAL | 3 | `00`, `48` y `50`: se resuelve sólo una parte del significado o de sus estados. |
 | DESCONOCIDA | 17 | Los dieciséis códigos direccionales de talud y borde y la piedra levantable `52`. |
@@ -45,8 +45,8 @@ La investigación nativa se hizo sobre este repositorio: `game/scripts/__Dungeon
 
 | Código | Significado en Triforge | ¿Transitable? | Colisión y estado | Celdas | Contextos observados en `0x2C` | Posible equivalencia DoIB y estado |
 |---|---|---|---|---:|---|---|
-| `00` | Piso normal | Sí | `walkable`; `normal_tiles` | 1.459 | Red ordinaria: suelo abierto, jardines, claros y corredor sur | Tierra `(44,34)` y hierba `(94,86)` verificadas sólo con anotación visual. Caminos y mezclas finas pendientes. **PARCIAL** |
-| `48` | Piso normal; además registra `destruction_aftermath` | Sí | `walkable`; el atributo no describe el dibujo | 1.028 | Pradera noroeste, jardines, riberas y corredores | Las mismas dos recetas verificadas; no se deduce el material por ser `48`. **PARCIAL** |
+| `00` | Piso normal | Sí | `walkable`; `normal_tiles` | 1.459 | Red ordinaria: suelo abierto, jardines, claros y corredor sur | Tierra, hierba y caminos `(35,76)`/`(88,76)` verificados con anotación y vecindad. Mezclas finas y diagonales pendientes. **PARCIAL** |
+| `48` | Piso normal; además registra `destruction_aftermath` | Sí | `walkable`; el atributo no describe el dibujo | 1.028 | Pradera noroeste, jardines, riberas y corredores | Las mismas recetas verificadas; no se deduce el material por ser `48`. **PARCIAL** |
 | `01` | Muro sólido de arquitectura, roca u otra masa | No | `blocked`; `R14`, `Kind.Wall` | 499 | Muros de la casa `x=144…240, y=184…256`; fachadas y bordes por toda la pantalla | Familias de muros y relieve de `RoomBuilder`; no hay pieza única por código. **IDENTIFICADA** |
 | `02` | Igual a `01` en la colisión leída | No | `blocked`; `R14`, `Kind.Wall` | 157 | Frentes de la casa `y=256…272`; bordes de caminos y taludes | Misma familia nativa que `01`; el código no basta para elegir muro, roca o prop. **IDENTIFICADA** |
 | `27` | Masa de arbolado, troncos o setos no interactivos | No | `blocked`; `R14` y `misc`; no pertenece al grupo levantable | 161 | Noroeste boscoso y tocones al suroeste de la casa `x=48…120, y=176…272` | Bloque nativo de árboles del pueblo `(93,76)`, 8 × 10; falta huella, variante y colisión. **IDENTIFICADA** |
@@ -113,16 +113,45 @@ demuestra.
 | `forest.floor.lower.grass-94-86` | `Matter::kGrass` | `TMID_Floor_Lower` | `(94,86)` | `13510 13511 / 13666 13667` | Superficie de pradera y crecimiento de `MeadowBuilder`; no crea collider |
 
 Las dos usan la paridad de la celda IR para elegir la fase del bloque 2 × 2. Las capturas controladas que
-sostienen el estado `VERIFICADA` son las de la fase anterior: `doib_native_earth44_34_beyond.png`,
-`doib_native_grass94_86_beyond.png` y la mezcla `doib_native_floor_mixture_beyond.png`. En esta entrega no se tomó
-una captura nueva ni se cambió el arnés visual.
+sostienen el estado `VERIFICADA` son `doib_native_earth44_34_beyond.png`, `doib_native_grass94_86_beyond.png` y
+la mezcla `doib_native_floor_mixture_beyond.png`. Las capturas nuevas se hicieron en una sala independiente.
 
-### 4.2 Familias identificadas, aún no habilitadas
+### 4.2 Caminos verificados en el laboratorio limpio
+
+`ZELDA_LAB_CLEAN_ROOM=earth` creó una entrada nueva en `global.Level.Rooms`, vació todos los mapas antes del
+primer fotograma y pintó sólo suelo nativo. La captura `build/clean-lab-main-earth/shots/shot_320.png`, tomada con
+el `main` actualizado, no contiene fachada, cofres ni muebles. Los escenarios de caminos parten de esa misma sala.
+
+La familia `(35..39,76..80)` contiene nueve rellenos interiores, cuatro aristas rectas y cuatro esquinas convexas.
+El interior repite las nueve coordenadas que usa `TemplateObjGID.Dirt`: `(37,78)`, `(37,77)`, `(36,78)`,
+`(38,78)`, `(37,79)`, `(35,76)`, `(39,76)`, `(35,77)` y `(39,77)`. Las aristas se colocan en
+`TMID_Water_Lower` sobre una base ya escrita en `TMID_Floor_Lower`:
+
+| Borde ausente | Recta familia 35 | Recta familia 88 | Esquina de la familia 35 | Esquina de la familia 88 |
+|---|---|---|---|---|
+| Norte | `(37,76)` | `(90,76)` | Noroeste `(38,80)` | Noroeste `(91,80)` |
+| Este | `(39,78)` | `(92,78)` | Noreste `(36,80)` | Noreste `(89,80)` |
+| Sur | `(37,80)` | `(90,80)` | Suroeste `(38,76)` | Suroeste `(91,76)` |
+| Oeste | `(35,78)` | `(88,78)` | Sureste `(36,76)` | Sureste `(89,76)` |
+
+Se verificaron visualmente un rectángulo redondeado, una L y una cruz de cinco celdas de grosor. Las uniones
+quedaron continuas, con el borde herbáceo nativo sobre césped y el borde de tierra y piedras sobre tierra. La
+familia 88 sólo se habilitó sobre césped continuo: sobre la base de tierra produjo un ribete verde escalonado.
+
+| Receta adaptadora | Sustrato | Capa del camino | Evidencia visual local |
+|---|---|---|---|
+| `village.path.water-lower.35-76-on-grass` | `(94,86)` | `TMID_Water_Lower` | `path-core35`, `path-pad35`, `path-cross35`, `path-l35` |
+| `village.path.water-lower.35-76-on-earth` | `(44,34)` | `TMID_Water_Lower` | `path-l-earth35` |
+| `start.path.water-lower.88-76-on-grass` | `(94,86)` | `TMID_Water_Lower` | `path-l88` |
+
+`path-l-earth88` confirmó por qué no se habilita esa cuarta combinación. `Edge1`, los extremos de una sola
+celda, los lados opuestos y las diagonales permanecen fuera del adaptador y bloquean el plan como `PARCIAL`.
+Una celda de camino junto al borde de la ventana tampoco se interpreta como extremo: falta su vecindad.
+
+### 4.3 Familias identificadas, aún no habilitadas
 
 | Familia | Dónde aparece | Coordenadas o GID | Qué resuelve | Qué falta |
 |---|---|---|---|---|
-| Caminos pisados nativos | `GroundReader::kKnown`, `Style::kTrodden`; `Matter::kEarth` | Hoja `(35,76)`, 5 × 5; GID 11.891…12.519 en filas de 156 | Arte de camino de tierra con píxeles parciales y tierra entre bordes | Elegir mapa, fase y orden de superposición; probar sobre césped y tierra |
-| Segundo camino de tierra | `Sheet::kPatches` | Hoja `(88,76)`, 5 × 5 | Familia de arte con `Matter::kEarth` | No se ha clasificado GID por GID ni se sabe si sustituye al camino pisado |
 | Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Lámina nativa reconocida por `Sheet::liquid` como `Liquid::kBlue` | Probar profundidad, lecho, animación, luz y colisión de agua |
 | Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores | Probar cada caso, la paridad de fila y las uniones con la orilla de tierra |
 | Setos del pueblo | `Sheet::kBlocks`, comentario *Village: hedges* | `(40,76)`, 5 × 6: cinco de vista superior y una fila frontal | Arte nativo de follaje recortado | Cuerpo físico, huella y estados entero, levantado o destruido |
@@ -134,7 +163,7 @@ Los GID de una familia rectangular son un rango de coordenadas de la hoja, no un
 catálogo los guarda para poder inspeccionar la familia; el adaptador sólo escribe los patrones de recetas
 `VERIFICADA`.
 
-### 4.3 Fronteras de agua localizadas
+### 4.4 Fronteras de agua localizadas
 
 Para `WaterTileS = 86`, el agua base usa las filas 0 y 1. El algoritmo nativo sustituye una celda de agua por
 uno de doce bordes según sus ocho vecinos:
@@ -159,9 +188,10 @@ superficies coexisten y que el render nativo funciona, pero una curva que entra 
 convierte en un escalón de esa rejilla. Es suficiente para la primera receta y no para fijar la silueta exacta de
 todo el camino.
 
-**Caminos sobre césped.** `Style::kTrodden` es la pista nativa más fuerte: `GroundReader::read_pixels` lee sus
-píxeles parciales y, donde el color es suelo, registra `Style::kGarden` bajo los bordes. Falta observar qué GID
-produce cada curva, cómo se superpone al césped y cómo se evita que el crecimiento procedural tape el camino.
+**Caminos sobre césped y tierra.** `Style::kTrodden` se superpone en `TMID_Water_Lower`; `GroundReader` lee sus
+píxeles parciales y deja ver el sustrato en los bordes. El interior y las uniones de una L y una cruz están
+verificados. No lo están el arte `Edge1`, las trayectorias de una celda de ancho, las diagonales ni una frontera
+que mezcle césped y tierra alrededor de la misma pieza.
 
 **Taludes, esquinas y acantilados.** `Slopes` calcula alturas a partir de la distancia a celdas sólidas y de la
 cercanía al piso; `MeadowBuilder::grow_cliff` coloca vegetación en la coronación. La geometría es continua y no
@@ -182,21 +212,24 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Se añadieron 21 pruebas estándar: las 15 del contrato anterior y seis del catálogo. Verifican los 24 códigos, la
-suma de 4.096 celdas, los estados, selectores, `diag_state`, GID de las recetas verificadas, coordenadas y GID de
-agua, caminos y familias, y que los casos sólo identificados hagan que un plan quede bloqueado sin emitir mapas.
+Hay 27 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
+rechazos por borde o sustrato incompleto y que ningún plan bloqueado emita mapas parciales. Otras dos pruebas
+comprueban que la carpeta pública sólo contiene fuente y documentos y que la política de procedencia sigue escrita.
 
-El contrato del plan sube a `zlab-ir-to-doib/1.3`. Cada rechazo incluye ahora `status`, motivo y ejemplos. El
-adaptador sigue aceptando únicamente las dos recetas verificadas y no convirtió en superficie ningún candidato
-identificado.
+El contrato del plan sube a `zlab-ir-to-doib/1.4` y el catálogo a `zlab-terrain-catalog/1.1`. Cada rechazo incluye
+estado, motivo y ejemplos. El adaptador escribe únicamente tierra, hierba y las tres recetas de camino verificadas;
+agua, muros, relieve, setos, árboles y obstáculos siguen bloqueados.
 
-No se ejecutó una captura nueva de `beyond.exe` en esta entrega. Las recetas de tierra y hierba conservan la
-evidencia visual anterior. Las familias de agua, caminos, árboles, setos, arquitectura y relieve están clasificadas
-como `IDENTIFICADA`, no como `VERIFICADA`.
+Se tomaron capturas nuevas con `beyond.exe` código 0 y `--strict` para la sala vacía, los atlas de ambas familias,
+los rellenos interiores, el rectángulo, la L, la cruz, los bordes de ambas familias y las bases de césped y tierra.
+Se repitieron la sala vacía y la L después de compilar el `main` actualizado `8a37bbe7`. Agua, árboles, setos,
+arquitectura y relieve permanecen como `IDENTIFICADA`.
 
-El arnés visual anterior sigue reutilizando una sala residencial y muestra adornos residuales. La petición de
-salas de prueba independientes y limpias continúa pendiente y es condición previa para las próximas capturas. No
-se ocultaron objetos de la escena jugable ni se tocó el exterior o el interior de la casa.
+El laboratorio limpio sólo se activa con `ZELDA_LAB_CLEAN_ROOM`; el camino normal no lo usa y no se tocó el
+exterior, el interior ni las transiciones de la casa. Las capturas y los atlas extraídos para inspección están en
+`build/`, ignorados por Git. La [política de procedencia](POLITICA-DATOS.md) prohíbe publicarlos o versionar
+datos reales de la ROM y queda enlazada desde `AGENTS.md`.
 
 ## 7. Arquitectura propuesta para el conversor definitivo
 

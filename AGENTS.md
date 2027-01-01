@@ -22,6 +22,7 @@ A release follows [docs/TESTING.md](docs/TESTING.md#release-procedure), and the 
 
 - **The view never changes the game**: no rule, number, timing, control or chance. The combat balance, the duration of the spin, the hitboxes and the protection after damage stay unless the user requests changes. What is settled about controls and pages is in the key `decisions`.
 - **Clean room.** The engine is our own from the first line. Whoever works on `engine/` does not read the source of other players or editors for GameMaker games, not here, not on the web and not from memory. That includes gmRunner. Pieces of it are in old states of `platforms/`, up to the tag `v3.0.0-beta.2`, so whoever works on `engine/` does not open those. The rules of GameMaker stand in `engine/docs/` and in its public manual, or can be measured with test scripts.
+- **Zelda Lab never ships game data.** The ROM, extracted assets, real probes, IR, plans and captures stay on the user's PC. Only code, documentation and aggregate research metadata enter Git. Read [tools/zeldalab_ir/POLITICA-DATOS.md](tools/zeldalab_ir/POLITICA-DATOS.md) before changing the converter or its evidence.
 - **No new dependencies.** SDL2 and `engine/third_party/stb_vorbis.c` are the only ones.
 - **`game/` keeps the author's names** and style in his files. Our functions begin with `Nova`, except `Say`, in files of their own. Players' words: `game/text` (key `words`).
 - **Pictures and sounds** are the game's or our own. Nothing generated, nothing of others.
