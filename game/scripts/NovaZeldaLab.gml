@@ -44,6 +44,14 @@ function NovaZeldaLab_EmptyInventory() {
 function NovaZeldaLab_Prepare() {
     with (oIntro) instance_destroy();
 
+    var _cleanScenario = environment_get_variable("ZELDA_LAB_CLEAN_ROOM");
+    if (_cleanScenario != "") {
+        if (_cleanScenario == "1") _cleanScenario = "earth";
+        NovaZeldaLab_EmptyInventory();
+        NovaZeldaLab_BeginCleanRoom(_cleanScenario);
+        exit;
+    }
+
     var _targetIndex = -1;
     for (var i = 0; i < global.Level.RoomCount; i++) {
         var _candidate = global.Level.Rooms[i];
