@@ -1135,8 +1135,9 @@ function CheckMoveAssist(){
 
 function CheckRoomTransition(){
 
-	// The first Zelda laboratory is one contained room. Other DoIB games keep their original exits.
-	if(global.ZeldaLabMode) exit;
+	// Inside the laboratory house the native exit leads to its own exterior door. Outside, the bounded
+	// residence stays in its one large room instead of taking generated village transitions.
+	if(global.ZeldaLabMode && !House_Inside) exit;
 
 	if(DEBUG){
 		if(global.Clip) exit;
@@ -1232,8 +1233,12 @@ function CheckRoomTransition(){
 
 function CheckDoors(){
 
-	// The laboratory door is scenery in this first slice; object and pot physics remain DoIB's own.
-	if(global.ZeldaLabMode) exit;
+	// The laboratory uses its own native house-door link between the interior and exterior. Other dungeon
+	// door interactions remain disabled there, and one running DoIB adventure is not changed at all.
+	if(global.ZeldaLabMode){
+		if(!House_Inside) NovaZeldaLab_CheckHouseDoor();
+		exit;
+	}
 
 	var DoorInst = instance_place(x + vx, y + vy, oDoor);
 

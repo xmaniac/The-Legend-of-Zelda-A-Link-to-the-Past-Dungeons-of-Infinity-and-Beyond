@@ -397,6 +397,7 @@ switch(State){
 				//Lighting_SetRoomData(House_RoomIndex, 1);
 
 				oCamera.SetToRoomIndex(House_RoomIndex, true, true, House_X, House_Y);
+				if(global.ZeldaLabMode) NovaZeldaLab_HouseEntered();
 
 				oRender.FadeIn();
 
@@ -406,6 +407,8 @@ switch(State){
 			}
 
 			if(House_Leaving && global.RoomFadeBlackOut){
+
+				if(global.ZeldaLabMode) NovaZeldaLab_HouseExitComplete();
 
 				x = House_OldX;
 				y = House_OldY;
