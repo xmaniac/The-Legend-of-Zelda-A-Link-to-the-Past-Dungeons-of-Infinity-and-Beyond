@@ -1,6 +1,6 @@
 # Playing together
 
-The same four pictures work at home and over the internet. The browser and Xbox UWP only offer play on one screen. The Xbox package can download the game, but the menu hides network play because the package lacks private network access. Network editions open a home invitation as soon as the host sees the pictures. No socket is needed on the menu before that.
+The same four pictures work at home and over the internet. The browser and Xbox UWP only offer play on one screen. The Xbox package can download the game, but the menu hides network play because the package lacks private network access. Network editions open a home invitation as soon as the host reaches the invitation page. [Stream privacy](MENUS.md#stream-privacy) hides the pictures and keeps the code out of the host log when opening the invitation. No socket is needed on the menu before that.
 
 ## At home
 
@@ -16,11 +16,13 @@ Before a knock reaches the host’s screen, both games compare the wire version 
 
 ## Over the internet
 
-Where Epic is available, a guest looks at home for 2.5 seconds before trying the internet or asking permission. An answer at home ends the search, even a refusal. Without an answer the guest can let the game look online. The host can open the same invitation over the internet while waiting for friends at home. If that fails, **Try again** keeps the four pictures and everyone already playing at home. No is selected first. The game remembers the answer under `[Together]` in `options.ini`. The question names Epic Online Services and says what it receives.
+On builds with internet play, the first main menu after the opening adventure asks once. **Stay offline** is selected first and keeps LAN available. **Enable online play** permits internet invitations and public matchmaking. Neither choice contacts Epic. **Privacy** explains what is shared before a decision. **Options > Game > Online play** opens the same choice. The device keeps its existing `[Together] Internet` setting in `options.ini` (0 or 1). Statistics and outfit sharing have independent answers.
+
+A guest looks at home for 2.5 seconds before trying the internet. An answer at home ends the search, even a refusal. A player can also invite from Pause before seeing the first menu. The same choice then applies. If opening an internet invitation fails, **Try again** keeps the four pictures and everyone already playing at home.
 
 ## Open dungeon trial
 
-[Open dungeon](../../docs/OPEN-DUNGEON.md) is a separate, local experiment. It requires the staged scripts, the test meeting, loop transport and a connected loopback socket inherited from the test parent. Ordinary builds have no entry. The socket never carries a profile, outfit, friend code or Epic user handle. Game saves are sealed and each test game has a new folder.
+[Open dungeon](../../docs/OPEN-DUNGEON.md) uses Epic for discovery, membership and relayed traffic. One player runs the game. With online play enabled, **Find a game** works without a friend code. Only **Play now** starts public matchmaking. This lets the device start a game or keep a checkpoint and take over for this visit. The last departure ends the run. The staged trial uses an inherited loopback socket. It cannot reach a public lobby.
 
 On Linux with the game data already available, run these from the project directory. Keep both game processes and the relay in the same private network namespace. The helper chooses temporary ports on loopback. The trial never uses a shared invitation code. Keep the two game windows and the service in one private network namespace.
 
@@ -34,7 +36,7 @@ Change the last argument to reproduce these cases. Each run prints the folder wi
 
 | Arguments after `open_dungeon.py` | What happens |
 | --- | --- |
-| `--menu --size 1280x960` | The same controller opens the ordinary page and then the isolated trial. Choose No, then Back. A separate launch picks Rain, declines company and volunteers to host. |
+| `--menu --size 1280x960` | Read Privacy at the first menu, allow or decline internet play, check the saved choice, then hold Confirm, change the boss setting and back out. Two separate launches start the first game automatically with each boss choice. Compare every profile with the ordinary menu. |
 | `--cut door` | The host leaves as the guest enters a doorway. The survivor goes to another floor. |
 | `--cut sale` or `--cut hard` | The guest asks to buy a potion. The host agrees to leave or the parent kills the process before any goodbye. |
 | `--cut return --fight` | Only the guest can hit the target. Both see its energy and the shared key. The former host comes back as a guest on a different floor. |
@@ -42,7 +44,9 @@ Change the last argument to reproduce these cases. Each run prints the folder wi
 | `--fight --measure` | Draw every step on two software renderers. Report the intervals from the shop to the sword swing separately from startup. |
 | `--fight --measure --crowd 772 128 118` | Repeat with 30 native guests in room 4 on floor 3. Refuse a 33rd socket. All 30 must see the handoff before leaving. |
 
-[The native checks](../tests/net_open.cpp) cover arrival order, progression and takeover without a renderer. Run `build/test_net_open_load --ten-minutes` for ten simulated minutes per layout, including delayed and dropped packets. [The SDK adapter](../net/epic_open.cpp) has a second, independent offline test in `test_net_epic` with the SDK headers enabled and **no arguments**. Public joining stays disabled until authenticated roster updates, matching, failover and relay capacity have been verified with approval.
+[The native checks](../tests/net_open.cpp) cover arrival order, progression and takeover without a renderer. Run `build/test_net_open_load --ten-minutes` for ten simulated minutes per layout, including delayed and dropped packets. [The SDK adapter](../net/epic_open.cpp) has a second, independent offline test in `test_net_epic` with the SDK headers enabled and **no arguments**. The offline test cannot confirm that a particular live deployment permits the required operations.
+
+**Only with explicit permission for live tests.** Start the Two homes workflow on the branch under test with only `open_dungeon` selected. It uses two disposable profiles, a random rules number and a dedicated two-seat test bucket. [The pair](../tests/epic_open.py) checks automatic discovery, relayed connections, two acknowledged route changes, the departure of the first host, the survivor serving the same routes and final exit. The runner logs fixed milestones and numeric stages and result codes. The [stage list](../net/epic_room.h) identifies a failed step without logging the players or the lobby. This exercises the service and protocol with two clients. Measure 32 real devices separately before claiming that capacity has been demonstrated.
 
 ## Build
 

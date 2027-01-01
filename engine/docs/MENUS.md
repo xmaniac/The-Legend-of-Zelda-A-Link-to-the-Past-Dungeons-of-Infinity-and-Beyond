@@ -27,6 +27,7 @@ Every page from the first menu to the pause menu is drawn by our own scripts in 
 | `NovaDevice` | The quiet lines at the foot of `Options > About`: [what this runs on and how fast](PLATFORMS.md#what-a-device-says) |
 | `NovaStatistics` | The question before the main menu is seen for the first time whether the game may send anonymous statistics, the same page behind `Options > Game > Statistics`, and the list of all that is sent. [What they say](../../docs/STATISTICS.md) |
 | `NovaOptionPictures` | [Extended view](VIEW.md#around-the-games-picture) in `Options > Display` shows the same room on a small wide screen for all three choices. Its floor reaches both edges in Full. Framed dims the sides and Off covers them. |
+| `NovaStream` | [The desktop OBS overlay](SYSTEM.md#obs-overlay), its preview and the words it shares with Pause |
 | `NovaTimer` | [The run timer](INTERFACE.md#run-timer) under the hearts and its preview in `Options > Display` |
 | `NovaPace` | [The frame rate](PLATFORMS.md#the-frame-rate) in the corner of every picture, for who has switched it on in `Options > Display` |
 | `NovaSmooth` | The row *Smooth motion* of `Options > Display`: more pictures [between two steps](SYSTEM.md#pictures-between-two-steps), which only shows where the display is faster than the game |
@@ -108,13 +109,19 @@ On every floor that begins, and in the room of a tent, the game writes down what
 
 **Split-screen co-op** shows the join button and how many can play on this device. Continue uses the selected player's save. New adventure opens the usual setup and keeps its replacement question. Back from setup returns to this page.
 
-**Online co-op** or **LAN co-op** opens directly on Invite a friend and Join a friend. Opening the page starts no connection. See [Playing together](ONLINE.md) for the code and permission steps. Back from the wheels returns to Join, and Back from either co-op page returns to its own main menu row.
+**Online co-op** or **LAN co-op** opens directly on Invite a friend and Join a friend. With online play enabled, **Find a game** also appears on supported builds. Opening the page starts no connection. See [Playing together](ONLINE.md) for the code and permission steps. Back from the wheels returns to Join, and Back from either co-op page returns to its own main menu row.
 
 ## Invitations during play
 
 A knock opens a question with No first on the host's screen. Each visitor gets a separate answer, even when two arrive together. While a place is free, *Invite a friend* on the pause page shows the same four things again. Back returns to Pause. The host can say goodbye to one friend or to everyone. The guest can only leave their own place.
 
 Every device computes each player's page. Only the host supplies the word with `beyond_net_tell`. All pages use `beyond_net_told` for their choices. Each place has a byte starting with place zero in the low byte. The low two bits mean free, knocking, joining or playing in that order. The upper six count visits to this place. A change to the visitor's byte cancels the question about that visitor. A change to the list cancels a goodbye. The host checks it again before sending an answer so that a new visitor cannot receive an old answer. The pictures alone read names.
+
+## Stream privacy
+
+`NovaPrivacy` reads the local choice in `[Privacy] Streaming` from `options.ini`. A profile gets its slot number and an online player gets their place plus one. Empty places stay empty. Only the displayed names change. In particular `NovaTogether_Name` still gives the real name to the network. The rename page covers both the old name in the heading and the letters being edited.
+
+Cover the pictures **and** their captions on the invitation, when it reopens, on the wheels and while joining. Leave the little code off Pause. On request the host copies the four translated words in order. The alternative on a device without a clipboard, and on the wheels, needs a fresh hold of 300 ms. A failed copy cannot uncover the pictures. See [Privacy and sound](../../docs/STREAMING.md#privacy-and-sound) for what players should keep off screen.
 
 ## A new page
 

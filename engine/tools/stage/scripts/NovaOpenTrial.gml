@@ -5,13 +5,28 @@ function NovaOpen_Fixture(row = 0, willing = true, point = 0) {
     global.NovaOpenGame.mark = point;
 }
 
+// Draw the public play page without giving this test a socket or starting a search.
+function NovaOpen_Notice() {
+    if (!instance_exists(oMenu) || oMenu.Page != "together" || beyond_open_info(NovaOpenField.Available)) throw "expected an offline menu";
+    with (oMenu) NovaOpen_Go("open-ask");
+}
+
 // The parent cuts the connection at the guest's own transaction or actual room
 // transition. This works even if one of the games takes longer to start.
 function NovaOpen_Watch() {
     var game = global.NovaOpenGame;
-    if (!instance_exists(oGame)) { NovaOpen_Step(); return; }
+    if (!instance_exists(oGame)) {
+        if (!game.matching) NovaOpen_Step();
+        return;
+    }
     var point = game[$ "mark"] ?? 0;
-    if (point == 0) return;
+    // A single transport test holds the old endpoint for a staged rejoin.
+    // All other disconnects take the normal route back to the menu.
+    if (point == -1 && beyond_open_info(NovaOpenField.State) < 0) {
+        game.leaving = true;
+        game.mark = 0;
+    }
+    if (point <= 0) return;
     if ((point == 1 && game.pending != undefined && game.pending.kind == NovaOpenAct.Sale) ||
         (point == 2 && game.delivered >= 2 && oCamera.RoomTransition != NONE)) {
         beyond_open_mark(point);
@@ -21,6 +36,10 @@ function NovaOpen_Watch() {
 
 function NovaOpen_Tell() {
     var game = global.NovaOpenGame;
+    if (game == undefined && instance_exists(oMenu) && oMenu.Page == "together" && oMenu.Together.page == "open-ended") {
+        show_debug_message("[open-ended] " + string(oNovaStage.Frame));
+        return;
+    }
     if (game == undefined || !instance_exists(oLink)) throw "no open adventure";
     var bag = global.Inventory.ItemData, potions = 0;
     for (var b = 0; b < array_length(global.Inventory.Bags); b++) {
@@ -38,7 +57,7 @@ function NovaOpen_Tell() {
         + " remote " + string(beyond_open_other(0, 0)) + " last " + string(beyond_open_info(NovaOpenField.Receipt))
         + " deliveries " + string(game.delivered) + " purse " + string(bag[ItemClass.Rupee].Amount + oHUD.AddRupees)
         + " potions " + string(potions) + " sword " + string(instance_exists(oSword))
-        + " travel " + string(oCamera.RoomTransition != NONE));
+        + " travel " + string(oCamera.RoomTransition != NONE) + " team " + string(game.team));
 }
 
 function NovaOpen_Coins() {

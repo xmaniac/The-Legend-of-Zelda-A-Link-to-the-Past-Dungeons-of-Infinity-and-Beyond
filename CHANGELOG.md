@@ -6,6 +6,75 @@ Each section says what is new since the version before. From 3.0.0-beta.1 on eac
 
 ## Unreleased
 
+## 3.3.1 (2027-01-01)
+
+Come on your own and meet other players in an open dungeon. There's no invitation code to pass around. You can also play in nine more languages, see your friends' outfits on their cards and keep private names off your stream. [Its page](docs/releases/v3.3.1.md) has pictures.
+
+### Highlights
+
+- **Find a game without an invitation.** Choose **Online co-op > Find a game** to join an open dungeon. Your usual adventures stay separate.
+- **Choose online play once.** After your first adventure, one choice covers private invitations and public games. Change it or read **Privacy** in **Options > Game > Online play**. In **Find a game**, choose **Play now** to join or host automatically. Your device can take over if the host leaves.
+- **You can play in Japanese, Dutch, Italian, Korean, Polish, Russian, Turkish, Simplified Chinese and Traditional Chinese.** Choose your language under Options > Game.
+- **Online status cards show the outfits you share.** You can tell friends apart even when they chose the same character.
+- **The Classic map now shows your friends.** Their markers follow them as they move. Your own marker still blinks.
+- **Stream privacy hides names and private co-op codes on your screen.** Turn it on under Options > Game. Copy the invitation for a private message or hold to see the pictures off stream.
+- **Show your adventure beside the game in OBS.** On a computer, turn on the OBS overlay in Options > Game to share the floor, challenges, attempts and records. Use the whole panel or pick the lines you want.
+- **Mute music also silences musical fanfares.** Turn it on under Options > Audio to keep the other sound effects and your volume settings.
+- **Hear the rain sweep through the trees from the title into the forest.** Drops brush the grass and settle into the soft ground. In the classic view each streak ends in a glint and the splashes scatter into tiny beads.
+- **Hear the rain change as you walk from the trees through wet grass onto the path.** In HD-2D a gust shakes more water from the leaves. Step inside and the shower sounds farther away.
+
+### Rebel Village and its arcade
+
+- **The village elder's greeting and farewell now fit every hero.**
+
+### Title, menus, map and status
+
+- **The camera and lantern tips now address you directly, whichever hero you choose.**
+- **The pub and the last boss speak to you directly. The ending thanks every hero who made it there.**
+
+### Handhelds, PCs, phones and the browser
+
+- **The handheld game list now describes the heroes, the dungeon and the village halfway down.**
+
+### Fixes
+
+- **Guests can swing their sword and open chests again after rejoining an online game while another friend stays.**
+
+## 3.3.0 (2026-12-31)
+
+Save anywhere on Explorer's Path and try a tough room again. Friends can pick their own looks, help each other pay at the shop and throw a whole tower of players. You can also play in Hebrew. [Its page](docs/releases/v3.3.0.md) has pictures.
+
+### Highlights
+
+- **Explore at your own pace on Explorer's Path.** Choose it one step left of Hero's Path or switch from Hero's Path in Pause. Save anywhere and retry a room with full hearts as often as you like, alone or with friends.
+- **Take a break between tents on any path.** On a one-life adventure, choose Suspend and quit in Pause. Continue brings you back to that spot once. Death still ends the adventure.
+- **Choose Split-screen co-op or Online co-op right from the main menu.** Start or continue on one device, or invite a friend and share a four-picture code. Editions that support only a home network call the second choice LAN co-op.
+- **Each guest can pick a look when joining an adventure.** Use the two buttons beside your hero to browse, then choose Play. Start walking to keep your usual look. This works on one screen and on separate devices.
+- **You can keep the screen split in local co-op.** Choose **Always split** under **Options > Display > Split screen** to keep your own view when you fight side by side. **Dynamic** still joins your views by default.
+- **Give a nearby friend rupees from your own purse.** Open your inventory and follow **Give rupees** to the purse. Choose your friend and the amount, then confirm. They can keep playing or buy what they need at the shop.
+- **Three or four friends can make a tower and throw it.** Lift a friend who is already carrying someone. Throw them together and the next friend can throw again.
+- **You can play in Hebrew.** Choose עברית in Options under Game. Thank you to drorlazar for [the translation](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/pull/322).
+
+### Title, menus, map and status
+
+- **Small floors are easier to read on the side map.** The rooms you know fill more of the parchment, with space around them for your arrow.
+
+### Controls, touch and vibration
+
+- **On Android, the touch screen and your controller play the same hero.** Tap during play to bring the touch buttons back. Press a button or push a stick on your controller to hide them again. A friend can still join with a second controller.
+
+### Handhelds, PCs, phones and the browser
+
+- **Android can keep the screen the way you hold it.** Choose **Locked** under **Options > Display > Rotation**. Choose **Automatic** to let it turn again.
+- **New Nintendo 3DS gets an experimental Homebrew Launcher version.** Play on the upper screen and see the rooms you have visited, your keys and your rupees below. [Bring your own original game](docs/PLATFORMS.md#new-nintendo-3ds) when the download is available.
+- **PlayStation Vita gets an experimental offline version.** If the release lists a VPK, [install the game](docs/PLATFORMS.md#playstation-vita) with your own copy of the original and play in the flat view. A test on the handheld is still needed.
+- **An experimental Wii U download can join a release.** With Aroma, extract the ZIP onto your SD card and put your own copy of the original game beside the app. The [Wii U instructions](docs/WIIU.md) show which file to use and where to back up your saves.
+
+### Fixes
+
+- **The machines in the pub and arcade use less graphics memory.** They now release their screens when you walk away or start another game from Game Over.
+- **Turning a phone in the browser keeps the picture and buttons in shape.** Starting sideways from the iPhone Home Screen uses the full height of the window.
+
 ## 3.2.0 (2026-12-31)
 
 Give the castle a song, bring a new outfit and let your friends see you wear it. There's more room to look around on wide and tall screens, clearer menus on small ones and a first download for Xbox Series X and S. [Its page](docs/releases/v3.2.0.md) has pictures.

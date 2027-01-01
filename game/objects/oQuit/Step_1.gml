@@ -4,6 +4,7 @@ var _LabRestart = global.ZeldaLabMode && QuitTo == 0; // the laboratory starts i
 
 audio_stop_all();
 if(!_LabRestart) NovaTell_Quit(QuitTo);
+NovaStream_Clear();
 
 if(QuitTo == 0 && !_LabRestart) User_DelSaveData(); //another run begins
 if(!_LabRestart && (QuitTo == 0 || !NovaTrail_Kept())){
@@ -35,7 +36,8 @@ switch(QuitTo){
 		room_goto(Room_Dungeon);
 		break;
 	case 1:
-		NovaTitle_Return();
+		if(global.NovaOpenReturn != "") room_goto(Room_Menu);
+		else NovaTitle_Return();
 		break;
 	case 2:
 		game_end();

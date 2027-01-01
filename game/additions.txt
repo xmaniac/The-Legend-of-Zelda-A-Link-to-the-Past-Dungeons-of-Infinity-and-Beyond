@@ -552,6 +552,22 @@ object oSwordSpinSpark
 
 # ---- Ours
 
+# The storm of the forest and the showers in the village. engine/tools/forest_rain.py makes these.
+sound Sound_Rain
+  file sounds/Sound_NovaRain.ogg
+
+sprite sRainDrop
+  picture 0 pictures/sNovaRainDrop.png
+
+sprite sRainDrop_NoLights
+  picture 0 pictures/sNovaRainDrop_NoLights.png
+
+sprite sRainSplash
+  pictures 3 pictures/sNovaRainSplash.png
+
+sprite sRainSplash_NoLights
+  pictures 3 pictures/sNovaRainSplash_NoLights.png
+
 # engine/tools/firework_sounds.py makes these.
 sound Sound_NovaFirework1
   file sounds/Sound_NovaFirework1.ogg
@@ -783,6 +799,22 @@ sound Sound_NovaPool_Won
   volume 0.9
   group audiogroup_SFX
 
+# The nearby parts of the shower. The distant trees keep the place of Sound_Rain.
+sound Sound_NovaRainLeaves
+  file sounds/Sound_NovaRainLeaves.ogg
+  volume 0.4
+  group audiogroup_SFX
+
+sound Sound_NovaRainGrass
+  file sounds/Sound_NovaRainGrass.ogg
+  volume 0.4
+  group audiogroup_SFX
+
+sound Sound_NovaRainGround
+  file sounds/Sound_NovaRainGround.ogg
+  volume 0.4
+  group audiogroup_SFX
+
 sprite sNovaButtons
   size 128 128
   origin 0 0
@@ -903,7 +935,7 @@ sprite sNovaSans
   origin 0 0
   box 0 0 77 73
   apart
-  pictures 155 pictures/sNovaSans.png
+  pictures 171 pictures/sNovaSans.png
 
 # Signs and gravestones are read from one of these: tools/written_pictures.py paints them, scripts/NovaWritten.gml draws with them
 sprite sNovaWritten

@@ -154,8 +154,10 @@ bool Session::read_code(std::string_view text, Meeting::Code& code) {
 
 void Session::use(std::unique_ptr<Meeting> meeting) { meeting_ = std::move(meeting); }
 
-void Session::invite(const std::string& name, int most) {
+void Session::invite(const std::string& name, int most, bool private_code) {
+    if (meeting_ && meeting_->in_dungeon()) return;
     played_ = reported_ = false;
+    private_code_ = private_code;
     most_ = most;
     failed_ = Meeting::Why::kNothing;
     if (!meeting_) failed_ = Meeting::Why::kNotInThisProgram;
@@ -168,6 +170,7 @@ void Session::invite(const std::string& name, int most) {
 }
 
 void Session::join(Meeting::Code code, const std::string& name, int most) {
+    if (meeting_ && meeting_->in_dungeon()) return;
     most_ = most;
     host_ = false;
     name_ = name;
@@ -222,7 +225,7 @@ void Session::step(double now, bool defer_if_ready) {
     if (!meeting_) return;
     meeting_->step(now);
     if (host_ && !reported_ && code(0) >= 0) {
-        log_line("Together: code %d-%d-%d-%d", code(0), code(1), code(2), code(3));
+        if (!private_code_) log_line("Together: code %d-%d-%d-%d", code(0), code(1), code(2), code(3));
         opened_ = now;
         reported_ = true;
     }
@@ -302,8 +305,11 @@ const char* Session::state() const {
 }
 
 const char* Session::why() const {
+    return why(failed_ == Meeting::Why::kNothing && meeting_ ? meeting_->why() : failed_);
+}
+
+const char* Session::why(Meeting::Why reason) {
     constexpr const char* names[] = {"", "not_here", "no_connection", "no_answer", "no_game", "other_version", "full", "refused", "gone", "runtime", "blocked", "permission"};
-    const auto reason = failed_ == Meeting::Why::kNothing && meeting_ ? meeting_->why() : failed_;
     return names[static_cast<int>(reason)];
 }
 

@@ -754,9 +754,9 @@ msgstr ""
 
 #. The wizard Agahnim, the last enemy
 msgctxt "dungeon.agahnim.greets"
-msgid "Well well, if it isn't my old friend Link. You are foolish to have come here, I have grown more powerful since the last time you saw me. This time you don't stand a chance. Say goodbye to your precious items. MWAH HA HA!"
+msgid "Well, well. If it isn't my old friend! You are foolish to have come here. I have grown more powerful since the last time you saw me. This time you don't stand a chance. Say goodbye to your precious items. MWAH HA HA!"
 msgstr ""
-"Ora, ora, se não é o meu velho amigo Link. Foi tolice vir até aqui.\n"
+"Ora, ora, se não é o meu velho amigo. Foi tolice vir até aqui.\n"
 "\n"
 "Estou mais poderoso do que da última vez que você me viu. Desta vez você não tem chance.\n"
 "\n"
@@ -769,8 +769,11 @@ msgstr "Agora, prepare-se para o seu fim!"
 
 #. The wizard Agahnim, the last enemy
 msgctxt "dungeon.agahnim.beaten"
-msgid "ARRRGH! HOW COULD THIS BE!? I'LL GET YOU NEXT TIME LINK...NEXT TIME!"
-msgstr "ARRRGH! COMO ISSO É POSSÍVEL!? EU TE PEGO NA PRÓXIMA, LINK... NA PRÓXIMA!"
+msgid ""
+"ARRRGH! HOW COULD THIS BE!?\n"
+"I'LL GET YOU NEXT TIME...\n"
+"NEXT TIME!"
+msgstr "ARRRGH! COMO ISSO É POSSÍVEL!? EU TE PEGO NA PRÓXIMA... NA PRÓXIMA!"
 
 #. Should never be seen
 msgctxt "dungeon.wrong"
@@ -4661,17 +4664,12 @@ msgctxt "open.title"
 msgid "Open dungeon"
 msgstr "Masmorra aberta"
 
-#. Below the trial choices
-msgctxt "open.trial"
-msgid "Local trial. No internet connection."
-msgstr "Teste local sem internet."
-
-#. While waiting for the host
+#. Searching for a public game or starting one, one short line.
 msgctxt "open.wait"
-msgid "Looking for a host…"
-msgstr "Procurando anfitrião…"
+msgid "Finding a game…"
+msgstr "Buscando partida…"
 
-#. When a trial dungeon cannot be joined
+#. When a dungeon cannot be joined
 msgctxt "open.failed"
 msgid "This dungeon is full or needs a host."
 msgstr "A masmorra está lotada ou precisa de anfitrião."
@@ -4691,20 +4689,50 @@ msgctxt "open.frost"
 msgid "Frost"
 msgstr "Geada"
 
-#. Ask before entering the local trial. Public play is still off.
+#. The local test uses no public service.
 msgctxt "open.consent"
 msgid "Share a dungeon with other players on this computer? Trial progress can be lost. Your regular saves stay separate."
 msgstr "Explorar uma masmorra com outras pessoas neste computador? Você pode perder o progresso do teste. Seus jogos salvos ficam separados."
 
-#. Ask before matching players in boss rooms
-msgctxt "open.team"
-msgid "Join up to three other players for bosses? Choose No to fight alone."
-msgstr "Enfrentar chefes com até três pessoas? Escolha Não para lutar sozinho."
+#. Third row under Online co-op. Automatic public matching, one line.
+msgctxt "open.find"
+msgid "Find a game"
+msgstr "Encontrar partida"
 
-#. Separate consent for hosting and backing up. No joins as a guest only.
-msgctxt "open.host"
-msgid "Host or keep a backup? Your device may take over if the host leaves. Choose No to join only as a guest."
-msgstr "Hospedar ou manter uma cópia? Seu dispositivo pode assumir se o anfitrião sair. Escolha Não para ser apenas visitante."
+#. Below Find a game. Public run, capacity and temporary progress. One short line.
+msgctxt "open.find.detail"
+msgid "Public · Up to 32 players · No saves"
+msgstr "Pública · Até 32 jogadores · Sem salvamento"
+
+#. Button that starts matchmaking. One short line.
+msgctxt "open.play"
+msgid "Play now"
+msgstr "Jogar agora"
+
+#. Optional setting on the public play page. One short line.
+msgctxt "open.bosses"
+msgid "Boss fights"
+msgstr "Lutas com chefes"
+
+#. Default for boss fights. Fight alone, one short line.
+msgctxt "open.solo"
+msgid "Solo"
+msgstr "Solo"
+
+#. Optional public boss fights with up to four people including you, one short line.
+msgctxt "open.team"
+msgid "Up to 4 players"
+msgstr "Até 4 jogadores"
+
+#. Shown after losing a public game without a successor.
+msgctxt "open.ended"
+msgid "The game ended. Your regular save is unchanged."
+msgstr "A partida acabou. Seu jogo salvo continua intacto."
+
+#. Pause heading. Number of players in the whole public dungeon, including you.
+msgctxt "open.players"
+msgid "Open dungeon · {count}/32"
+msgstr "Masmorra aberta · {count}/32"
 
 #. The row where one chooses the language, the first of all options. Behind your word stands the English one, so that somebody finds it who cannot read your language: "Langue / Language"
 msgctxt "options.language"
@@ -4974,8 +5002,8 @@ msgstr "De trás"
 
 #. Below the rows, up to three lines. "Above" and "Behind" are the two choices
 msgctxt "options.camera.help"
-msgid "Above shows the whole room, as the original does. Behind follows Link through it at eye level, and you look around. It is new and still an experiment."
-msgstr "“De cima” mostra a sala inteira, como o original. “De trás” segue o Link na altura dos olhos, e você olha ao redor. É novidade e ainda está em teste."
+msgid "Above shows the whole room. Behind lets you look around at eye level. It's still experimental."
+msgstr "“De cima” mostra a sala toda. “De trás” (em teste) permite olhar ao redor na altura dos olhos."
 
 #. Behind the name of the choice, in small letters: the view follows the hero then, and this device has not enough speed for it
 msgctxt "options.camera.slower"
@@ -4995,8 +5023,8 @@ msgid "Right"
 msgstr "Direito"
 
 msgctxt "options.shoulder.help"
-msgid "Choose which shoulder the camera looks over behind Link."
-msgstr "Escolha sobre qual ombro de Link a câmera fica."
+msgid "Choose which shoulder to look over."
+msgstr "Escolha por cima de qual ombro olhar."
 
 #. A row of Options > Controls with a number, only while the camera is behind the hero
 msgctxt "options.look_speed"
@@ -5005,8 +5033,8 @@ msgstr "Velocidade da câmera"
 
 #. Below the rows. The right stick of a controller, or a finger on the glass of a phone
 msgctxt "options.look_speed.help"
-msgid "How quickly the camera behind Link turns with the right stick, the mouse or a finger."
-msgstr "A velocidade com que a câmera atrás do Link gira com o analógico direito, o mouse ou um dedo."
+msgid "How fast you look around with the right stick, mouse or touch."
+msgstr "A velocidade com que a câmera gira com o analógico direito, o mouse ou o dedo."
 
 #. A switch of Options > Controls, only while the camera is behind the hero: stick up and stick down change places
 msgctxt "options.look_invert"
@@ -5015,10 +5043,10 @@ msgstr "Câmera invertida"
 
 #. Below the rows
 msgctxt "options.look_invert.help"
-msgid "Up looks down and down looks up while the camera is behind Link."
-msgstr "Para cima olha para baixo, e para baixo olha para cima, enquanto a câmera está atrás do Link."
+msgid "Move up to look down and down to look up."
+msgstr "Com a câmera atrás de você, mova para cima para olhar para baixo e vice-versa."
 
-#. A row of Options > Controls, only while the camera is above Link and the controller has a right stick
+#. A row of Options > Controls, only while the camera is above the hero and the controller has a right stick
 msgctxt "options.right_stick"
 msgid "Right stick"
 msgstr "Analógico direito"
@@ -5082,8 +5110,8 @@ msgid "Lantern on belt"
 msgstr "Lampião no cinto"
 
 msgctxt "options.lantern.help"
-msgid "Link's lantern hangs on his belt while he carries it. His light stays the same either way."
-msgstr "O Link leva o lampião pendurado no cinto. A luz é a mesma de um jeito ou de outro."
+msgid "Show your lantern on your belt. Its light stays the same."
+msgstr "Mostra o lampião no seu cinto. A luz é a mesma de um jeito ou de outro."
 
 msgctxt "options.check_updates"
 msgid "Check for updates"
@@ -5092,6 +5120,41 @@ msgstr "Buscar atualizações"
 msgctxt "options.check_updates.help"
 msgid "Ask GitHub once a day from the main menu. You choose when to install."
 msgstr "Consulte o GitHub uma vez por dia no menu principal. Você decide quando instalar."
+
+#. OBS on desktop. Keep Custom/OBS and overlay.html unchanged. The last two captions appear only on stream.
+msgctxt "options.stream"
+msgid "OBS overlay"
+msgstr "Painel do OBS"
+
+#. OBS on desktop. Keep Custom/OBS and overlay.html unchanged. The last two captions appear only on stream.
+msgctxt "options.stream.help"
+msgid "Show your adventure on stream. Updates files in Custom/OBS on this computer."
+msgstr "Mostre a aventura ao vivo. Os arquivos ficam em Custom/OBS neste computador."
+
+#. OBS on desktop. Keep Custom/OBS and overlay.html unchanged. The last two captions appear only on stream.
+msgctxt "options.stream_open"
+msgid "Open OBS folder"
+msgstr "Abrir pasta do OBS"
+
+#. OBS on desktop. Keep Custom/OBS and overlay.html unchanged. The last two captions appear only on stream.
+msgctxt "options.stream_open.help"
+msgid "In OBS, use overlay.html as a local Browser source, or add individual text files."
+msgstr "No OBS, use overlay.html como fonte de navegador local ou os arquivos de texto."
+
+#. OBS on desktop. Keep Custom/OBS and overlay.html unchanged. The last two captions appear only on stream.
+msgctxt "options.stream_error.help"
+msgid "Couldn’t write to Custom/OBS. Check the folder and try again."
+msgstr "Erro ao gravar em Custom/OBS. Confira a pasta e tente de novo."
+
+#. OBS on desktop. Keep Custom/OBS and overlay.html unchanged. The last two captions appear only on stream.
+msgctxt "options.stream_attempt"
+msgid "Attempt {number}"
+msgstr "Tentativa {number}"
+
+#. OBS on desktop. Keep Custom/OBS and overlay.html unchanged. The last two captions appear only on stream.
+msgctxt "options.stream_deepest"
+msgid "Deepest floor {number}"
+msgstr "Andar mais fundo {number}"
 
 #. Custom files in Options. Keep the folder names exactly as written.
 msgctxt "options.custom_files"
@@ -5206,6 +5269,16 @@ msgctxt "options.app_list.help"
 msgid "Show the game among the apps of your desktop."
 msgstr "Mostra o jogo entre os aplicativos do seu computador."
 
+#. Options > Game. Device-wide internet choice for both forms of co-op.
+msgctxt "options.online_play"
+msgid "Online play"
+msgstr "Jogo online"
+
+#. Reopen the original choice and its privacy information.
+msgctxt "options.online_play.help"
+msgid "Change how you play online or read the privacy details."
+msgstr "Ative ou desative o jogo online e veja os detalhes de privacidade."
+
 msgctxt "options.statistics"
 msgid "Statistics"
 msgstr "Estatísticas"
@@ -5213,6 +5286,26 @@ msgstr "Estatísticas"
 msgctxt "options.statistics.help"
 msgid "Whether the game may send anonymous statistics, and all that is in them."
 msgstr "Se o jogo pode enviar estatísticas anônimas, e tudo o que há nelas."
+
+#. Options, Game. One short row for hiding personal details during a live stream.
+msgctxt "options.stream_privacy"
+msgid "Stream privacy"
+msgstr "Privacidade na live"
+
+#. Options, Game. Explain what this screen hides and what friends still receive. Two lines.
+msgctxt "options.stream_privacy.help"
+msgid "Hide names and invite codes on this screen. Friends still receive your name."
+msgstr "Oculta nomes e códigos nesta tela. Seus amigos ainda recebem seu nome."
+
+#. Name on a profile or in co-op with stream privacy on. Keep it short. The first player is 1.
+msgctxt "options.private_player"
+msgid "Player {number}"
+msgstr "Perfil {number}"
+
+#. Short label instead of a custom outfit file name while streaming.
+msgctxt "options.private_outfit"
+msgid "Outfit {number}"
+msgstr "Traje {number}"
 
 msgctxt "options.hd2d"
 msgid "HD-2D view"
@@ -5492,6 +5585,16 @@ msgstr "Vibração"
 msgctxt "options.vibration.help"
 msgid "Feel hits, shield blocks and big rewards. Set to zero to turn off."
 msgstr "Sinta golpes, bloqueios com o escudo e grandes recompensas. No zero, fica desligada."
+
+#. Options, Audio. One short row. On silences music and fanfares.
+msgctxt "options.mute_music"
+msgid "Mute music"
+msgstr "Silenciar música"
+
+#. Options, Audio. This switch leaves the volume sliders alone. Two lines.
+msgctxt "options.mute_music.help"
+msgid "Mute music and fanfares, even when picking up items. Keep other sound effects."
+msgstr "Silencia músicas e fanfarras, até ao pegar itens. Os outros sons continuam."
 
 msgctxt "options.touch_way"
 msgid "Move with"
@@ -7069,38 +7172,38 @@ msgstr "Continuar"
 #. After the last fight
 msgctxt "play.end.thanks"
 msgid ""
-"Thanks Link, you're\n"
-"the hero of Hyrule."
+"Thank you!\n"
+"You're our hero."
 msgstr ""
-"Obrigado, Link, você é\n"
-"o herói de Hyrule."
+"Obrigado!\n"
+"Você é o nosso herói."
 
 #. After the last fight, when two have played together
 msgctxt "play.end.thanks_both"
 msgid ""
-"Thanks to both of you,\n"
-"the heroes of Hyrule."
+"Thank you both!\n"
+"You're our heroes."
 msgstr ""
-"Obrigado a vocês dois,\n"
-"heróis de Hyrule."
+"Obrigado aos dois!\n"
+"Vocês são nossos heróis."
 
 #. After the last fight, when three or four have played together
 msgctxt "play.end.thanks_all"
 msgid ""
-"Thanks to all of you,\n"
-"the heroes of Hyrule."
+"Thank you all!\n"
+"You're our heroes."
 msgstr ""
-"Obrigado a todos vocês,\n"
-"heróis de Hyrule."
+"Obrigado a todos!\n"
+"Vocês são nossos heróis."
 
 #. After the last fight
 msgctxt "play.end.peace"
 msgid ""
-"Finally,\n"
-"peace returns to Hyrule."
+"At last,\n"
+"the kingdom is at peace."
 msgstr ""
-"Finalmente,\n"
-"a paz volta a Hyrule."
+"Enfim, a paz\n"
+"voltou ao reino."
 
 #. After the last fight
 msgctxt "play.end.time"
@@ -7667,10 +7770,10 @@ msgctxt "together.enter"
 msgid "Enter your friend’s four pictures."
 msgstr "Escolha as quatro figuras que você recebeu."
 
-#. Below the two choices on editions with home and internet play, up to two lines
+#. Private invitations when online play is enabled.
 msgctxt "together.network"
-msgid "Play on your home network or opt in to internet play."
-msgstr "Joguem na rede local ou aceitem jogar pela internet."
+msgid "Invite a friend nearby or online."
+msgstr "Convide alguém pela rede local ou online."
 
 #. On the split-screen page of a copy without network play, up to two lines
 msgctxt "together.download"
@@ -7691,6 +7794,26 @@ msgstr "Joguem nesta tela ou convide um amigo."
 msgctxt "together.code_detail"
 msgid "Tell your friends which four things you see."
 msgstr "Diga aos seus amigos quais são os quatro itens."
+
+#. Private invitation, in place of four pictures and on Pause. One short line.
+msgctxt "together.code_hidden"
+msgid "Code hidden"
+msgstr "Código oculto"
+
+#. Button on a private invitation. Copy the four words to share outside the game. One line.
+msgctxt "together.copy_code"
+msgid "Copy code"
+msgstr "Copiar código"
+
+#. Private invitation. Confirmation after copying the four words to the clipboard. One line.
+msgctxt "together.copied"
+msgid "Code copied"
+msgstr "Código copiado"
+
+#. Button on the code wheels or on a device with no clipboard. The code is visible to viewers while held. One line.
+msgctxt "together.hold_code"
+msgid "Hold to show off stream"
+msgstr "Segure fora da live para ver"
 
 #. Together, one row
 msgctxt "together.join"
@@ -7757,17 +7880,47 @@ msgctxt "together.hint.settings"
 msgid "Settings"
 msgstr "Ajustes"
 
-#. First internet game, question above No and Yes
+#. First main menu and Options. Question above the two buttons.
 msgctxt "together.internet"
-msgid "Play over the internet?"
-msgstr "Jogar pela internet?"
+msgid "Play online?"
+msgstr "Jogar online?"
 
-#. First internet game, three lines. Keep Epic Online Services
+#. First main menu. Applies to this device. Three short lines.
+msgctxt "together.summary"
+msgid "Join friends or find a public game.\nChange this anytime in Options."
+msgstr "Jogue com amigos ou em uma partida pública.\nVocê pode mudar isso nas Opções."
+
+#. Keep solo, local co-op and the home network.
+msgctxt "together.offline"
+msgid "Stay offline"
+msgstr "Continuar offline"
+
+#. Allow internet play. Does not start a connection.
+msgctxt "together.enable"
+msgid "Enable online play"
+msgstr "Ativar jogo online"
+
+#. Button for online privacy, also the page title. One short word.
+msgctxt "together.details"
+msgid "Privacy"
+msgstr "Privacidade"
+
+#. What the online service receives. One or two lines.
 msgctxt "together.privacy"
-msgid "Epic Online Services carries it. Epic gets your network address and a random number for this device."
-msgstr "A conexão passa pelo Epic Online Services. A Epic recebe o seu endereço IP e um número aleatório para este dispositivo."
+msgid "Epic Online Services gets your IP address and a random device ID."
+msgstr "O Epic Online Services recebe seu endereço IP e um ID aleatório do aparelho."
 
-#. First internet game, two lines. Keep licenses/EULA.txt
+#. Private connections and public play share different information.
+msgctxt "together.peers"
+msgid "Friends see your name and may see your IP address. Public players see your player ID and actions. Your save files stay here."
+msgstr "Amigos veem seu nome e talvez seu IP. Em partidas públicas, os outros veem seu ID e suas ações. Seus jogos salvos ficam aqui."
+
+#. Only public games can change hosts. Extra data use.
+msgctxt "together.handoff"
+msgid "In public games your device can host or keep a temporary copy and take over if the host leaves. Hosting uses more data."
+msgstr "Em partidas públicas seu dispositivo pode hospedar ou manter uma cópia temporária e assumir se o anfitrião sair. Hospedar usa mais dados."
+
+#. Privacy page, two lines. Keep licenses/EULA.txt
 msgctxt "together.terms"
 msgid "Terms in licenses/EULA.txt and on the game's website."
 msgstr "Os termos estão em licenses/EULA.txt e no site do jogo."
@@ -8551,16 +8704,16 @@ msgstr "Tem um fliperama aqui ao lado.| Por que você não vai para lá?"
 #. Zelda in the pub, with her new boyfriend. A name in brackets at the beginning of a page says who speaks from there on
 msgctxt "village.zelda.meets"
 msgid ""
-"Link! How nice to bump into you!\n"
+"How nice to bump into you!\n"
 "This is my boyfriend, Brad.\n"
 "\n"
 "(Brad) Who's this clown?\n"
 "\n"
 "(Zelda) Oh, he's just...a friend.\n"
 "\n"
-"(Link) Just a friend?!!\n"
+"(You) Just a friend?!!\n"
 "\n"
-"(Zelda) I told you Link, I moved on.\n"
+"(Zelda) I told you. I've moved on.\n"
 "I'm with Brad now.\n"
 "\n"
 "(Brad) You hear that clown?\n"
@@ -8569,19 +8722,19 @@ msgid ""
 "So babe, where was I? Oh ya,\n"
 "I was telling you about my pecs.\n"
 "\n"
-"(Zelda) Maybe it's best you leave\n"
-"Link. It was good seeing you."
+"(Zelda) Maybe it's best you leave.\n"
+"It was good seeing you."
 msgstr ""
-"Link! Que bom encontrar você!\n"
+"Que bom encontrar você!\n"
 "Este é o meu namorado, o Brad.\n"
 "\n"
 "(Brad) Quem é esse palhaço?\n"
 "\n"
 "(Zelda) Ah, ele é só... um amigo.\n"
 "\n"
-"(Link) Só um amigo?!!\n"
+"(Você) Só um amigo?!!\n"
 "\n"
-"(Zelda) Eu já disse, Link, a fila andou.\n"
+"(Zelda) Eu já disse. A fila andou.\n"
 "Agora estou com o Brad.\n"
 "\n"
 "(Brad) Ouviu, palhaço?\n"
@@ -8590,12 +8743,12 @@ msgstr ""
 "Bom, gata, onde eu estava?\n"
 "Ah, é, falando do meu peitoral.\n"
 "\n"
-"(Zelda) Acho melhor você ir, Link. Foi bom ver você."
+"(Zelda) Acho melhor você ir. Foi bom ver você."
 
 #. Zelda in the pub, with her new boyfriend. A name in brackets at the beginning of a page says who speaks from there on
 msgctxt "village.zelda.told"
-msgid "I told you Link, I'm with Brad now."
-msgstr "Eu já disse, Link, agora estou com o Brad."
+msgid "I told you. I'm with Brad now."
+msgstr "Eu já disse. Agora estou com o Brad."
 
 #. A guest in the pub, who warns of the lair of Lanmola
 msgctxt "village.guest.lair"
@@ -8700,11 +8853,11 @@ msgstr ""
 "\n"
 "Que livro mais estranho!"
 
-#. The old man who gives the wishing stone to Link. Sahasrahla in A Link to the Past
+#. The village elder gives you a wishing stone. The two of you have met before.
 msgctxt "village.elder.gives"
-msgid "Ah Link, nice to see you again. Oh? You're on a quest to defeat Agahnim? That's great! Yeah, he's a rascal, I hope you can manage. He has gained more powers since your last encounter. So make sure you equip yourself well before proceeding. I'll give you something that can help you on your journey, it's a rare *wishing stone*."
+msgid "Ah, good to see you again! Oh? You're on a quest to defeat Agahnim? That's great! Yeah, he's a rascal, I hope you can manage. He has gained more powers since your last encounter. So make sure you equip yourself well before proceeding. I'll give you something that can help you on your journey, it's a rare *wishing stone*."
 msgstr ""
-"Ah, Link, que bom ver você de novo. Oh? Você vai derrotar Agahnim? Que ótimo!\n"
+"Ah, que bom ver você de novo! Oh? Você vai derrotar Agahnim? Que ótimo!\n"
 "\n"
 "É, ele é um patife, espero que você consiga.\n"
 "\n"
@@ -8712,15 +8865,15 @@ msgstr ""
 "\n"
 "Vou lhe dar algo que pode ajudar na jornada: uma rara *pedra dos desejos*."
 
-#. The old man who gives the wishing stone to Link. Sahasrahla in A Link to the Past
+#. The village elder gives you a wishing stone. The two of you have met before.
 msgctxt "village.elder.pond"
-msgid "Find a wishing pond and throw it in, you will be granted a wish. There's one located deep underground in the dwarven mining town. Good luck to you Link."
-msgstr "Encontre um lago dos desejos e jogue a pedra nele, e um desejo seu será realizado. Há um nas profundezas, na vila dos anões mineiros. Boa sorte, Link."
+msgid "Find a wishing pond and throw it in, you will be granted a wish. There's one located deep underground in the dwarven mining town. Good luck out there!"
+msgstr "Encontre um lago dos desejos e jogue a pedra nele, e um desejo seu será realizado. Há um nas profundezas, na vila dos anões mineiros. Boa sorte por aí!"
 
-#. The old man who gives the wishing stone to Link. Sahasrahla in A Link to the Past
+#. The village elder gives you a wishing stone. The two of you have met before.
 msgctxt "village.elder.luck"
-msgid "Good luck to you Link."
-msgstr "Boa sorte, Link."
+msgid "Good luck out there!"
+msgstr "Boa sorte por aí!"
 
 #. She misses her mirror, and gives a mushroom for it
 msgctxt "village.lady.waits"

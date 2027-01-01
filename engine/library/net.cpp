@@ -39,10 +39,15 @@ Value allow(Call& call) {
     return {};
 }
 Value invite(Call& call) {
-    session(call).invite(std::string(call.text(0)), call.engine().world.party.most_apart);
+    if (call.engine().open_dungeon) return {};
+    session(call).invite(std::string(call.text(0)), call.engine().world.party.most_apart, call.count() > 1 && call.yes(1));
     return {};
 }
+Value copy_code(Call& call) {
+    return session(call).host() && session(call).code(0) >= 0 && !call.engine().files.guest() && has_clipboard() && set_clipboard(std::string(call.text(0)));
+}
 Value join(Call& call) {
+    if (call.engine().open_dungeon) return {};
     Meeting::Code code{};
     int place = 0;
     for (auto& thing : code.things) {
@@ -54,16 +59,19 @@ Value join(Call& call) {
     return {};
 }
 Value answer(Call& call) {
+    if (call.engine().open_dungeon) return {};
     if (call.count() == 2) session(call).answer(call.whole(0), call.yes(1));
     else session(call).answer(call.yes(0));
     return {};
 }
 Value leave(Call& call) {
+    if (call.engine().open_dungeon) return {};
     if (call.count()) session(call).part(call.whole(0));
     else session(call).leave();
     return {};
 }
 Value tell(Call& call) {
+    if (call.engine().open_dungeon) return {};
     session(call).tell(static_cast<uint32_t>(call.int64(0)));
     return {};
 }
@@ -85,7 +93,8 @@ const Function net_functions[] = {
     {"beyond_net_allow", 1, 1, allow},
     {"beyond_net_settings", 0, 0, settings},
     {"beyond_net_returns", 0, 0, returns},
-    {"beyond_net_invite", 1, 1, invite},
+    {"beyond_net_invite", 1, 2, invite},
+    {"beyond_net_copy_code", 1, 1, copy_code},
     {"beyond_net_join", 5, 5, join},
     {"beyond_net_answer", 1, 2, answer},
     {"beyond_net_leave", 0, 1, leave},

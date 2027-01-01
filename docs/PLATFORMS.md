@@ -23,7 +23,7 @@ Unpack the ZIP into the folder `ports` of your card, for example `/roms/ports/`,
 
 ## Windows
 
-Open the file. Windows does not know it yet: choose **More info > Run anyway**. It installs the game without any question, for you alone, and starts it. From then on the game is on your desktop, in the start menu and under **Settings > Apps**. If you uninstall it there, your saves stay, unless you want them to go too.
+Open the installer. It installs the game for your Windows account and starts it. From then on the game is on your desktop, in the start menu and under **Settings > Apps**. If you uninstall it there, your saves stay, unless you want them to go too.
 
 `Dungeons-of-Infinity-and-Beyond-Windows.zip` is the same game to take along, on a USB stick for example. Unpack it anywhere and open **Dungeons of Infinity and Beyond**.
 
@@ -112,7 +112,7 @@ Every controller works as soon as it is connected, and the hints show what stand
 
 New Nintendo 3DS supports one player only.
 
-**On one device**, choose **Split-screen co-op** in the main menu. The page shows how many people can play in your current view. Start a new adventure or continue your save. During play, press the button shown on another controller. Your friend’s hero steps out of Link with a colour and a sign of their own. The flat view can fit up to four players.
+**On one device**, choose **Split-screen co-op** in the main menu. The page shows how many people can play in your current view. Start a new adventure or continue your save. During play, press the button shown on another controller. Your friend’s hero joins you with a colour and a sign of their own. The flat view can fit up to four players.
 
 **Pick your look when you join.** Find the card with your coloured stones. Use the buttons beside the hero to browse, then choose **Play**. To keep your usual look, press Back, start walking or let the card close. Each guest chooses just for this visit. The host keeps their hero. See [custom outfits](CUSTOM-FILES.md#playing-together) for your own pictures.
 
@@ -120,20 +120,26 @@ New Nintendo 3DS supports one player only.
 
 **Touch buttons with a controller.** Tap during play to bring back the buttons. Tapping a menu still chooses what you touch. On Android the screen and your controller play the same hero. Press a button or push a stick on your controller to hide the touch buttons again. A friend can join with another controller. On other touch screens a friend can also join by using the touch buttons while you play with the controller.
 
-**On separate devices**, up to four of you can play. Everyone needs the same version. Open **Online co-op** in the main menu to play on your home network or over the internet. If the menu says **LAN co-op**, everyone must be on the same home network.
+**Play online?** After your first adventure, choose **Enable online play** or **Stay offline**. Your device remembers one choice for public games and private invitations. You can still play on the same screen or home network offline. Change your choice or read **Privacy** in **Options > Game > Online play** on the main menu.
+
+**Looking for a group?** Choose **Online co-op > Find a game**. Up to 32 people can play together, including the host. You don’t need a code. Choose **Play now** to join a public game. If none is open, your device can start one for others. **Boss fights** starts on **Solo**. Change it before playing to fight alongside up to three others.
+
+While you play, your device can keep a temporary copy and take over if the host leaves. Hosting uses more data. Without a current copy the run ends and progress is lost. Your regular saves, name, music and custom outfit stay on your device.
+
+**With a private invitation**, up to four of you can play on separate devices. Everyone needs the same version. Open **Online co-op** in the main menu to play on your home network or over the internet. If the menu says **LAN co-op**, everyone must be on the same home network.
 
 **Only Split-screen co-op?** This edition has no network play. In the browser and on Xbox you can play together on one device. For separate devices, [download the game](https://github.com/saschb2b/The-Legend-of-Zelda-Dungeons-of-Infinity-and-Beyond/releases/latest) on each one. For internet play, use the Windows, macOS or Linux download.
 
 1. **Host.** Choose **Invite a friend**. Your adventure starts or continues. Already playing alone? Pause and choose **Invite a friend**.
-2. **Share the code.** If you’re in different homes, look below the four pictures for **Over the internet too**. If it appears, press the button beside it and answer **Yes** to **Play over the internet?** The game remembers your answer. Tell your friends the four picture names from left to right. Keep the invitation open while you wait.
-3. **Join a friend.** Each friend opens the network co-op menu and chooses **Join a friend**. Move left or right to pick a picture and up or down to change it. Match all four in order and choose **Join**. The game searches at home first. To play online, answer **Yes** to **Play over the internet?** if asked.
+2. **Share the code.** Tell your friends the four picture names from left to right. Keep the invitation open while you wait. If you invite from Pause before reaching the main menu for the first time, choose **Over the internet too** to enable online play.
+3. **Join a friend.** Each friend opens the network co-op menu and chooses **Join a friend**. Move left or right to pick a picture and up or down to change it. Match all four in order and choose **Join**. The game searches at home first.
 4. **Let your friends in.** When the game says a friend wants to join, the host checks the name and chooses **Yes** for each friend. **No** is selected first.
 
-**No game with this code.** If you declined internet play earlier, choose **Over the internet too** on this page to search online. To fix a wrong picture, choose **Try again**, correct the code and choose **Join**.
+**No game with this code.** If you’re in different homes, check **Options > Game > Online play** on both devices. To fix a wrong picture, choose **Try again**, correct the code and choose **Join**.
 
 **No connection.** If the host sees this on the invitation, **Try again** keeps the same code and everyone already playing at home.
 
-**Over the internet**, nobody has to sign in. The game explains what Epic Online Services gets before you agree. On Windows this needs the *Microsoft Visual C++ Redistributable*, which most PCs have. The game says so if it is missing.
+**Over the internet**, nobody has to sign in. The **Privacy** page explains what Epic Online Services and other players receive. On Windows this needs the *Microsoft Visual C++ Redistributable*, which most PCs have. The game says so if it is missing.
 
 **At home**, guest Wi-Fi often keeps devices apart, even when both show the same network name. Try the main home network. On an iPhone or iPad, allow access to the local network. If asked, choose **Settings**, turn on **Local Network** and come back to search again.
 
@@ -143,7 +149,7 @@ If the host has a firewall, the game listens on **UDP port 43877**. Check the ga
 
 If a friend loses the connection, the others play on. The same four things let that friend knock again.
 
-The adventure belongs to whoever invites. The friend's own saves, options and records stay as they are.
+The adventure belongs to whoever invites. The friend's own saves, options and records stay as they are. See [Stream privacy](STREAMING.md#privacy-and-sound) to keep names and the four pictures off a stream.
 
 ## Updates
 

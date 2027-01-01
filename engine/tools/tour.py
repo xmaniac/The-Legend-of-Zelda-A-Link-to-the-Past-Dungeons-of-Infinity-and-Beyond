@@ -149,6 +149,9 @@ FIRST_PRESS = THINGS + '''[give Bow] [room 13] +30 [place 114 79] [face up] +14 
         SELECT +8 =pause_row_0 ESCAPE +20 =playing SELECT +8 =pause_row_0 2SELECT +20 =playing 2SELECT +8 =pause_row_0 SELECT +20 =playing SELECT +8 down A =pause_options ESCAPE +8 =pause_row_1 A =pause_options 2B +8 =pause_row_1 B +20 =playing
         [spawn oSave] +10 =saved_row_0 ESCAPE +20 =playing'''
 
+TELL_ADVENTURE = '=menu_statistics_row_0 right A =menu_home_row_0 A =menu_setup_row_3 [hold told-2] A +399 =playing [safe] '
+TELL_STORE = TELL_ADVENTURE + '[floor 6] +300 [room 13] +30 '
+
 # name: (whose saves it begins with, 'damaged' or 'interrupted' for such a file, with a / one of tests/players, 'new' for a start without any option as well,
 # how it begins, the walk)
 WALKS = {
@@ -160,8 +163,9 @@ WALKS = {
         down =home_row_3_LAN_co-op @home A =together_choose_off @choose down A =wheels_off @wheels B =together_choose_off =row_1 B =home_row_3_LAN_co-op"""),
     'together-damaged': ('strange/run', MENU, """down*3 A =together_couch_off A =menu_save-error B =together_couch_off =row_0_Continue B =home_row_3_Split-screen_co-op
         down A =together_choose_off A =menu_save-error A =together_choose_off =row_0 B =home_row_4_LAN_co-op"""),
-    'together-title': (None, MENU, """down*3 =home_row_3_Online_co-op @home A =together_choose_off =row_0 @choose down @join up A +300 =pause_together_host_open @waiting
-        X +24 =internet_open_answer_0 B =host_open B =pause_row_"""),
+    # Stay offline. A LAN invitation works and neither X nor a failed local search can change that choice.
+    'together-title': (None, MENU, """=internet_off_answer_0 A +36 down*3 =home_row_3_LAN_co-op @home A =together_choose_off =row_0 @choose
+        down @join A =wheels_off A +38 =failed_off X +24 =failed_off B B up A +300 =pause_together_host_open @waiting X +24 =host_open B =pause_row_"""),
     'together-missing': (None, MENU, """down*3 A down A =wheels_off right down A +12 =guest_looking @looking +38 =failed_off @missing A =wheels_off =wheel_1_code_0-2-2-3"""),
     'together-denied': (None, MENU, """down*3 A down A =wheels_off A +38 =failed_off @denied B =wheels_off"""),
     'together-settings': (None, MENU, """down*3 A down A =wheels_off A +38 =failed_off A +30 =guest_looking +45 =failed_off B =wheels_off"""),
@@ -171,17 +175,18 @@ WALKS = {
         +24 down A =host_open @allowed A +12 =playing"""),
     'together-retry': (None, play(0, 6), """[room 3] [clear] +20 SELECT +12 down*3 A +40 =host_open X =internet_open_answer_0
         +24 down A =host_open =service_offline @failed X +8 =host_open =service_online @again A +12 =playing"""),
-    'together-away': (None, MENU, """down*3 A down A =wheels_off A +38 =internet_failed_answer_0 +24 down A =guest_looking +36 =failed_off B =wheels_off"""),
+    'together-away': (None, MENU, """down A +36 down*3 A down A =wheels_off A +38 =failed_off B =wheels_off"""),
     # A friend over the internet. --together-test makes Robin knock and answers only the code 3-7-0-11.
     'together': (None, MENU, """
+        =internet_off_answer_0 @internet down X +24 =privacy_off_answer_1 @privacy A =privacy_off_answer_1 B +24 =internet_off_answer_1 A +36 =menu_home
         down*2 =row_2_Split-screen_co-op @home A =together_couch_off @couch B =home_row_2 down =row_3_Online_co-op A =together_choose_off @choose
-        up A +24 =internet_off_answer_0 @internet A =together_choose_off =row_1 A +24 down A =wheels_off @wheels
+        up A =wheels_off @wheels
         =wheel_0_code_0-1-2-3 right down A +10 =guest_looking +24 =failed_off @missing B =wheels_off =wheel_1_code_0-2-2-3
         left down*3 right down*5 right up*2 right up*4 =wheel_3_code_3-7-0-11 @code A =guest_looking +26 =guest_joining @joining +44 =guest_together
         [play 0] +300 SELECT +12 up =pause_row_9 @leave A =asks_row_0 @leave-ask B =pause_row_9 A down A +16 =playing"""),
     # Two axes on the same stick, then the keys. A glass stick can have only one finger on it.
     'together-keys': (None, MENU, """
-        DOWN*2 ENTER =together_couch_off ESCAPE =home_row_2 DOWN ENTER right&down =together_choose_off =row_0 down A +24 down A right&down =wheel_0_code_0-1-2-3
+        DOWN ENTER +36 DOWN*2 ENTER =together_couch_off ESCAPE =home_row_2 DOWN ENTER right&down =together_choose_off =row_0 down A right&down =wheel_0_code_0-1-2-3
         RIGHT DOWN =wheel_1_code_0-2-2-3 ESCAPE =together_choose ENTER =wheel_0_code_0-2-2-3 ESCAPE ESCAPE =menu_home_row_3_Online_co-op"""),
     'together-host': (None, play(0, 6), """[room 3] [clear] +20 SELECT +12 down*3 =pause_row_7 @invite A +24 down A =host_asking +30 =host_open @waiting
         A +12 =playing SELECT +12 =pause_row_0 @small B +12 =playing +100 =knock_knocking_answer_0 @knock A =pause_row_0 B +190 =knock_knocking_answer_0
@@ -192,10 +197,10 @@ WALKS = {
         SELECT +12 down A =pause_together_code_together @two A +210 =knock_together_answer_0 @finn down A +48 =playing
         SELECT +12 =pause_row_0 @host up*3 =pause_row_15 A =asks_row_0 @one-leaves down A +18 =playing
         SELECT +12 down =pause_row_10 @gap A =pause_together_code_together @empty B =pause_row_10 up*2 =pause_row_8 A =asks_row_0 @all-leave down A +18 =playing SELECT +12 down*3 =pause_row_7"""),
-    'together-four-guest': (None, MENU, """down*3 A down A +24 down A down*3 right down*6 right up*2 right up*4 =wheel_3_code_3-7-0-11 A +100 =guest_together
+    'together-four-guest': (None, MENU, """down A +36 down*3 A down A down*3 right down*6 right up*2 right up*4 =wheel_3_code_3-7-0-11 A +100 =guest_together
         [play 0] +300 SELECT +12 down =pause_row_9 @guest A =asks_row_0 @leave B =pause_row_9 A down A +16 =playing"""),
     'taps-together': (None, MENU, """
-        110,174 =together_choose_off 200,112 +12 =internet_off 200,197 =wheels_off
+        200,155 +36 110,174 =together_choose_off 200,112 =wheels_off
         74,150 74,150 74,150 158,150 158,150 158,150 158,150 158,150 158,150 242,70 242,70 326,70 326,70 326,70 326,70 =wheel_3_code_3-7-0-11
         295,241 =guest_looking 365,241 =wheels_off 365,241 =together_choose 200,112 =wheels_off =wheel_0_code_3-7-0-11
         365,241 =together_choose +8 200,78 +300 =pause_together_host_open 295,241 +15 =playing +180 =knock_knocking_answer_0 200,163 +50 =playing
@@ -310,6 +315,15 @@ WALKS = {
         [as 1 room 6] +35 @apart [call NovaSplitCheck 1 2] [as 1 room 4] [as 1 place 170 184] +45 @back [call NovaSplitCheck 1 2]
         START +30 =inventory @bag [call NovaSplitCheck 1 2] B +30 =playing
         SELECT +12 down A R up*4 =at_1_split_screen X =asks_row_0 down A =at_0_split_screen @reset B B +50 =playing @together [call NovaSplitCheck 3]'''),
+    'stream-reveal': (None, MENU, '''
+        down A +36 down*3 A down A +25 =wheel_0_code_0-1-2-3 < 200,179~6@tap 200,179~35@held @released > B B =menu_home'''),
+    'stream-settings': ('book', MENU, '''
+        up up A down*5 =Game_row_5_at_0 @privacy-off A =Game_row_5_at_1 @privacy
+        R R right*7 down right*8 down down =Audio_row_3_at_0 @mute-off A =Audio_row_3_at_1 @mute X down A =Audio_row_3_at_0
+        L L =Game_row_5_at_1 X down A =Game_row_5_at_0 B =menu_home'''),
+    'stream-privacy': ('book', MENU, '''
+        [call NovaPrivacyCheck] =home_row_0_Continue_as_Mira @home down down A =menu_players @players down down X right A =typed_Bo @rename
+        L A =typed_BA @typed B B B =menu_home'''),
     'options': ('book', MENU, OPTIONS.format(display=DISPLAY_HD)),
     'options-flat': ('book', MENU, OPTIONS.format(display=DISPLAY_FLAT)),
     # The Android rotation lock and the split screen choice next to it survive a restart and reset together.
@@ -352,6 +366,9 @@ WALKS = {
         [hold told-6] B +4 =Room +60 A =menu_home_row_0_New'''),
     'statistics-first-no': ('new', ('1 state', 100), '''=Room A +2 =menu_first +60 A +60 =playing SELECT +8 up up A down A +80 =Room A =menu_statistics_row_0 +30 A =menu_home_row_0_New +100
         A A +300 =playing [floor 1] +260 =playing'''),
+    # No statistics, online play allowed. Neither question interrupts the forest or returns on the next visit.
+    'statistics-online': ('new', ('1 state', 100), '''=Room A +2 =menu_first +60 A +60 =playing SELECT +8 up up A down A +80 =Room A =menu_statistics_row_0
+        +30 A =internet_off_answer_0 +30 down A =menu_home_row_0_New B +4 =Room +60 A =menu_home_row_0_New'''),
     'statistics-ended': ('new', ('1 state', 100), '''=Room A +2 =menu_first +60 A +60 =playing [floor 1] +260 =playing'''),
     'statistics-later': ('statistics-ended', ('1 state', 100), '''=Room A =menu_statistics_row_0 +30 right =row_1 A =menu_home_row_0_Continue_as_Link @home [hold told-6] down A =menu_setup_row_3 +60 [hold told-8]
         B =menu_home up A +320 =playing;_floor_1'''),
@@ -370,9 +387,26 @@ WALKS = {
         A +300 =playing [floor 5] +300 =playing SELECT +8 =pause_row_0 +40 [hold told-20] up up up A down A +80 =floor_0'''),
     # Keys lead to the menu, and the gamepad begins the adventure
     'statistics-hands': (None, ('1 state', 100), '''=Room ENTER =menu_statistics_row_0 +30 RIGHT ENTER =menu_home_row_0 +30 A =menu_setup_row_3 [hold told-2] A +399 =playing'''),
+    # Look at two offers, buy one of them, come back and buy nothing. Leaving for the desktop has no next room.
+    'statistics-shop': (None, MENU, TELL_STORE + '''
+        [give Rupee 0 347] [place 114 79] [face up] +14 A +60 =dialogue_asks_0 B +20 =playing [place 142 79] [face up] +14 A +60 =dialogue_asks_0 B +20 =rupees_347
+        A +60 =dialogue_asks_0 A +200 =playing [room 8] +30 [room 13] +40 [room 8] +30 [room 13] +30 SELECT +12 up A down A +65 END'''),
+    # First they share a shop, then one stays behind, then the second hero comes alone. Both rooms have the same path.
+    'statistics-shop-together': (None, MENU, TELL_ADVENTURE + '''
+        [floor 2] +300 [room 14] [clear] +30 up~6 +30 2START +60 =seats_0_1_light_-1 [as 1 room 0] +8 [room 0] +30
+        [as 1 room 14] +10 [as 1 set oShop ItemsSold 1] +12 [as 1 room 0] +20'''),
+    # Only the first hero changes the page. A machine and a purchase still belong to the rooms in which they happened.
+    'statistics-shop-apart': (None, MENU, TELL_STORE + '''
+        up~6 +30 2START +60 =seats_0_1_light_-1 [as 1 room 8] +60 [room 8] +20
+        [room 7] +40 [give Rupee 0 90] [beside oArcade_Zerberk 0 6] [face up] +20 A +40 A +60 =state_28 +200 SELECT +40 =state_1 [room 8] +20
+        [as 1 room 13] +20 [as 1 give Rupee 0 347] [as 1 place 142 79] [as 1 face up] +14 2A +60 2A +200 [as 1 room 8] +30'''),
+    # Say No in the shop, then Yes in another room. Nothing from the shop survives.
+    'statistics-shop-privacy': (None, MENU, TELL_STORE + '''
+        [set oShop ItemsSold 2] +10 SELECT +12 =pause_row_0 down A =pause_options_Game down*5 A =options_Game_statistics_row_1 left A =options_Game_row_5 B B +20 =playing
+        [room 8] +30 SELECT +12 down A down*5 A =options_Game_statistics_row_0 right A =options_Game_row_5 B B +20 =playing [quit] +100 =Room A +60 =menu_home'''),
     # Machines, a shop, and two bosses
-    'statistics-rest': (None, MENU, '''
-        =menu_statistics_row_0 right A =menu_home_row_0 A =menu_setup_row_3 [hold told-2] A +399 =playing [safe] [floor 6] +300 [room 7] +60 [give Rupee 0 90] +60 [beside oClawMachine 12 18] [face up] [set oClawMachine WinRate 1] +20 A +60 A +60 right~80 +10 A +900 =rupees_80 A +20
+    'statistics-rest': (None, MENU, TELL_ADVENTURE + '''
+        [floor 6] +300 [room 7] +60 [give Rupee 0 90] +60 [beside oClawMachine 12 18] [face up] [set oClawMachine WinRate 1] +20 A +60 A +60 right~80 +10 A +900 =rupees_80 A +20
         [beside oArcade_Zerberk 0 6] [face up] +20 A +40 A +60 =state_28 +200 SELECT +40 =state_1
         [room 19] +40 [beside oArcade_Poker 0 6] [face up] +20 A +100 =state_28 A +20 X +300 [room 13] +30 [set oShop ItemsSold 2] +20 [room 8] +20
         [floor 3] +300 [room boss] +400 =oBoss [spawn oBossHeartCrystal] +200 [floor 13] +300 [room 1] +300 TALK =playing [set oBoss_Aghanim Energy 0] +700 END +600 A +200 =Room A +60 =menu_home_row_0 A +60 =menu_setup_row_3 [hold told-26]'''
@@ -619,6 +653,10 @@ WALKS = {
         2A +20 =looks_0_3 @split-play [set global NovaAlwaysSplit 0] +50 [call NovaSplitCheck 3] =looks_0_3 @together
         2SELECT +15 =looks_0_3 @pause 2B +20 =looks_0_3
         2Y +25 =looks_0_3 @guest-map 2B +20 =looks_0_3'''),
+    # A guest leaves with the map open. With the keyboard player still here the same place must hear the next guest's buttons again.
+    'guest-return': (None, play(0, 1), '''[room 0] [clear] [most 4] [fits 4] up~6 +30 2A +40 2A +20 up~6 +25 CTRL +4 up +23 up +10 ENTER +20 =seats_0_1_keys_light_-1
+        2Y +25 [call NovaPartyWire_Goes 1] +110 =seats_0_keys_light_-1
+        2A +40 =seats_0_1_keys_light_-1 2R =looks_0_-1_picking_1_-1 2A +20 =looks_0_1_-1'''),
     'guest-keys': (None, play(0, 1), '[room 0] [clear] up~6 +25 CTRL +4 up +23 up +10 q =looks_0_-1_picking_8 ENTER +20 =looks_0_8'),
     'guest-keep': (None, play(3, 1), '''[room 0] [clear] up~6 +30 2START +30 2L =looks_3_-1_picking_2
         2SELECT +20 =looks_3_-1_picking_2 2B +25 =looks_3_-1_picking_2 2B +16 2R 2A +20 =looks_3_-1'''),
@@ -726,6 +764,11 @@ RUNS = {
     'master-quest': '=home_row_0_Continue A +300 =hearts_2/2_rupees_150 @playing',
     'players': '=home_row_0_Continue @home down down A =menu_players @players down*2 A =home_row_0_Continue A +300 =playing @playing',
 }
+# Use exactly the same invitations and timings, including the little code on Pause and the one reopened after friends join.
+WALKS['stream-invite'] = WALKS['together-host']
+WALKS['stream-host'] = WALKS['together-four']
+WALKS['stream-guest'] = WALKS['together']
+
 WALKS.update({f'{version.removeprefix("3.0.0-").replace(".", "-")}-{run}': (f'{version}/{run}', MENU, walk) for version in VERSIONS for run, walk in RUNS.items()})
 # GitHub's machines forbid every program to tell anything. These walks tell it to a stand-in, or to nobody
 HEARD = ['env', '-u', 'DO_NOT_TRACK']
@@ -785,6 +828,43 @@ TOLD = {
         /title start days=never adventures=0 before=unknown control=keys picture=VIEW blur=5 vibration=5 speaks=OURS instead=OTHER
         /title adventure hero=link bonus=none challenges=hero level=0 control=PAD
         /floor/00-forest''',
+    'statistics-shop': BEGINS + '''
+        /tent
+        /floor/06-village
+        /village/store
+        /village/store shop bought=1
+        /village/store pace fps=60 lowest=60 longest=20 minutes=1
+        /village/house
+        /village/store
+        /village/store shop bought=0
+        /village/house
+        /village/store
+        /village/store leave to=desktop minutes=1
+        /village/store shop bought=0''',
+    'statistics-shop-together': BEGINS + '''
+        /tent
+        /floor/02-basement
+        /floor/02-basement shop bought=0
+        /floor/02-basement shop bought=1
+        /floor/02-basement pace fps=60 lowest=60 longest=20 minutes=1''',
+    'statistics-shop-apart': BEGINS + '''
+        /tent
+        /floor/06-village
+        /village/store
+        /village/store shop bought=0
+        /village/house
+        /village/arcade
+        /village/arcade game game=zerberk result=played
+        /village/arcade pace fps=60 lowest=60 longest=20 minutes=1
+        /village/house
+        /village/store shop bought=1
+        /village/house pace fps=60 lowest=60 longest=20 minutes=1''',
+    'statistics-shop-privacy': '''
+        /title
+        /title start days=never adventures=0 before=unknown control=PAD picture=VIEW blur=5 vibration=5 speaks=OURS instead=OTHER
+        /village/house
+        /village/house leave to=title minutes=1
+        /title''',
     'statistics-rest': '''
         /title
         /title start days=never adventures=0 before=unknown control=PAD picture=VIEW blur=5 vibration=5 speaks=OURS instead=OTHER
@@ -1126,6 +1206,13 @@ def walk(given, name, folder):
     elif saves_of and saves_of not in ('damaged', 'interrupted', 'new'):
         shutil.copytree(folder.parent / saves_of / 'saves', saves)
     call = start(given, saves, steps, [*begin.split('\n'), *commands], 'new' in (saves_of, WALKS.get(saves_of, [0])[0]))
+    # Returning players on internet builds already made their device choice before these menu walks.
+    if name in ('together-saved', 'taps-phone', 'taps-phone-upright', 'taps-phone-late', 'taps-phone-layout-title'):
+        with (saves / 'options.ini').open('a') as settings:
+            settings.write('\n[Together]\nInternet="1"\n')
+    if name in ('stream-host', 'stream-invite', 'stream-guest', 'stream-reveal'):
+        with (saves / 'options.ini').open('a') as settings:
+            settings.write('\n[Privacy]\nStreaming="1"\n')
     if saves_of == 'damaged':
         (saves / 'Users').write_bytes(bytes(range(64)))
     if saves_of == 'interrupted':
@@ -1154,8 +1241,13 @@ def walk(given, name, folder):
             call += ['--input', ','.join(pressed or ['0:8:0'])]  # nobody shows buttons to him
     if given.pictures or given.language:
         call += ['--shots', ','.join(map(str, pictures.values()))] + (['--shots-to', str(folder)] if given.pictures else [])
+    # Inspect what was drawn. The stage still knows the profiles' real names and the wheels' real positions.
+    if name.startswith('stream-') and not given.language:
+        call += ['--texts']
+        if not given.pictures:
+            call += ['--shots', ','.join(map(str, pictures.values())), '--shots-to', str(saves)]
     # Pause has the Invite row on these walks even in builds without internet play.
-    if name in ('together', 'together-host', 'together-keys', 'taps-together', 'pause', 'taps-phone-game',
+    if name in ('statistics-online', 'together', 'together-host', 'stream-guest', 'stream-invite', 'stream-reveal', 'together-keys', 'taps-together', 'pause', 'taps-phone-game',
                 'taps-phone', 'taps-phone-upright', 'taps-phone-late', 'taps-phone-layout-title'):
         call += ['--together-test']
     if name == 'together-offline':
@@ -1173,7 +1265,7 @@ def walk(given, name, folder):
         call += ['--through', 'home:43877']
     if name in ('together-title', 'together-saved', 'together-near', 'together-online', 'together-away'):
         call = ['env', 'BEYOND_TEST_HOME=1', *call, '--together-test']
-    if name in ('together-four', 'together-four-guest'):
+    if name in ('together-four', 'together-four-guest', 'stream-host'):
         call = ['env', 'BEYOND_TEST_FOUR=1', *call, '--together-test']
     if name == 'taps-phone-late':
         call += ['--every', '40']
@@ -1207,6 +1299,18 @@ def walk(given, name, folder):
     if needs_all(given, code):
         return walk(with_all(given), name, folder)
     mistakes = judge(given, folder, code, told, answers, pictures, commands, presses)
+    if name in ('stream-host', 'stream-invite') and 'Together: code ' in told:
+        mistakes.append('the private invitation was logged')
+    if name in ('stream-privacy', 'stream-host', 'stream-invite', 'stream-guest', 'stream-reveal'):
+        shown = seen_texts.lines(told)
+        for line in shown:
+            if re.search(r'\b(Mira|Robin|Iris|Finn)\b', line.text):
+                mistakes.append(f'private name on screen: {line.text}')
+        if not given.language or given.language == 'en':
+            things = {'Sword', 'Shield', 'Bow', 'Bomb', 'Boomerang', 'Hookshot', 'Lamp', 'Gloves', 'Key', 'Heart', 'Rupee', 'Bottle'}
+            revealed = {line.step for line in shown if line.text in things}
+            if revealed != ({pictures['held']} if name == 'stream-reveal' else set()):
+                mistakes.append(f'invitation pictures at the wrong time: {sorted(revealed)}')
     if name == 'app-list':
         mistakes += listed(folder, told)
     if name == 'update-notice':

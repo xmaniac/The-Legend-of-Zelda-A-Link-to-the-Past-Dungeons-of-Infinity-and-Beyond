@@ -23,8 +23,19 @@ public:
         if (meeting_) meeting_->allow_internet(yes);
     }
     bool allowed() const { return allowed_; }
+    bool can_open_dungeon() const { return meeting_ && meeting_->can_open_dungeon(); }
+    std::shared_ptr<dungeon::OpenGame> open_dungeon(bool consent, bool willing) {
+        if (!consent || active() || !can_open_dungeon() || meeting_->in_dungeon()) return {};
+        auto game = meeting_->open_dungeon(consent, willing);
+        if (game) {
+            host_ = played_ = reported_ = false;
+            failed_ = Meeting::Why::kNothing;
+            name_.clear();
+        }
+        return game;
+    }
     bool can() const { return meeting_ != nullptr; }
-    void invite(const std::string& name, int most);
+    void invite(const std::string& name, int most, bool private_code = false);
     void join(Meeting::Code code, const std::string& name, int most);
     void answer(bool yes);
     void answer(int guest, bool yes);
@@ -36,6 +47,7 @@ public:
     const char* state(int guest) const;
     int visit(int guest) const;
     const char* why() const;
+    static const char* why(Meeting::Why reason);
     int code(int place) const;
     std::string friend_name() const;
     std::string friend_name(int place) const;
@@ -56,7 +68,7 @@ private:
     double opened_ = 0;
     unsigned first_visit_ = 0;
     uint32_t word_ = 0;
-    bool allowed_ = false;
+    bool allowed_ = false, private_code_ = false;
     bool host_ = false, played_ = false, reported_ = false, pretend_four_ = false;
 };
 
