@@ -66,7 +66,7 @@ class TerrainCatalogTests(unittest.TestCase):
         result = plan(make_document("catalog statuses", ORIGIN, WINDOW, synthetic_rows()))
         statuses = {entry["semantic"]: entry["status"] for entry in result["rejected"]}
         self.assertEqual(statuses["floor.ordinary / no visual evidence"], "PARCIAL")
-        self.assertEqual(statuses["water.deep / water"], "PARCIAL")
+        self.assertEqual(statuses["deep_water / water"], "PARCIAL")
         self.assertEqual(statuses["solid.architecture_or_rock / no visual evidence"], "IDENTIFICADA")
         self.assertEqual(statuses["obstacle.woodland / no visual evidence"], "IDENTIFICADA")
         self.assertEqual(statuses["obstacle.interactive_foliage / no visual evidence"], "PARCIAL")
@@ -86,6 +86,16 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(result["rejected"][0]["examples"][0]["water_access"]["without"], "blocked")
         self.assertNotIn("native.water.blue-86", result["equivalence"]["visual_verified"])
         self.assertNotIn("native.water.blue-86", result["equivalence"]["gameplay_verified"])
+
+    def test_shallow_water_is_not_folded_into_deep_water_or_walkable_ground(self):
+        document = make_document("shallow water", ORIGIN, {"x": 0, "y": 0, "width": 8, "height": 8}, [[0x09]])
+        result = plan(document)
+        self.assertEqual((result["status"], result["mapped_cells"], result["native_maps"]), ("blocked", 0, {}))
+        entry = result["rejected"][0]
+        self.assertEqual((entry["semantic"], entry["status"]), ("shallow_water / water", "PARCIAL"))
+        self.assertEqual(entry["verification"], {"visual_verified": False, "gameplay_verified": False})
+        self.assertEqual(entry["examples"][0]["water_access"], {"requirement": "none", "without": "walkable", "with": "walkable", "progression_gated": False})
+        self.assertEqual([row["origin"] for row in result["equivalence"]["water_matrix"]], ["0x08", "0x09"])
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ equivalencia jugable de `0x08` no están verificadas. El adaptador no convierte 
 | `visual_verified` | `false` | Se pintan las piezas, pero la superficie exterior queda oscurecida, conserva vegetación y muestra un contorno de tierra o césped que no coincide con el agua azul de ALttP. |
 | `gameplay_verified` | `false` | DoIB no crea `oWall` desde el agua ni mantiene un estado `swim_only`. Link entra y sale atravesando la máscara. |
 
-La IR conserva `semantic=water.deep`, `collision=swim_only`, `visual_material=water` y `water_access`:
+La IR conserva `semantic=deep_water`, `collision=swim_only`, `visual_material=water` y `water_access`:
 `requirement=swimming_ability`, `without=blocked`, `with=swim_only`, `progression_gated=true`. El atributo original
 no identifica el objeto concreto que concede la capacidad; la IR no inventa uno. La progresión se conserva como
 dependencia de capacidad y queda para la fase de adaptación jugable.
@@ -104,9 +104,38 @@ parecer intransitable porque la rodeen muros, desniveles o huecos, pero el líqu
 estado de nado, un requisito de flippers ni una profundidad jugable. Esta conclusión es de código y de las pruebas
 del laboratorio con `Liquid::kBlue`; no se infiere que una captura concreta de ALttP sea somera o profunda.
 
-La IR actual conserva `0x08` porque es el único agua observado en la ventana auditada de `LinksHouse`. `0x09` se
-documenta como caso futuro de mazmorra, pero no se añade a la tabla cerrada ni se convierte hasta obtener una sonda
-de esa pantalla. Tampoco se implementan flippers, nado, corrientes, inundaciones ni cambios de nivel de agua.
+La IR 1.1 conserva ambos atributos aunque `0x09` no aparezca en la ventana auditada de `LinksHouse`: `0x08` es
+`deep_water` y `0x09`, `shallow_water`. Ambos guardan material, colisión y acceso por separado; el contexto queda
+explícitamente en `unknown` y `source_graphic` en `null` porque el atributo no los identifica. El adaptador rechaza
+ambos hasta obtener una sonda de mazmorra y recetas controladas. Tampoco se implementan flippers, nado, corrientes,
+inundaciones ni cambios de nivel de agua.
+
+### Estilos de `Liquid::kBlue` en el motor
+
+| Estilo | Selección en `look_of` | Lecho | Relación con el suelo inferior y lectura |
+|---|---|---|---|
+| `kRiver` | azul, piso 6 exterior | propio: `ground` imagen 1 | Es el estilo observado en el laboratorio exterior. Su fluido y lecho procedurales se mezclan con el sustrato de la sala; no se declara equivalente al azul de ALttP. |
+| `kPool` | azul, piso 6 interior y pisos sin caso propio | propio: imagen 1 | Piscina con lecho procedural oscuro; es candidata a piscina de interior, pendiente de captura controlada. |
+| `kMoat` | azul, piso 0 | propio: imagen 1 | Foso oscuro del castillo; candidato a foso o canal, sin ensayo aislado de esta fase. |
+| `kPrison` | azul, piso 3 | ninguno (`ground={}`) | El suelo inferior participa y el agua tiñe la superficie; candidato para prisión o zonas inundadas, sin equivalencia verificada. |
+| `kSewer` | azul, piso 5 | ninguno | Alcantarilla coloreada por el líquido sobre el suelo; candidato a canal de alcantarillas, pendiente de prueba. |
+| `kTemple` | azul, piso 9 | ninguno | Agua clara de templo que deja ver el suelo; candidato visual más cercano a una piscina que muestra el pavimento, no verificado aquí. |
+| `kLair` | azul, piso 11 | ninguno | Agua de guarida sobre el suelo; candidato a piscina o canal, sin ensayo aislado. |
+
+Todos son aspectos procedurales de la misma familia `Liquid::kBlue`; el motor calcula la silueta desde los GID,
+la pinta con shaders dependientes de tiempo y luz y no crea colisionadores. `FreePools` sólo interviene en líquidos
+libres o películas sin lecho propio: puede calcular un desnivel visual de hasta cuatro píxeles sobre el suelo, pero
+ese dato es de render y no de movimiento. Los estilos con lecho propio no usan esa lámina libre. Que una variante
+deje ver más o menos pavimento no la convierte en `0x08` o `0x09` de Zelda.
+
+### Matriz de candidatos
+
+| Semántica Zelda | Estilo DoIB candidato | Visual | Jugabilidad |
+|---|---|---|---|
+| Agua profunda exterior `0x08` | `kRiver` sobre tierra o césped | `PARCIAL`: la máscara se pinta, pero conserva lecho y vegetación y no logra aquí la superficie azul esperada; `visual_verified=false` | `swim_only` con progresión; DoIB permite atravesarla y no tiene estado equivalente: `gameplay_verified=false` |
+| Agua somera `0x09` | ninguno verificado; `kTemple` o `kPool` sólo como hipótesis tras capturas de mazmorra | `NO VERIFICADO`; no se deduce del azul ni se copia el estilo exterior | Triforge la marca caminable con chapoteo; que DoIB permita cruzar tiles azules no demuestra esta semántica: `gameplay_verified=false` |
+| Piscina interior | `kPool` para lecho propio; `kTemple` para suelo visible | `IDENTIFICADO`, sin captura controlada en esta ronda | Pendiente; el render no aporta colisión ni nado |
+| Foso o canal | `kMoat`, `kPrison`, `kSewer`, `kLair` según piso | `IDENTIFICADO`, sin correspondencia uno a uno | Pendiente; los bordes de sala no son colisión del líquido |
 
 ## Adaptador y límites
 

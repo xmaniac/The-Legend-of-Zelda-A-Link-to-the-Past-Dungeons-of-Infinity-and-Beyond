@@ -9,7 +9,7 @@ import hashlib
 import json
 
 
-IR_VERSION = "zlab-ir/1.0"
+IR_VERSION = "zlab-ir/1.1"
 CELL_PIXELS = 8
 VISUAL_MATERIALS = {None, "water", "earth", "grass", "path_on_earth", "path_on_grass", "path_start_on_grass",
                     "path_start_on_earth", "path_ribbon_on_grass", "path_ribbon_on_earth"}
@@ -27,7 +27,8 @@ class ContractError(ValueError):
 ATTRIBUTES = {
     0x00: ("floor.ordinary", "walkable", None),
     0x48: ("floor.ordinary", "walkable", None),
-    0x08: ("water.deep", "swim_only", None),
+    0x08: ("deep_water", "swim_only", None),
+    0x09: ("shallow_water", "walkable", None),
     0x01: ("solid.architecture_or_rock", "blocked", None),
     0x02: ("solid.architecture_or_rock", "blocked", None),
     0x27: ("obstacle.woodland", "blocked", None),
@@ -54,8 +55,12 @@ def describe_attribute(value):
 
 def cell(x, y, world_x, world_y, value):
     meaning = describe_attribute(value)
-    water_access = ({"requirement": "swimming_ability", "without": "blocked", "with": "swim_only",
-                     "progression_gated": True} if meaning["kind"] == "water.deep" else None)
+    water_access = None
+    if meaning["kind"] == "deep_water":
+        water_access = {"requirement": "swimming_ability", "without": "blocked", "with": "swim_only", "progression_gated": True}
+    elif meaning["kind"] == "shallow_water":
+        water_access = {"requirement": "none", "without": "walkable", "with": "walkable", "progression_gated": False}
+    water = meaning["kind"] in ("deep_water", "shallow_water")
     return {
         "local": {"x": x, "y": y},
         "world": {"x": world_x, "y": world_y},
@@ -65,10 +70,14 @@ def cell(x, y, world_x, world_y, value):
         "collision": meaning["collision"],
         "direction": meaning["direction"],
         # A collision attribute does not by itself say whether a floor tile is grass, earth or a painted road.
-        "visual_material": "water" if meaning["kind"] == "water.deep" else None,
+        "visual_material": "water" if water else None,
         # 0x08 alone does not name the item that grants access. It does establish the gameplay dependency,
         # which must survive when DoIB renders only a native visual surface for the same cell.
         "water_access": water_access,
+        # Neither attribute says whether the source screen is indoors or outdoors. Keep that missing evidence
+        # explicit; an engine style for DoIB must never be fed back into the original meaning.
+        "water_context": "unknown" if water else None,
+        "source_graphic": None,
     }
 
 
@@ -187,13 +196,18 @@ def validate(document):
             raise ContractError("cell {}, {} changes the meaning of attribute {}".format(lx, ly, entry["source_attribute"]))
         if entry.get("visual_material") not in VISUAL_MATERIALS:
             raise ContractError("cell {}, {} has an unknown visual material".format(lx, ly))
-        if entry.get("semantic") == "water.deep" and entry.get("visual_material") != "water":
-            raise ContractError("deep water lost its water semantic material")
-        if entry.get("semantic") == "water.deep":
-            if entry.get("water_access") != {"requirement": "swimming_ability", "without": "blocked", "with": "swim_only", "progression_gated": True}:
-                raise ContractError("deep water lost its progression-gated swim_only access")
-        elif entry.get("water_access") is not None:
-            raise ContractError("only deep water may carry water_access")
+        if entry.get("semantic") in ("deep_water", "shallow_water"):
+            expected_access = ({"requirement": "swimming_ability", "without": "blocked", "with": "swim_only", "progression_gated": True}
+                               if entry["semantic"] == "deep_water" else
+                               {"requirement": "none", "without": "walkable", "with": "walkable", "progression_gated": False})
+            if entry.get("visual_material") != "water":
+                raise ContractError("{} lost its water material".format(entry["semantic"]))
+            if entry.get("water_access") != expected_access:
+                raise ContractError("{} lost its progression-gated water access".format(entry["semantic"]))
+            if entry.get("water_context") != "unknown" or entry.get("source_graphic") is not None:
+                raise ContractError("water evidence changed without an explicit annotation")
+        elif entry.get("water_access") is not None or entry.get("water_context") is not None or entry.get("source_graphic") is not None:
+            raise ContractError("only water may carry water access or evidence")
         if entry.get("semantic") != "floor.ordinary" and entry.get("visual_material") in ANNOTATED_MATERIALS:
             raise ContractError("only ordinary floor may carry an annotated surface material")
         if "gid" in entry:

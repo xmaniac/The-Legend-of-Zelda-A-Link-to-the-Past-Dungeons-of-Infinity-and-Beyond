@@ -246,7 +246,7 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Hay 33 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+Hay 35 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
 hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
 extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta y
 que ningún plan bloqueado emita mapas parciales. Otras dos pruebas

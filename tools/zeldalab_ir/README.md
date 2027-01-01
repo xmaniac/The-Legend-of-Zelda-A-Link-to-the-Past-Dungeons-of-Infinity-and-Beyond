@@ -47,7 +47,7 @@ El segundo comando devuelve cero cuando todas las celdas tienen receta y tres cu
 `PROBE.json` es la extracción local de Triforge descrita en `docs/research/DOIB-RENDERIZADOR-NATIVO-INFORME.md`;
 no se guarda en este repositorio.
 
-## Formato `zlab-ir/1.0`
+## Formato `zlab-ir/1.1`
 
 El documento es JSON canónico. `source_screen` identifica la autoridad y el origen; `window` sitúa el recorte en
 coordenadas locales; `cells` enumera cada celda de 8 × 8 píxeles en orden de fila. Cada celda contiene posición
@@ -62,10 +62,11 @@ el atributo no dice si el dibujo es césped o camino de tierra; por eso la extra
 `visual_material` en `null`. `annotate_visual` añade el sustrato o camino observado a todas las celdas de piso
 ordinario, sin cambiar colisiones ni coordenadas. Los materiales de camino son `path_on_earth` (familia 35),
 `path_start_on_grass` (familia 88), las dos variantes de cinta interior `path_ribbon_on_*` y los pares no
-compatibles `path_on_grass` y `path_start_on_earth`, que se rechazan de forma explícita. El agua profunda `0x08`
-conserva `visual_material=water`, `collision=swim_only` y `water_access`: sin `swimming_ability` está bloqueada; con
-ella es nadable. La IR no deduce el objeto concreto que concede esa capacidad. El adaptador conserva esta dependencia
-aunque no la pueda ejecutar todavía.
+compatibles `path_on_grass` y `path_start_on_earth`, que se rechazan de forma explícita. `0x08` es `deep_water`:
+conserva `visual_material=water`, `collision=swim_only` y `water_access`, bloqueada sin `swimming_ability` y nadable
+con ella. `0x09` es `shallow_water`, `walkable` y con `water_access.progression_gated=false`. La IR no deduce el
+objeto concreto de nado ni el contexto o gráfico original; el adaptador conserva la dependencia aunque no la pueda
+ejecutar todavía.
 
 ## Extracción
 
@@ -81,7 +82,8 @@ la última en `(2520,2920)`; sus rectángulos de 8 píxeles cubren hasta `2527` 
 | Código | Semántica IR | Colisión | Dirección |
 |---|---|---|---|
 | `00`, `48` | `floor.ordinary` | `walkable` | — |
-| `08` | `water.deep` | `swim_only` | — |
+| `08` | `deep_water` | `swim_only` | — |
+| `09` | `shallow_water` | `walkable` | — |
 | `01`, `02` | `solid.architecture_or_rock` | `blocked` | — |
 | `27` | `obstacle.woodland` | `blocked` | — |
 | `50` | `obstacle.interactive_foliage` | `blocked_while_present` | — |
@@ -132,8 +134,8 @@ motivo concreto. Tampoco emite mapas, instancias ni colliders parciales.
 
 `test_contract.py`, `test_catalog.py` y `test_provenance.py` usan únicamente la biblioteca estándar y datos
 sintéticos; no copian la rejilla original al repo.
-Comprueba coordenadas, dimensiones, los veinticuatro códigos clasificados, bits direccionales, colisiones, rechazo de
+Comprueba coordenadas, dimensiones, los veinticuatro atributos de `0x2C` más `0x09` de mazmorra, bits direccionales, colisiones, rechazo de
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
 bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
 las fuentes nativas y que el agua `PARCIAL`, con equivalencia visual y jugable pendientes, nunca llegue a un plan
-parcial. Las 33 pruebas también cubren `water_access`, las recetas de caminos y la política de datos.
+parcial. Las 35 pruebas también cubren ambos tipos de agua, `water_access`, las recetas de caminos y la política de datos.

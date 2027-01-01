@@ -74,10 +74,16 @@ WATER_GAP = {
     "visual_verified": False,
     "gameplay_verified": False,
 }
-WATER_REASON = ("La familia nativa puede pintar una mascara procedural, pero las capturas exteriores de beyond.exe "
-                "muestran tierra o cesped oscurecidos, artefactos y vegetacion del lecho, no una lamina azul equivalente. "
-                "Ademas TMID_Water_Lower no crea oWall: Link atraviesa el agua. DoIB no reproduce swim_only ni su "
-                "requisito de progresion; la IR conserva ambos datos para una fase posterior.")
+WATER_REASONS = {
+    "deep_water": ("La familia nativa puede pintar una mascara procedural, pero las capturas exteriores de beyond.exe "
+                   "muestran tierra o cesped oscurecidos, artefactos y vegetacion del lecho, no una lamina azul equivalente. "
+                   "Ademas TMID_Water_Lower no crea oWall: Link atraviesa el agua. DoIB no reproduce swim_only ni su "
+                   "requisito de progresion; la IR conserva ambos datos para una fase posterior."),
+    "shallow_water": ("0x09 es agua somera caminable, no agua profunda ni una imagen decorativa. Todavia no hay una "
+                      "captura controlada de esta semantica ni una receta que conserve material, contexto y sonido de "
+                      "vadeo. Que Link pueda cruzar los tiles de DoIB no verifica por si solo esta correspondencia."),
+}
+WATER_CANDIDATES = {"deep_water": "none (swim_only absent)", "shallow_water": "wading surface candidate; not verified"}
 UNSUPPORTED_PATH_MATERIALS = {
     "path_on_grass": ("PARCIAL", "family 35 is the soil-edge set (kGrowsSoilEdge); it renders over grass but is not the native grass pairing. Use path_start_on_grass."),
     "path_start_on_earth": ("INCOMPATIBLE", "family 88 carries the green grass-edge art (kGrowsEdge); over earth it produces a green sawtooth fringe. Use path_on_earth."),
@@ -238,13 +244,15 @@ def plan(document):
         recipe = RECIPES.get((semantic, material))
         if recipe is None:
             label = semantic + (" / " + material if material else " / no visual evidence")
-            if semantic == "water.deep":
+            if semantic in WATER_REASONS:
                 rejected_items.setdefault(label, {"semantic": label, "cells": 0, "status": "PARCIAL",
-                                                  "reason": WATER_REASON, "verification": dict(WATER_GAP), "examples": []})
+                                                  "reason": WATER_REASONS[semantic], "verification": dict(WATER_GAP),
+                                                  "doib_style_candidate": WATER_CANDIDATES[semantic], "examples": []})
                 rejected_items[label]["cells"] += 1
                 if len(rejected_items[label]["examples"]) < 4:
                     rejected_items[label]["examples"].append({"local": item["local"], "source_attribute": item["source_attribute"],
-                                                              "water_access": item["water_access"]})
+                                                              "water_access": item["water_access"], "water_context": item["water_context"],
+                                                              "source_graphic": item["source_graphic"]})
                 continue
             if semantic == "floor.ordinary" and (material in PATH_RECIPES or material in RIBBON_MATERIALS or material in UNSUPPORTED_PATH_MATERIALS):
                 if material in UNSUPPORTED_PATH_MATERIALS:
@@ -297,6 +305,12 @@ def plan(document):
             "gameplay_verified": [recipe["name"] for recipe in RECIPES.values()] + [recipe["name"] for recipe in PATH_RECIPES.values()] + [recipe["name"] for recipe in RIBBON_RECIPES.values()],
             "visual_pending": ["native.water.blue-86"],
             "gameplay_pending": ["native.water.blue-86"],
+            "water_matrix": [
+                {"semantic": "deep_water", "origin": "0x08", "doib_style_candidate": "exterior kRiver over earth/grass; unverified",
+                 "visual_verified": False, "gameplay_verified": False, "collision": "swim_only", "progression_gated": True},
+                {"semantic": "shallow_water", "origin": "0x09", "doib_style_candidate": "none verified; possibly kTemple or kPool after controlled dungeon captures",
+                 "visual_verified": False, "gameplay_verified": False, "collision": "walkable", "progression_gated": False},
+            ],
         },
         "recipes": dict(
             [(recipe["name"], {"layers": recipe["layers"], "collision": recipe["collision"], "evidence": recipe["evidence"]})

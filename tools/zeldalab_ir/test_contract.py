@@ -42,7 +42,8 @@ class ZeldaIRTests(unittest.TestCase):
     def test_every_supported_attribute_has_its_original_meaning(self):
         expected = {
             0x00: ("floor.ordinary", "walkable"), 0x48: ("floor.ordinary", "walkable"),
-            0x08: ("water.deep", "swim_only"), 0x01: ("solid.architecture_or_rock", "blocked"),
+            0x08: ("deep_water", "swim_only"), 0x09: ("shallow_water", "walkable"),
+            0x01: ("solid.architecture_or_rock", "blocked"),
             0x02: ("solid.architecture_or_rock", "blocked"), 0x27: ("obstacle.woodland", "blocked"),
             0x50: ("obstacle.interactive_foliage", "blocked_while_present"),
             0x52: ("obstacle.round_stone", "blocked_while_present"),
@@ -62,22 +63,32 @@ class ZeldaIRTests(unittest.TestCase):
         for item in cells:
             by_code.setdefault(item["source_attribute"], set()).add((item["semantic"], item["collision"], item["direction"]))
         self.assertEqual(by_code["0x00"], {("floor.ordinary", "walkable", None)})
-        self.assertEqual(by_code["0x08"], {("water.deep", "swim_only", None)})
+        self.assertEqual(by_code["0x08"], {("deep_water", "swim_only", None)})
         self.assertEqual(by_code["0x2B"], {("grade.ledge_directional", "directional_edge", 3)})
-        self.assertEqual(len([v for v in by_code.values() if "walkable" in str(v)]), 2)
+        self.assertEqual(len([v for v in by_code.values() if "walkable" in str(v)]), 3)
 
     def test_deep_water_keeps_its_progression_gated_access(self):
         values = validate(self.document())
-        water = [item for item in values if item["semantic"] == "water.deep"]
+        water = [item for item in values if item["semantic"] == "deep_water"]
         self.assertTrue(water)
         self.assertTrue(all(item["water_access"] == {
             "requirement": "swimming_ability", "without": "blocked", "with": "swim_only", "progression_gated": True,
         } for item in water))
-        self.assertTrue(all(item["water_access"] is None for item in values if item["semantic"] != "water.deep"))
+        self.assertTrue(all(item["water_access"] is None for item in values if item["semantic"] not in ("deep_water", "shallow_water")))
+        self.assertTrue(all(item["water_context"] == "unknown" and item["source_graphic"] is None for item in water))
         tampered = self.document()
-        next(item for item in tampered["cells"] if item["semantic"] == "water.deep")["water_access"]["without"] = "walkable"
-        with self.assertRaisesRegex(ContractError, "progression-gated swim_only"):
+        next(item for item in tampered["cells"] if item["semantic"] == "deep_water")["water_access"]["without"] = "walkable"
+        with self.assertRaisesRegex(ContractError, "progression-gated water access"):
             validate(tampered)
+
+    def test_shallow_water_is_walkable_and_independent_of_deep_water(self):
+        document = make_document("dungeon water", ORIGIN, {"x": 0, "y": 0, "width": 16, "height": 8}, [[0x08, 0x09]])
+        deep, shallow = validate(document)
+        self.assertEqual((deep["semantic"], deep["collision"]), ("deep_water", "swim_only"))
+        self.assertEqual((shallow["semantic"], shallow["collision"]), ("shallow_water", "walkable"))
+        self.assertTrue(deep["water_access"]["progression_gated"])
+        self.assertEqual(shallow["water_access"], {"requirement": "none", "without": "walkable", "with": "walkable", "progression_gated": False})
+        self.assertTrue(all(item["water_context"] == "unknown" and item["source_graphic"] is None for item in (deep, shallow)))
 
     def test_unknown_attribute_is_rejected(self):
         rows = synthetic_rows()
@@ -186,7 +197,7 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result["mapped_cells"], 0)
         self.assertEqual(sum(item["cells"] for item in result["rejected"]), 144)
         self.assertIn("floor.ordinary / no visual evidence", {item["semantic"] for item in result["rejected"]})
-        self.assertIn("water.deep / water", {item["semantic"] for item in result["rejected"]})
+        self.assertIn("deep_water / water", {item["semantic"] for item in result["rejected"]})
         self.assertTrue(all(item["reason"] for item in result["rejected"]))
 
     def test_blocked_plan_emits_no_maps_instances_or_colliders(self):
