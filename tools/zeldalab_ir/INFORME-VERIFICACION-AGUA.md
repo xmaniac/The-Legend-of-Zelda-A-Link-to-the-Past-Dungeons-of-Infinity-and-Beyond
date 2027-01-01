@@ -115,12 +115,12 @@ inundaciones ni cambios de nivel de agua.
 | Estilo | Selección en `look_of` | Lecho | Relación con el suelo inferior y lectura |
 |---|---|---|---|
 | `kRiver` | azul, piso 6 exterior | propio: `ground` imagen 1 | Es el estilo observado en el laboratorio exterior. Su fluido y lecho procedurales se mezclan con el sustrato de la sala; no se declara equivalente al azul de ALttP. |
-| `kPool` | azul, piso 6 interior y pisos sin caso propio | propio: imagen 1 | Piscina con lecho procedural oscuro; es candidata a piscina de interior, pendiente de captura controlada. |
-| `kMoat` | azul, piso 0 | propio: imagen 1 | Foso oscuro del castillo; candidato a foso o canal, sin ensayo aislado de esta fase. |
-| `kPrison` | azul, piso 3 | ninguno (`ground={}`) | El suelo inferior participa y el agua tiñe la superficie; candidato para prisión o zonas inundadas, sin equivalencia verificada. |
-| `kSewer` | azul, piso 5 | ninguno | Alcantarilla coloreada por el líquido sobre el suelo; candidato a canal de alcantarillas, pendiente de prueba. |
-| `kTemple` | azul, piso 9 | ninguno | Agua clara de templo que deja ver el suelo; candidato visual más cercano a una piscina que muestra el pavimento, no verificado aquí. |
-| `kLair` | azul, piso 11 | ninguno | Agua de guarida sobre el suelo; candidato a piscina o canal, sin ensayo aislado. |
+| `kPool` | azul, piso 6 interior y pisos sin caso propio | propio: imagen 1 | Capturado en piso 1 interior: velo teal suave, ribete oscuro y relieve inferior aún legible; aparecen plantas dentro. |
+| `kMoat` | azul, piso 0 | propio: imagen 1 | Capturado en piso 0: el prado domina dentro y fuera; sólo un contorno oscuro y plantas marcan el agua. |
+| `kPrison` | azul, piso 3 | ninguno (`ground={}`) | Capturado en piso 3: adoquines cálidos visibles con un tinte gris azulado tenue y ribete azul oscuro. |
+| `kSewer` | azul, piso 5 | ninguno | Capturado en piso 5: suelo ondulado gris azulado visible bajo una película fría muy tenue. |
+| `kTemple` | azul, piso 9 | ninguno | Capturado en piso 9: superficie azul clara y transparente, la más próxima a una piscina que muestra el pavimento; plantas dentro. |
+| `kLair` | azul, piso 11 | ninguno | Capturado en piso 11: película índigo muy oscura sobre adoquines morados; apenas cambia el color del control. |
 
 Todos son aspectos procedurales de la misma familia `Liquid::kBlue`; el motor calcula la silueta desde los GID,
 la pinta con shaders dependientes de tiempo y luz y no crea colisionadores. `FreePools` sólo interviene en líquidos
@@ -133,9 +133,9 @@ deje ver más o menos pavimento no la convierte en `0x08` o `0x09` de Zelda.
 | Semántica Zelda | Estilo DoIB candidato | Visual | Jugabilidad |
 |---|---|---|---|
 | Agua profunda exterior `0x08` | `kRiver` sobre tierra o césped | `PARCIAL`: la máscara se pinta, pero conserva lecho y vegetación y no logra aquí la superficie azul esperada; `visual_verified=false` | `swim_only` con progresión; DoIB permite atravesarla y no tiene estado equivalente: `gameplay_verified=false` |
-| Agua somera `0x09` | ninguno verificado; `kTemple` o `kPool` sólo como hipótesis tras capturas de mazmorra | `NO VERIFICADO`; no se deduce del azul ni se copia el estilo exterior | Triforge la marca caminable con chapoteo; que DoIB permita cruzar tiles azules no demuestra esta semántica: `gameplay_verified=false` |
-| Piscina interior | `kPool` para lecho propio; `kTemple` para suelo visible | `IDENTIFICADO`, sin captura controlada en esta ronda | Pendiente; el render no aporta colisión ni nado |
-| Foso o canal | `kMoat`, `kPrison`, `kSewer`, `kLair` según piso | `IDENTIFICADO`, sin correspondencia uno a uno | Pendiente; los bordes de sala no son colisión del líquido |
+| Agua somera `0x09` | `kTemple` y `kPool` son candidatos visuales tras la campaña; ninguno verificado | `IDENTIFICADO`: ambos producen un velo claro sobre el pavimento, pero no se deduce la semántica del color | Triforge la marca caminable con chapoteo; que DoIB permita cruzar tiles azules no demuestra esta semántica: `gameplay_verified=false` |
+| Piscina interior | `kPool` y `kTemple` para agua clara; `kLair` sólo para cámara oscura | Capturados control/agua y `--kinds`; `visual_verified=false` para Zelda | Pendiente; el render no aporta colisión ni nado |
+| Foso o canal | `kMoat`, `kPrison`, `kSewer`, `kLair` según piso | Los cuatro capturados; ninguno reproduce por sí solo un foso azul cerrado ni queda verificado | Pendiente; los bordes de sala no son colisión del líquido |
 
 ## Fase 3.2: causa del aspecto exterior
 
@@ -169,18 +169,79 @@ encima o desactivar `MeadowBuilder` serían soluciones paralelas o retoques arbi
 Tampoco se puede escoger `kPool` o `kTemple` solamente cambiando el piso de `global.Level`: son aspectos del motor
 que dependen de contexto real y deben medirse en salas limpias de su piso, con el renderizador sin cambiar.
 
-Resultado de la ampliación sin nueva compilación:
+Las capturas exteriores anteriores siguen siendo la evidencia de `kRiver`, siempre `PARCIAL`; ninguna se promociona
+a `visual_verified`.
 
-- Se reutilizan las capturas exteriores ya obtenidas para lago rectangular, lago irregular, río/canal horizontal y
-  vertical, curva, ramificación, canal estrecho y fondos de tierra y césped. Todas siguen siendo `PARCIAL`; no se
-  promociona ninguna a `visual_verified`.
-- `kPool`, `kMoat`, `kPrison`, `kSewer`, `kTemple`, `kLair` y `kRiver` quedan clasificados por código en la tabla
-  anterior. Sólo `kRiver` tiene captura exterior controlada en esta ronda; los estilos de mazmorra no tienen aún una
-  captura aislada y permanecen `IDENTIFICADO`, no verificados.
-- `deep_water 0x08` sigue sin candidato visual ni jugable verificado. `shallow_water 0x09` sigue sin receta; no se
-  deduce de un azul concreto. La IR 1.1 y el adaptador 1.6 conservan la diferencia y continúan bloqueando el plan.
-- La ampliación no requiere cambios GML ni una nueva compilación pesada. Las 35 pruebas existentes más la nueva
-  comprobación de la matriz de estilos pasan (36) sin modificarse las recetas de caminos, tierra o césped.
+## Campaña aislada de los seis estilos de mazmorra
+
+El laboratorio ganó una tabla que fija, antes del primer render de la sala nueva, tanto `global.Level.Index` como
+`TemplateClass=0` y `TemplateSubClass=0`. Lo segundo hace que `Level::find_room` calcule `is_outdoors=false`; cambiar
+sólo el índice no bastaría. La iluminación de sala se dejó en el ajuste neutro del laboratorio (`Lighting=false`),
+por lo que esta campaña compara materiales y líquidos con luz de laboratorio, no el grado de oscuridad de una partida
+real. Cada estilo se ejecutó en un proceso nuevo con semilla 6, pantalla 1280 × 960, `--strict` y datos originales
+cacheados sólo en `build/`. El `kinds_320.png` de cada corrida es la clasificación del motor, no un dibujo externo.
+
+| Estilo / escenario | Piso y condición de selección | Bloque inferior nativo | Control y agua |
+|---|---|---|---|
+| `kPool` / `water-style-pool-{control,water}` | piso 1 de los que caen en `default`; interior forzado | `(44,4)` | `build/water-3.2-pool-control`, `build/water-3.2-pool-water` |
+| `kTemple` / `water-style-temple-{control,water}` | piso 9; interior forzado | `(44,52)` | `build/water-3.2-temple-control`, `build/water-3.2-temple-water` |
+| `kSewer` / `water-style-sewer-{control,water}` | piso 5; interior forzado | `(44,28)` | `build/water-3.2-sewer-control`, `build/water-3.2-sewer-water` |
+| `kPrison` / `water-style-prison-{control,water}` | piso 3; interior forzado | `(44,16)` | `build/water-3.2-prison-control`, `build/water-3.2-prison-water` |
+| `kMoat` / `water-style-moat-{control,water}` | piso 0; el caso `kMoat` no depende de exterior | `(94,86)`, propio del piso inicial | `build/water-3.2-moat-control`, `build/water-3.2-moat-water` |
+| `kLair` / `water-style-lair-{control,water}` | piso 11; interior forzado | `(44,64)` | `build/water-3.2-lair-control`, `build/water-3.2-lair-water` |
+
+La máscara de agua es el mismo rectángulo de 16 × 14 celdas en los seis casos. El máster de las capturas se guarda
+sólo en `build/styles-water-actual.png` y `build/styles-water-kinds.png`; cada carpeta enlazada conserva además
+`shots/shot_320.png` y `shots/kinds_320.png`. Los doce procesos terminaron con código 0.
+
+### Observaciones por estilo
+
+- **`kPool`:** el control es un pavimento azul-verde con figuras romboidales, muy reflectante. El agua añade una
+  película teal transparente, algo más apagada, con ribete oscuro continuo; la geometría del pavimento se sigue
+  leyendo dentro. El motor declara lecho procedural propio, pero el resultado no oculta el relieve inferior. Es un
+  candidato para piscina interior clara; no para un lago exterior profundo sin más pruebas.
+- **`kTemple`:** el control es azul luminoso. El agua forma la superficie más claramente azul de la campaña: un velo
+  limpio y transparente con borde azul oscuro, algo irregular en algunos lados, mientras el dibujo del pavimento
+  continúa debajo. `has_bed=false` encaja con el suelo visible. Es el mejor candidato visual para piscina clara o
+  posible agua somera de mazmorra, siempre como hipótesis sujeta a semántica y movimiento.
+- **`kSewer`:** el control tiene piedra ondulada gris azulada. El agua añade un tinte gris azulado muy leve y un
+  contorno oscuro parcialmente interrumpido; el suelo sigue siendo el protagonista. Puede servir para un canal
+  húmedo de alcantarilla, pero por sí solo no comunica agua azul ni foso profundo.
+- **`kPrison`:** el control es un empedrado cálido. El agua apenas desplaza el color medio; se reconoce sobre todo
+  por un ribete azul grisáceo y una sombra tenue. El pavimento inferior participa claramente. Sirve como superficie
+  húmeda o inundada ambiental, no como agua azul principal.
+- **`kMoat`:** el control es el prado verde; dentro del agua éste sigue dominando, con el mismo tipo de hierba y
+  flores y un contorno oscuro. Aunque el motor lo asocie al foso del castillo y declare lecho propio, esta sala
+  aislada verde no reproduce visualmente un foso azul. No se propone como receta de foso.
+- **`kLair`:** el control es oscuro, morado y pedregoso. El agua produce una película índigo muy oscura, próxima al
+  color del control, con ribete azul negro y algunos tramos discontinuos. Podría servir para una cámara oscura, pero
+  la diferencia es demasiado sutil para declararla agua azul equivalente.
+
+### Clasificación `--kinds` y límites
+
+Se muestreó una rejilla regular de 4 píxeles sobre cada `kinds_320.png`; los valores son muestras, no recuentos de
+píxeles físicos. `ground`, `liquid` y `plant` usan los colores exactos de `PixelKind`.
+
+| Estilo | Muestras `ground` control / agua | Muestras `liquid` control / agua | Muestras `plant` control / agua | RGB medio interior control → agua |
+|---|---:|---:|---:|---|
+| `kPool` | 75.542 / 71.985 | 0 / 2.865 | 0 / 692 | (107,6 · 139,2 · 138,4) → (105,7 · 135,8 · 130,7) |
+| `kTemple` | 75.542 / 72.557 | 0 / 2.293 | 0 / 692 | (128,8 · 147,7 · 188,7) → (124,8 · 145,0 · 179,7) |
+| `kSewer` | 75.482 / 73.158 | 0 / 1.692 | 60 / 692 | (88,8 · 100,3 · 103,8) → (87,9 · 100,5 · 101,9) |
+| `kPrison` | 75.542 / 72.614 | 0 / 2.236 | 0 / 692 | (136,6 · 108,3 · 82,3) → (131,2 · 109,9 · 81,9) |
+| `kMoat` | 71.207 / 68.637 | 0 / 2.866 | 4.335 / 4.039 | (103,3 · 172,6 · 61,8) → (101,8 · 169,8 · 61,2) |
+| `kLair` | 75.542 / 72.844 | 0 / 2.006 | 0 / 692 | (80,3 · 74,0 · 86,4) → (79,9 · 76,7 · 84,7) |
+
+La lectura coincide con la campaña exterior: en los seis estilos, `liquid` se concentra en el ribete y el interior
+continúa clasificado como `ground`. En todos aparecen flores/hierba clasificadas como `plant` dentro del agua que no
+estaban en los controles de piedra. `kMoat` ya tiene mucha vegetación de prado en el control y el agua sólo cambia
+ligeramente el recuento. Esto no es una propiedad deseable de Zelda: es una limitación observada de la composición
+actual de `Liquid::kBlue` en el laboratorio. En los seis el agua es translúcida o de contraste bajo; no hay una
+superficie opaca azul que oculte el fondo. `kRiver` había mostrado el mismo acoplamiento con la escena.
+
+La campaña no promociona ningún estilo: `rendered=true` sólo significa que el candidato se ejecutó y comparó. Todos
+conservan `visual_verified=false` y `gameplay_verified=false`. No hay todavía una receta satisfactoria para
+`deep_water` y sólo `kTemple`/`kPool` quedan como candidatos para el aspecto claro de `shallow_water`; ningún
+resultado autoriza a convertir `0x09` en ellos ni a declarar equivalencia jugable.
 
 ## Adaptador y límites
 
@@ -189,6 +250,7 @@ Resultado de la ampliación sin nueva compilación:
 emite `native_maps={}`, `native_instances=[]` y `native_colliders=[]`. El bloqueo no se debe a que falte reconocer
 el agua, sino a que todavía no existe una receta exterior visual y jugablemente equivalente.
 
-La fase no se declara cerrada. Faltan una representación exterior azul sin vegetación heredada sobre la lámina,
-reglas cerradas para todas las uniones y sustratos, precedencia con caminos y, en una fase posterior, la adaptación
-de `swim_only`, del objeto o capacidad y de sus estados de progresión.
+La fase no se declara cerrada. Los estilos ya están observados, pero falta conseguir una representación exterior y
+de piscina que no arrastre vegetación ni quede dominada por el pavimento, reglas cerradas para todas las uniones y
+sustratos, precedencia con caminos y, en una fase posterior, la adaptación de `swim_only`, del objeto o capacidad y
+de sus estados de progresión.

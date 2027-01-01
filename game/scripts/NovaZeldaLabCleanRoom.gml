@@ -46,6 +46,27 @@ function NovaZeldaLab_CleanRoomFillGrass(_room) {
     }
 }
 
+// One controlled campaign for the six blue-liquid looks that remain. The engine chooses a look from Level::floor()
+// (global.Level.Index) and room.is_outdoors (TemplateClass == Village && TemplateSubClass == outdoors). Setting only
+// the floor would therefore be insufficient. Each fresh process creates one scenario and one clean room; the table
+// names the native lower-floor block from Dungeon_Draw_Floors. Floor 0, the start floor, uses its own 94,86 block.
+// kind=0 and sort=0 make the copied room non-Village/interior. Lighting stays the laboratory's neutral setting.
+function NovaZeldaLab_CleanRoomStyle(_scenario) {
+    if (string_copy(_scenario, 1, 12) != "water-style-") return undefined;
+    var _floor, _column, _row, _lighting_off = true;
+    if (string_pos("pool", _scenario) > 0) { _floor = 1; _column = 44; _row = 4; }
+    else if (string_pos("temple", _scenario) > 0) { _floor = 9; _column = 44; _row = 52; }
+    else if (string_pos("sewer", _scenario) > 0) { _floor = 5; _column = 44; _row = 28; }
+    else if (string_pos("prison", _scenario) > 0) { _floor = 3; _column = 44; _row = 16; }
+    else if (string_pos("moat", _scenario) > 0) { _floor = 0; _column = 94; _row = 86; }
+    else if (string_pos("lair", _scenario) > 0) { _floor = 11; _column = 44; _row = 64; }
+    else return undefined;
+    if (string_pos("-water", _scenario) <= 0 && string_pos("-control", _scenario) <= 0)
+        throw "Zelda Lab water style needs a -control or -water scenario.";
+    return {floor: _floor, column: _column, row: _row, kind: 0, sort: 0, lighting_off: _lighting_off,
+            water: string_pos("-water", _scenario) > 0};
+}
+
 function NovaZeldaLab_CleanRoomPastePathFamily(_room, _left, _top, _atX, _atY) {
     for (var _row = 0; _row < 5; _row++) {
         for (var _column = 0; _column < 5; _column++) {
@@ -313,10 +334,22 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
 
     var _index = NovaZeldaLab_CleanRoomAdd();
     var _room = global.Level.Rooms[_index];
+    var _style = NovaZeldaLab_CleanRoomStyle(_scenario);
+    if (_style != undefined) {
+        _room.TemplateClass = _style.kind;
+        _room.TemplateSubClass = _style.sort;
+        _room.Lighting = !_style.lighting_off;
+        global.Level.Index = _style.floor;
+    }
 
     for (var _map = 0; _map < array_length(global.TMID); _map++) tilemap_clear(global.TMID[_map], 0);
-    if (_scenario == "earth" || _scenario == "path-l-earth35" || _scenario == "path-l-earth88" || _scenario == "path-cap2-earth35" || _scenario == "path-cap3-earth35" || _scenario == "path-diag-earth35" || _scenario == "path-single-earth35" || _scenario == "path-cross-earth35" || string_pos("water-earth-", _scenario) == 1 || _scenario == "water-atlas") NovaZeldaLab_CleanRoomFillEarth(_room);
-    else NovaZeldaLab_CleanRoomFillGrass(_room);
+    if (_style != undefined) {
+        for (var _fillY = 0; _fillY < _room.height; _fillY += 16)
+            for (var _fillX = 0; _fillX < _room.width; _fillX += 16)
+                DrawTileBlock(global.TMID_Floor_Lower, _room.x + _fillX, _room.y + _fillY, _style.column, _style.row, 2, 2);
+    }
+    else if (_scenario == "earth" || _scenario == "path-l-earth35" || _scenario == "path-l-earth88" || _scenario == "path-cap2-earth35" || _scenario == "path-cap3-earth35" || _scenario == "path-diag-earth35" || _scenario == "path-single-earth35" || _scenario == "path-cross-earth35" || string_pos("water-earth-", _scenario) == 1 || _scenario == "water-atlas") NovaZeldaLab_CleanRoomFillEarth(_room);
+    else if (_style == undefined) NovaZeldaLab_CleanRoomFillGrass(_room);
 
     if (_scenario == "paths35") NovaZeldaLab_CleanRoomPastePathFamily(_room, 35, 76, 64, 64);
     if (_scenario == "paths88") NovaZeldaLab_CleanRoomPastePathFamily(_room, 88, 76, 64, 64);
@@ -350,6 +383,7 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
         NovaZeldaLab_CleanRoomPastePathFamily(_room, 88, 76, 192, 64);
     }
     NovaZeldaLab_CleanRoomWater(_room, _scenario);
+    if (_style != undefined && _style.water) NovaZeldaLab_CleanRoomWater(_room, "water-rect");
 
     global.CurrentRoomIndex = _index;
     global.TransitionRoomIndex = -1;

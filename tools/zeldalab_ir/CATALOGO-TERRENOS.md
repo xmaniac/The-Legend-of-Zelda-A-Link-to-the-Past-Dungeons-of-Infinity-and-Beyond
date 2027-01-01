@@ -216,8 +216,12 @@ emite mapas. Los detalles y límites están en [INFORME-VERIFICACION-AGUA.md](IN
 La comparación `--kinds` con la sala de control identifica la causa exterior: la máscara entra como `kCellWater`,
 pero en piso 6 exterior se elige `kRiver`, que aporta lecho procedural cálido y compone escena, reflejos y
 vegetación; el interior se clasifica como `ground`/`plant`, no como una lámina `liquid` azul. No es un GID erróneo.
-No se retocan colores ni se superponen capas para ocultarlo. Los demás estilos requieren todavía capturas limpias
-en sus pisos reales y permanecen identificados, no verificados.
+No se retocan colores ni se superponen capas para ocultarlo. La campaña 3.2 ejecutó después `kPool`, `kTemple`,
+`kSewer`, `kPrison`, `kMoat` y `kLair` con su piso, bloque inferior nativo, control sin agua y `--kinds`. `kTemple`
+es el velo azul transparente más claro; `kPool` es teal; `kSewer` gris azulado; `kPrison` apenas tiñe el empedrado
+cálido; `kMoat` queda dominado por el prado; y `kLair` es índigo oscuro. En los seis el interior se clasifica como
+suelo, el líquido queda sobre todo en el ribete y aparecen plantas dentro del rectángulo. Quedan observados como
+candidatos, no verificados ni equivalentes a `0x08`/`0x09`.
 
 ## 5. Transiciones y problemas abiertos
 
