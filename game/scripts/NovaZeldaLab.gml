@@ -28,6 +28,16 @@ function NovaZeldaLab_Begin() {
     else NovaMenu_Leave(Menu_StartGame, true);
 }
 
+function NovaZeldaLab_EmptyInventory() {
+    // Link already exists when this mode begins and received DoIB's usual kit. Inventory_InitData is
+    // the reset DoIB itself uses when another player needs a fresh bag. ALttP begins with three hearts only.
+    Inventory_InitData();
+    global.Inventory.ItemData[ItemClass.HeartPiece].Amount = 3;
+    global.Inventory.ItemData[ItemClass.Heart].Amount = 3;
+    Inventory_Update();
+    Link_UpdateAttackDefence();
+}
+
 // Called after DoIB has built the normal level structure, camera, Link and HUD.
 // The normal Village generator has already built every room. We select its authored House 004 and put Link on its
 // open floor; no room template, tile, pot, collision or physics is replaced by the laboratory.
@@ -45,6 +55,8 @@ function NovaZeldaLab_Prepare() {
         }
     }
     if (_targetIndex < 0) throw "The selected DoIB village has no residential house 004.";
+
+    NovaZeldaLab_EmptyInventory();
 
     var _house = global.Level.Rooms[_targetIndex];
     with (oLink) {
@@ -72,6 +84,14 @@ function NovaZeldaLab_Prepare() {
         _labPots++;
     }
     if (_labPots != 4) throw "Zelda Lab expected four interactive pots, found " + string(_labPots) + ".";
+
+    // Keep the chest in the clear lower-left part of this authored house. DoIB's dining table remains on
+    // the right, where the chest would otherwise sit too close to its furniture.
+    // A fixed Lamp bypasses DoIB's random treasure selection, curses and limits. The ordinary chest
+    // raises the Lamp through ItemSpawn's Float presentation and lets Link collect it through Item_Get.
+    var _labChest = Treasure_Create(_targetIndex, _house.x + 40, _house.y + 176, ItemClass.Lamp, true);
+    if (_labChest == noone || !_labChest.visible || _labChest.ContentsObj != ItemClass.Lamp || _labChest.image_index != 0)
+        throw "Zelda Lab could not create its closed Lamp chest.";
 
     // The shared house contains an open south passage. Keep it visible and non-interactive in this first contained room.
     var _doorX = _house.x + 120;
