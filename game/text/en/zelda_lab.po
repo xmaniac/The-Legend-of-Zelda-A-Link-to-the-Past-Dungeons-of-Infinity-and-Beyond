@@ -9,3 +9,7 @@ msgstr ""
 #. Name shown over the picture when the experimental Zelda Lab begins.
 msgctxt "zelda_lab.place.link_house"
 msgid "Link's House"
+
+#. Entry in the home menu for the experimental Zelda Lab.
+msgctxt "zelda_lab.home.entry"
+msgid "Zelda lab: A Link to the Past"

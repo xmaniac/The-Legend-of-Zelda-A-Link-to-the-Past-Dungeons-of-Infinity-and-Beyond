@@ -424,7 +424,7 @@ function NovaHome_RowName(row) {
     switch (row) {
         case "continue": return Say("menus.home.continue");
         case "new": return Say("menus.home.new");
-        case "zelda": return "Zelda lab: A Link to the Past";
+        case "zelda": return Say("zelda_lab.home.entry");
         case "player": return Say("menus.home.player");
         case "couch": return Say("together.couch");
         case "network": return NovaTogether_Title();

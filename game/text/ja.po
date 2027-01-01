@@ -8833,3 +8833,8 @@ msgstr "そこの、吐いたのが入ってる鉢、空にしてくれんか？
 msgctxt "village.farmer.7"
 msgid "I'm lonely, hold me."
 msgstr "さびしいよう。だっこしてくれえ。"
+
+#. Entry in the home menu for the experimental Zelda Lab.
+msgctxt "zelda_lab.home.entry"
+msgid "Zelda lab: A Link to the Past"
+msgstr "Zelda lab: A Link to the Past"

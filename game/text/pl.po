@@ -9077,3 +9077,18 @@ msgstr "Opróżnisz moją miskę na wymioty? Niedługo może mi się przydać."
 msgctxt "village.farmer.7"
 msgid "I'm lonely, hold me."
 msgstr "Jestem samotny, przytul mnie."
+
+#. Entry in the home menu for the experimental Zelda Lab.
+msgctxt "zelda_lab.home.entry"
+msgid "Zelda lab: A Link to the Past"
+msgstr "Zelda lab: A Link to the Past"
+
+#. Below the picture of the hero stands what the row does.
+msgctxt "menus.pause.help.start_over.zelda_lab"
+msgid "Return to the start of this Zelda Lab run."
+msgstr "Wróć do początku tego przebiegu Zelda Lab."
+
+#. The pause menu.
+msgctxt "menus.pause.start_over.zelda_lab"
+msgid "This Zelda Lab run restarts from its initial state. Your DoIB adventure is not changed."
+msgstr "Ten przebieg Zelda Lab rozpocznie się ponownie od stanu początkowego. Twoja przygoda w DoIB pozostaje bez zmian."

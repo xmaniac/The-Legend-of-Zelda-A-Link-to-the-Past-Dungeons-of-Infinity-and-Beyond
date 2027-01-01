@@ -76,6 +76,8 @@ def quoted(node, where, found):
             quoted(body, '', found)
     elif kind == 'return':
         quoted(parts[0], 'return', found)
+    elif kind == 'throw':
+        pass  # Programmer diagnostics are read in a traceback, never drawn for a player.
     elif kind == 'at':
         quoted(parts[1], where, found)
         quoted(parts[2], 'index', found)

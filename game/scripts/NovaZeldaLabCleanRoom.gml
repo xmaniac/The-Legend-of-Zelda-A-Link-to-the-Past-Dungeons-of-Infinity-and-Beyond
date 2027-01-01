@@ -16,7 +16,8 @@ function NovaZeldaLab_CleanRoomAdd() {
 
     // Reuse only the dimensions and outdoor classification of the generated shell. Identity, state and
     // activation data belong to this new room, and none of the generated room's instances lie in it.
-    _clean.TemplateName = "ZeldaLabCleanRoom";
+    var _templateId = "ZeldaLabCleanRoom";
+    _clean.TemplateName = _templateId;
     _clean.Visited = true;
     _clean.Secret = -1;
     _clean.Water = false;
