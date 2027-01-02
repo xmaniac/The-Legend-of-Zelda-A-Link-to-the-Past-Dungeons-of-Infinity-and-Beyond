@@ -75,13 +75,13 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertEqual(statuses["grade.slope_directional / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(statuses["grade.ledge_directional / no visual evidence"], "DESCONOCIDA")
         self.assertEqual(result["terrain_catalog"], "zlab-terrain-catalog/1.3")
-        self.assertEqual(result["adapter_contract"], "zlab-ir-to-doib/1.6")
+        self.assertEqual(result["adapter_contract"], "zlab-ir-to-doib/1.7")
 
     def test_water_annotation_never_leaks_an_unverified_gid_into_a_plan(self):
         document = make_document("water only", ORIGIN, {"x": 424, "y": 0, "width": 8, "height": 8}, [[0x08]])
         result = plan(document)
         self.assertEqual((result["status"], result["mapped_cells"], result["native_maps"]), ("blocked", 0, {}))
-        self.assertEqual(result["rejected"][0]["status"], "PARCIAL")
+        self.assertEqual(result["rejected"][0]["status"], "INCOMPATIBLE")
         self.assertEqual(result["rejected"][0]["verification"], {"visual_verified": False, "gameplay_verified": False})
         self.assertIn("swim_only", result["rejected"][0]["reason"])
         self.assertEqual(result["rejected"][0]["examples"][0]["water_access"]["without"], "blocked")

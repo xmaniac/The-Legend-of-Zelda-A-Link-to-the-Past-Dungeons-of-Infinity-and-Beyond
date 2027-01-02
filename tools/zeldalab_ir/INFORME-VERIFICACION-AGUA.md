@@ -611,19 +611,100 @@ escalones de islas, diagonales y salientes proceden de la resolución de celda d
 | Piscinas interiores | `kPool`, `kTemple`, `kPrison`, `kLair` | Buenos candidatos por carácter/depósito, sin equivalencia |
 | Fosos | `kMoat`, `kPool` | Candidato visual opaco; sin colisión ni progresión |
 
-Ninguno cambia a `visual_verified=true` ni `gameplay_verified=true`. Faltan movimiento observado, contexto exterior
-real, variedad de luz/cámara, transiciones hacia caminos y suelo exterior, reglas completas para uniones estrechas y la
-adaptación de acceso/progresión. El conversor mantiene el rechazo y no emite mapas parciales.
+En la campaña 3.5, ninguno de los veinte casos cambió por sí solo a `visual_verified=true` ni a
+`gameplay_verified=true`. Faltan movimiento observado, contexto exterior real, variedad de luz/cámara, transiciones
+hacia caminos y suelo exterior, reglas completas para uniones estrechas y la adaptación de acceso/progresión.
 
-## Adaptador y límites
+## Fase 3.6: traductor de agua Zelda IR → DoIB
 
-`doib_adapter.py` 1.6 y `terrain_catalog.py` 1.3 describen la familia como `PARCIAL`, con `visual_verified=false` y
-`gameplay_verified=false`. Un plan con `0x08` queda bloqueado, conserva `water_access` en el ejemplo rechazado y
-emite `native_maps={}`, `native_instances=[]` y `native_colliders=[]`. El bloqueo no se debe a que falte reconocer
-el agua, sino a que todavía no existe una receta exterior visual y jugablemente equivalente.
+La primera receta de traducción está implementada en Python y no requirió compilar GML, motor ni shaders. El
+contrato del adaptador sube a `zlab-ir-to-doib/1.7`; la receta se versiona aparte como
+`zlab-water-recipes/1.0`. El catálogo general continúa en `zlab-terrain-catalog/1.3` y el atributo `0x08` sigue
+`PARCIAL`: sólo una combinación cerrada tiene receta visual, no toda la familia de agua.
 
-La representación nativa y dieciocho geometrías continuas están demostradas con los GID corregidos. La investigación
-del agua no se declara cerrada porque faltan `kRiver` exterior con datos válidos, conectores de una y dos celdas,
-reglas para todas las uniones y sustratos, precedencia con caminos, evidencia de animación y contexto de cámara,
-promoción formal de recetas visuales y, en una fase posterior, la adaptación de `swim_only`, del objeto o capacidad y
-de sus estados de progresión.
+### Receta, selección y forma
+
+La receta habilitada es `temple.water-lower.blue-rectangular-basin.v1`. Acepta una ventana IR cuya totalidad sea
+`deep_water` con `visual_material=water`, cuyas dimensiones formen un rectángulo alineado a celdas de 8 píxeles y
+con al menos tres columnas y tres filas. Un cuadrado cumple la misma condición y se registra como geometría
+`square`; el resto se registra como `rectangular_basin`. La ventana completa constituye una única lámina continua.
+La ventana debe contener la balsa entera y `Water_Lower` debe estar seco fuera de ella cuando actúe la detección
+nativa de bordes; el plan no pretende recortar un rectángulo dentro de otro cuerpo de agua.
+
+El estilo no se deduce del atributo `0x08`. `kTemple` es una decisión de destino y el runtime debe seleccionarlo con
+`Level::Index=9` y una sala interior no `Village` (`TemplateClass=0`, `TemplateSubClass=0` en el laboratorio). El
+plan declara esas condiciones en `recipes[receta].selection` y `equivalence.water_styles.kTemple` sigue siendo un
+candidato general sin equivalencia completa. El adaptador no modifica el nivel ni pretende que escribir un piso o
+unos tiles baste para elegir el líquido.
+
+### Dos capas y reglas nativas
+
+La traducción escribe las dos capas por separado y conserva exactamente la posición local de cada celda:
+
+| Capa | Papel | Contenido | GID |
+|---|---|---|---|
+| `TMID_Floor_Lower` | Sustrato de pavimento visible | Bloque nativo `(44,52)`, 2 × 2, con fase `(local.x/8 mod 2, local.y/8 mod 2)` | `8156 8157 / 8312 8313` |
+| `TMID_Water_Lower` | Superficie líquida | Interior `Liquid::kBlue` `(86..87,0..1)`, columna relativa a la balsa y fila de la sala nativa | `86 87 / 242 243` |
+| `TMID_Water_Lower` | Doce bordes de `Dungeon_Draw_Water_Borders` | Tabla cerrada de ocho lados/esquinas convexas y cuatro esquinas interiores | `398 400 399 556 401 554 557 555` y `402 403 558 559` |
+
+Una balsa rectangular sólo alcanza los ocho casos exteriores. Los cuatro GID de esquina interior permanecen en la
+tabla porque forman parte de la regla nativa de doce casos y están cubiertos por pruebas unitarias; su emisión no
+está habilitada para geometrías cóncavas. La correspondencia de los doce casos se contrasta con el catálogo y con
+`__Dungeon_Draw_Water.gml`; no se infiere por color.
+
+`kTemple` tiene `own_bed=false`: esta capa inferior es el pavimento nativo que el agua translúcida deja ver, no un
+lecho procedural propio del líquido. La separación de capas de la receta conserva esa composición; no se atribuye a
+`kTemple` el lecho de `kPool` o `kMoat`.
+
+El relleno interior necesita dos paridades distintas. La columna es la posición relativa dentro del rectángulo, como
+`_x mod 2` en `Dungeon_Draw_Water`. La fila es `((room.origin.y + local.y) / 8) mod 2`; el destino fijado por el plan
+empieza en `y=512`, fase par, de modo que el origen mundial de la pantalla de Triforge no altera el mosaico. El lecho
+sí conserva la fase local de la IR que usan las recetas de suelo existentes. Las pruebas usan un origen mundial de
+fila impar y una columna de balsa impar para distinguir ambos casos.
+
+Los GID de agua se mantienen dentro de las columnas 86–91 y filas 0–3, que `Sheet::liquid` clasifica como
+`Liquid::kBlue` y `Sheet::is_film` reconoce en las filas 2–3. El lecho `(44,52)` queda fuera del rectángulo
+`{84, 86, 17, 8}` que `Sheet::matter` marca como `Matter::kGrass`; por eso `MeadowBuilder` no añade vegetación. La
+receta no emite una capa de plantas, `native_instances=[]` ni `native_colliders=[]`. Esta ausencia está respaldada
+por las capturas limpias 3.4/3.5 con `--kinds`, sin `plant` dentro de `kTemple`.
+
+### Contrato del plan y rechazos
+
+Un plan válido tiene `status=ready`, `mapped_water_cells` igual al número de celdas de agua, dos mapas con una
+escritura por celda y `water_translation` con receta, estilo, geometría, dimensiones y número de celdas. La receta
+figura en `equivalence.visual_verified` y en `recipes`; nunca figura en `equivalence.gameplay_verified`. La lista de
+estilos mantiene `visual_verified=false` en el nivel general y añade `verified_visual_recipes` sólo a `kTemple`.
+`water_matrix[0x08]` sigue teniendo `visual_verified=false` como semántica completa y enlaza la receta concreta.
+
+| Entrada | Resultado | Motivo |
+|---|---|---|
+| Ventana 100 % `0x08`, rectangular o cuadrada, dimensiones ≥ 3 × 3, destino `kTemple` | `ready` | Traduce lecho y agua con la receta anterior |
+| Cualquier estilo de destino distinto de `kTemple` | `blocked`; `IDENTIFICADO` o el estado general de `kRiver` | No se sustituye por `kTemple`; los siete estilos se evalúan por separado |
+| Ventana mixta, con piso seco, forma irregular o hueco interior | `blocked`; `PARCIAL` | La receta sólo cubre una ventana completa; hacen falta sustrato y transición |
+| Una o dos celdas en cualquiera de los dos ejes | `blocked`; `INCOMPATIBLE` | El mínimo es 3 × 3; no se dibuja una balsa o un canal que el nativo fragmenta |
+| Sólo `0x09` | `blocked`; `PARCIAL` | Agua somera caminable distinta; no existe receta que conserve su semántica |
+
+Todo rechazo conserva `native_maps={}`, `native_instances=[]`, `native_colliders=[]` y
+`water_translation.recipe=null`. La CLI ofrece `--water-style` con los siete candidatos y sólo aplica la receta
+cuando se pide `kTemple`; los demás se diagnostican. No hay aproximaciones silenciosas ni mapas parciales.
+
+### Pruebas y límites
+
+La batería estándar pasa con **50 pruebas**: las 38 anteriores siguen activas y se añaden 12 en
+`test_water_adapter.py`. Las nuevas comprueban rectángulo 4 × 3 y cuadrado 3 × 3, las dos capas, GID y coordenadas,
+los ocho bordes que usa un rectángulo, los doce predicados nativos, las paridades de lecho y agua, los seis estilos
+rechazados, ventanas mixtas, dimensiones 1 y 2, `0x09`, acceso `swim_only`, clasificación azul, lecho fuera de
+`Matter::kGrass`, ausencia de instancias o colliders, reproducibilidad y la opción de CLI. También se ejecutan las
+pruebas de contrato, catálogo, procedencia y todas las recetas de tierra, césped y caminos de la fase anterior.
+
+La receta visual se apoya en las capturas reales de `beyond.exe` 3.4/3.5 del mismo bloque nativo, los mismos GID y
+las mismas reglas de borde y paridad; no se declara equivalencia por una semejanza de color. En esta fase no se
+volvió a cargar un plan generado por el adaptador dentro de `beyond.exe`: el plan no es todavía un importador de sala
+completo. Tampoco están habilitados otros estilos, `kRiver` exterior, formas irregulares, islas, ríos, curvas o
+confluencias aunque se hayan observado continuas en el laboratorio.
+
+`gameplay_verified=false` sigue siendo deliberado. No se añadió nado, objeto de acceso, colisión, `oWall` ni
+transición. La IR conserva `collision=swim_only`, `water_access.requirement=swimming_ability`,
+`without=blocked`, `with=swim_only` y `progression_gated=true`; el plan no modifica esas celdas ni las presenta como
+terreno transitable. La fase 3.6 entrega la primera traducción automática de una combinación visual verificada, no
+cierra la investigación completa del agua ni su adaptación jugable.

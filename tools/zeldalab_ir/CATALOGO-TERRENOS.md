@@ -113,10 +113,18 @@ demuestra.
 |---|---|---|---|---|---|
 | `village.floor.lower.earth-44-34` | Tierra `Style::kGarden` bajo el cielo | `TMID_Floor_Lower` | `(44,34)` | `5348 5349 / 5504 5505` | Relieve de suelo, guijarros, sombras y luz nativos |
 | `forest.floor.lower.grass-94-86` | `Matter::kGrass` | `TMID_Floor_Lower` | `(94,86)` | `13510 13511 / 13666 13667` | Superficie de pradera y crecimiento de `MeadowBuilder`; no crea collider |
+| `temple.water-lower.blue-rectangular-basin.v1` | Agua visual para `0x08`; jugabilidad pendiente | `TMID_Floor_Lower` + `TMID_Water_Lower` | Sustrato `(44,52)`; agua `(86,0)` y doce bordes | `8156 8157 / 8312 8313`; interior `86 87 / 242 243` | Rectángulo o cuadrado de al menos 3 × 3; doce casos de borde nativos |
 
-Las dos usan la paridad de la celda IR para elegir la fase del bloque 2 × 2. Las capturas controladas que
+Las dos recetas de suelo usan la paridad de la celda IR para elegir la fase del bloque 2 × 2. Las capturas controladas que
 sostienen el estado `VERIFICADA` son `doib_native_earth44_34_beyond.png`, `doib_native_grass94_86_beyond.png` y
 la mezcla `doib_native_floor_mixture_beyond.png`. Las capturas nuevas se hicieron en una sala independiente.
+
+La receta de agua tiene una verificación visual limitada a `kTemple`, piso 9 interior y una ventana completa de agua
+profunda rectangular o cuadrada de al menos 3 × 3; esa ventana es la balsa entera y no se superpone a otro cuerpo de
+agua. Escribe debajo el bloque de pavimento `(44,52)` y encima los GID
+azules nativos; el interior sigue la columna relativa de la balsa y la fila nativa, mientras el lecho usa la paridad
+local de la IR. El atributo general `0x08` y el estilo `kTemple` siguen `PARCIAL` e `IDENTIFICADO` como familias: la
+receta concreta tiene `visual_verified=true` y `gameplay_verified=false`, no emite colliders y no crea vegetación.
 
 ### 4.2 Caminos verificados en el laboratorio limpio
 
@@ -170,7 +178,7 @@ Resultados por geometría:
 | Ancho 2 sobre césped con borde orgánico | 88 / césped | No cierra el camino | **INCOMPATIBLE** |
 | Mezcla de sustratos alrededor de una arista o ventana sin margen | Cualquiera | No probada de forma exhaustiva | **PARCIAL**, bloqueada |
 
-El adaptador 1.6 traduce una L, intersecciones y ramas mediante vecindad. En un extremo vertical de ancho 2 o
+El adaptador 1.7 traduce una L, intersecciones y ramas mediante vecindad. En un extremo vertical de ancho 2 o
 3 reconoce el tramo terminal y sustituye las esquinas por hombros `Edge2`; en el interior mantiene `Edge1` y
 `Edge3`. La diagonal suave sólo se acepta con familia 35 sobre tierra. Una cinta de una celda debe anotarse con
 `path_ribbon_on_grass` o `path_ribbon_on_earth`, usa exclusivamente rellenos interiores y debe ser recta. Si una
@@ -180,8 +188,8 @@ pieza necesita otra, el plan queda bloqueado sin emitir mapas parciales.
 
 | Familia | Dónde aparece | Coordenadas o GID | Qué resuelve | Qué falta |
 |---|---|---|---|---|
-| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Máscara nativa reconocida por `Sheet::liquid` como `Liquid::kBlue`; con GML corregido cubre todo el interior en la campaña 3.4 | `visual_verified=false` como receta Zelda: falta cerrar animación, contexto y uniones; `kRiver` exterior sigue pendiente |
-| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores; los bordes 3.4 forman ribetes continuos alrededor de seis superficies completas | Formas irregulares y uniones requieren más casos; sin colisión ni `gameplay_verified` |
+| Agua azul | `WaterTileS`, `Dungeon_Draw_Water` | `(86,0)`, 2 × 2: GID `86 87 / 242 243` | Máscara nativa reconocida por `Sheet::liquid` como `Liquid::kBlue`; con GML corregido cubre todo el interior en la campaña 3.4 | La receta rectangular `kTemple` está verificada visualmente; la familia general sigue `PARCIAL`: faltan animación, contexto exterior, otras formas y `kRiver` |
+| Aristas de agua | `Dungeon_Draw_Water_Borders` | Doce GID de la tabla siguiente | Clasificación de ocho lados y cuatro esquinas interiores; los bordes 3.4 forman ribetes continuos alrededor de seis superficies completas | Sólo la tabla de doce casos está incorporada a la receta rectangular; otras formas, uniones y la colisión siguen pendientes |
 | Setos del pueblo | `Sheet::kBlocks`, comentario *Village: hedges* | `(40,76)`, 5 × 6: cinco de vista superior y una fila frontal | Arte nativo de follaje recortado | Cuerpo físico, huella y estados entero, levantado o destruido |
 | Árboles del pueblo | `Sheet::kBlocks`, bloque `(93,76)`, 8 × 10 | GID `11.949…13.360` como rectángulo de arte | Familia de árboles y hojas reconocida por `Matter::kLeaves` | Selección de variante, escala, tronco y colisión por huella |
 | Arquitectura y relieve | `Sheet::wall_kind`, `kHouseWalls`; `RoomBuilder` | Rectángulo de arte `(101,76)`, 17 × 18; muros y relieve sin GID único | Casas, muros y volúmenes nativos | Clasificar cada masa `01/02`, su planta, altura, huecos y material |
@@ -218,8 +226,8 @@ todo el rectángulo como `liquid`, sin `ground` ni `plant` en el interior. `kPoo
 superficies azules más profundas y opacas; `kTemple`, `kSewer`, `kPrison` y `kLair`, sin lecho propio, dejan ver el
 pavimento con distinta transparencia. Son candidatos visuales fuertes para piscina profunda, agua somera, canal y
 foso, pero ninguno se promociona: `visual_verified=false`, `gameplay_verified=false`. `kRiver` exterior se vuelve a
-probar con los GID corregidos. DoIB no aporta aún `swim_only`; el adaptador 1.6 rechaza `0x08` y `0x09`, conserva
-`water_access` y no emite mapas.
+probar con los GID corregidos. Hasta 3.5, DoIB no aportaba `swim_only`; el adaptador 1.6 rechazaba `0x08` y `0x09`,
+conservaba `water_access` y no emitía mapas.
 
 La fase 3.5 probó veinte geometrías con `kTemple`: lagos rectangular, cuadrado, irregular, con salientes, entrantes,
 islas y múltiples esquinas; charcas separadas; dos lagos independientes y un intento de unirlos; ríos horizontales,
@@ -227,8 +235,20 @@ verticales y diagonales; canales estrecho y ancho; curva, T, confluencia, termin
 fueron continuas. El canal de una celda y el conector de dos celdas entre lagos se rompieron en componentes líquidos
 separados. Las charcas de 2 × 2 o menos apenas se leen. La comparación de `kPool/kTemple/kSewer/kLair` sobre una
 misma forma y bloque confirmó que la opacidad y el carácter de cada estilo se mantienen; `kMoat` con islas y
-`kPrison` con entrantes dieron candidatos exteriores e interiores especialmente claros. Ningún resultado activa la
-conversión.
+`kPrison` con entrantes dieron candidatos exteriores e interiores especialmente claros. La campaña no activó por sí
+sola ninguna conversión.
+
+La fase 3.6 implementa la primera receta automática, `temple.water-lower.blue-rectangular-basin.v1`, con contrato
+`zlab-water-recipes/1.0`. Acepta exclusivamente una ventana IR completa de `0x08` que sea rectángulo o cuadrado
+alineado de al menos 3 × 3. Emite el lecho `(44,52)` en `Floor_Lower` y los GID interiores o de borde en
+`Water_Lower`. El adaptador sube a `zlab-ir-to-doib/1.7`, añade `water_translation` y deja la receta en
+`visual_verified`, nunca en `gameplay_verified`. La IR conserva `swim_only` y `water_access.progression_gated=true`.
+
+Los siete estilos siguen siendo recetas potencialmente distintas. Sólo `kTemple` tiene una combinación habilitada;
+los otros seis se rechazan sin sustituirlos por `kTemple`. Las ventanas mixtas o irregulares quedan bloqueadas, los
+anchos de una o dos celdas son `INCOMPATIBLE`, `0x09` no se mezcla con `0x08` y cualquier bloqueo deja los mapas,
+instancias y colliders vacíos. El estilo continúa siendo una condición del runtime: piso 9 y sala interior no
+`Village`; escribir los tiles no configura el nivel.
 
 ## 5. Transiciones y problemas abiertos
 
@@ -250,9 +270,9 @@ una colección de sprites. Por eso una receta debe describir alturas y material,
 original.
 
 **Agua y orillas.** La lámina, doce aristas y reconocimiento como líquido están demostrados en seis estilos y
-dieciocho geometrías. Siguen pendientes los conectores de una y dos celdas, las uniones con todos los sustratos y
-caminos, `kRiver` exterior corregido, la animación observada y la regla de nado. Una imagen de orilla no crea
-automáticamente un borde transitable.
+dieciocho geometrías. La receta rectangular `kTemple` ya se traduce; siguen pendientes las demás formas y estilos,
+los conectores de una y dos celdas, las uniones con todos los sustratos y caminos, `kRiver` exterior corregido, la
+animación observada y la regla de nado. Una imagen de orilla no crea automáticamente un borde transitable.
 
 **Tres o más superficies.** `GroundReader` ya sabe leer capas con píxeles parciales y `GroundForm` construye el
 relieve. No existe todavía una receta de precedencia para una celda que contenga, por ejemplo, hierba, camino y
@@ -264,22 +284,24 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Hay 38 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+Hay 50 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
 hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
-extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta y
-que ningún plan bloqueado emita mapas parciales. Otras dos pruebas
+extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta, la
+receta de agua, sus doce bordes, dos capas, fases, GID líquidos, ausencia de vegetación y rechazos sin mapas
+parciales. Otras dos pruebas
 comprueban que la carpeta pública sólo contiene fuente y documentos y que la política de procedencia sigue escrita.
 
-El contrato del plan sube a `zlab-ir-to-doib/1.6` y el catálogo a `zlab-terrain-catalog/1.3`. Cada rechazo incluye
-estado, motivo y ejemplos. El adaptador escribe únicamente tierra, hierba y las recetas de camino verificadas;
-agua, muros, relieve, setos, árboles y obstáculos siguen bloqueados. El agua conserva `water_access` con requisito
-`swimming_ability`, bloqueo sin él y `swim_only` con él; ninguna bandera de equivalencia se activa automáticamente.
+El contrato del plan sube a `zlab-ir-to-doib/1.7` y el catálogo a `zlab-terrain-catalog/1.3`. Cada rechazo incluye
+estado, motivo y ejemplos. El adaptador escribe tierra, hierba, caminos verificados y la receta visual de agua
+descrita; muros, relieve, setos, árboles y obstáculos siguen bloqueados. El agua conserva `water_access` con requisito
+`swimming_ability`, bloqueo sin él y `swim_only` con él; `gameplay_verified` sigue pendiente.
 
 Se tomaron capturas nuevas con `beyond.exe` código 0 y `--strict` para la sala vacía, los atlas de ambas familias,
 los rellenos interiores, el rectángulo, la L, la cruz, los bordes de ambas familias, los extremos de ancho 2 y 3,
 la diagonal de ancho 3 y las cintas interiores de una celda sobre césped y tierra.
-Se repitieron la sala vacía y la L después de compilar el `main` actualizado `8a37bbe7`. Agua, árboles, setos,
-arquitectura y relieve permanecen como `IDENTIFICADA`; el agua queda `PARCIAL` con ambas equivalencias pendientes.
+Se repitieron la sala vacía y la L después de compilar el `main` actualizado `8a37bbe7`. Arquitectura y relieve
+permanecen como `IDENTIFICADA`; la familia de agua queda `PARCIAL` con la receta rectangular visual habilitada y la
+equivalencia jugable pendiente.
 
 El laboratorio limpio sólo se activa con `ZELDA_LAB_CLEAN_ROOM`; el camino normal no lo usa y no se tocó el
 exterior, el interior ni las transiciones de la casa. Las capturas y los atlas extraídos para inspección están en
