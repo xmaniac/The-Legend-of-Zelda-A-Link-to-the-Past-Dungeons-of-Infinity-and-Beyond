@@ -934,7 +934,7 @@ function Item_Allowed(_ItemClass, _ItemIndex = -1, _From = ItemFrom.Anywhere){
 
 	//Limit items from small treasures if their limit count is above 0.
 	//Should be from small treasures since if you start the game, all the good items have a high limit count, so most if not all would be not allowed for large treasure chests and gold kinstone.
-	if(FromAnySmallTreasure(_From) && global.ItemData[_ItemClass].LimitCount > 0 && !FromAnyKinstone(_From)) return false
+	if(!NovaRandom_OpenItemsOn() && FromAnySmallTreasure(_From) && global.ItemData[_ItemClass].LimitCount > 0 && !FromAnyKinstone(_From)) return false
 
 
 	switch(global.ItemData[_ItemClass].Type){
@@ -1018,7 +1018,7 @@ function Item_Allowed(_ItemClass, _ItemIndex = -1, _From = ItemFrom.Anywhere){
 								if(global.Challenges[Challenges.NoMap]) continue;
 								break;
 							case Pendant.Secrets:
-								if(!FromAnyStore(_From) || global.Level.Index < DungeonLevel.Village) continue; //only allow pendent of secrets in shops and in later levels, too overpowering otherwise
+								if(!NovaRandom_OpenItemsOn() && (!FromAnyStore(_From) || global.Level.Index < DungeonLevel.Village)) continue; //only allow pendent of secrets in shops and in later levels, too overpowering otherwise
 								break;
 							case Pendant.Immunity:
 								if(global.ChallengeOptions[ChallengeOption.Curses] > 0) continue; //no pendant of immunity for any curse challenge
@@ -1094,7 +1094,7 @@ function Item_Allowed(_ItemClass, _ItemIndex = -1, _From = ItemFrom.Anywhere){
 
 				case ItemClass.Bow:
 					if(global.Inventory.ItemData[ItemClass.Bow].Index >= 0){
-						if(FromAnySmallTreasure(_From) || FromAnyLargeTreasure(_From)) return false
+						if(!NovaRandom_OpenItemsOn() && (FromAnySmallTreasure(_From) || FromAnyLargeTreasure(_From))) return false
 					}
 					break;
 
@@ -1846,7 +1846,7 @@ function MagicAdd(Amount){
 
 }
 
-function MagicUse(Amount){
+function MagicUse(Amount, _CheckOnly = false){
 
 	if(Pendant_Check(Pendant.Magic)) Amount *= 0.75;
 	if(Curse_Check(CurseEffects.MagicUsesDouble)) Amount *= 2;
@@ -1854,7 +1854,7 @@ function MagicUse(Amount){
 	var _Magic = global.Inventory.ItemData[ItemClass.Magic];
 	if(Amount > _Magic.Amount) return 0;
 
-	_Magic.Amount -= Amount;
+	if(!_CheckOnly) _Magic.Amount -= Amount;
 	return Amount;
 
 }
@@ -1913,7 +1913,7 @@ function Probs_RandomItemClass(_From){
 	var _ChosenItem = ItemClass.Food; //fail-safe
 
 	var _ItemList = ds_list_create();
-	ds_list_copy(_ItemList, global.PossibleItemLists[_From]);
+	ds_list_copy(_ItemList, NovaRandom_OpenItemsOn() ? NovaRandom_ItemPool(_From) : global.PossibleItemLists[_From]);
 
 	ds_list_shuffle(_ItemList);
 
@@ -1938,6 +1938,7 @@ function Probs_RandomItemClass(_From){
 
 function Probs_RandomItemClass_Pot(Force, SimpleItems = true){
 
+	var _Dice = NovaOpenFloor_Aside();
 	var _ItemClass = -1;
 	if(Force || Prob(Chance_PotHasItem)){
 		_ItemClass = Probs_RandomItemClass((SimpleItems || global.Level.Index == DungeonLevel.Village) ? ItemFrom.PotSimple : ItemFrom.Pot);
@@ -1953,6 +1954,7 @@ function Probs_RandomItemClass_Pot(Force, SimpleItems = true){
 		}
 	}
 
+	NovaOpenFloor_Back(_Dice);
 
 	return _ItemClass
 }

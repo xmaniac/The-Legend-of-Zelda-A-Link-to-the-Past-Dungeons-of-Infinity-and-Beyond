@@ -55,6 +55,7 @@ NovaStairs_Read();
 global.LinkCharacterIndex = 0;
 
 NovaChallenges_Apply(NovaChallenges_None());
+NovaRandom_Reset();
 
 // The experimental build chooses Zelda Lab from the home menu, also for a new profile.
 // DoIB normally starts its first adventure without showing that page.

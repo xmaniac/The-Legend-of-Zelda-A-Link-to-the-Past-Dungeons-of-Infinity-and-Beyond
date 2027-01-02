@@ -2343,7 +2343,7 @@ function CheckItems(){
 					var _Amount = global.ItemData[ItemInst.Class].Type == ItemType.Inv_Chrg ? ItemInst.Amount : max(ItemInst.Amount, 1);
 					var _GetDialogue = ItemInst.Get_ShowDialogue && Item_GetDialogueClass(ItemInst.Class) && ItemInst.From != ItemFrom.Inventory && State != LinkState.Star && State != LinkState.SwordSpin;
 
-					if(global.NovaOpenGame != undefined && ItemInst.From != ItemFrom.Inventory){
+					if(global.NovaOpenGame != undefined && ItemInst.From != ItemFrom.Inventory && NovaOpen_Fits(ItemInst, _Amount)){
 						NovaOpen_Pick(ItemInst, _Amount);
 						break;
 					}
@@ -2604,6 +2604,8 @@ function Defense_GearPoints(){
 }
 
 function AttackOrDefenseTooHigh(_AttackOrDefense){
+
+	if(NovaRandom_OpenItemsOn()) return false;
 
 	if(global.Level.Index == DungeonLevel.Village) return false; //ignore village level as Link can upgrade all he wants, he would just be denied upgrades in later levels if he's too high
 

@@ -58,10 +58,13 @@ if(NovaStairs_Goes()){
 		// The village tileset supplies the authored walls, floor and furniture of the residential house.
 		Dungeon_InitLevel(DungeonLevel.Village);
 		NovaZeldaLab_Prepare();
-	}else if(DEBUG){
-		Dungeon_InitLevel(DungeonLevel.Aghanim2);
 	}else{
-		Dungeon_InitLevel(DungeonLevel.Start);
+		NovaRandom_StartRun();
+		if(DEBUG){
+			Dungeon_InitLevel(DungeonLevel.Aghanim2);
+		}else{
+			Dungeon_InitLevel(DungeonLevel.Start);
+		}
 	}
 }
 
