@@ -52,7 +52,8 @@ function NovaZeldaLab_CleanRoomFillGrass(_room) {
 // names the native lower-floor block from Dungeon_Draw_Floors. Floor 0, the start floor, uses its own 94,86 block.
 // kind=0 and sort=0 make the copied room non-Village/interior. Lighting stays the laboratory's neutral setting.
 function NovaZeldaLab_CleanRoomStyle(_scenario) {
-    if (string_copy(_scenario, 1, 12) != "water-style-") return undefined;
+    var _geometry = string_copy(_scenario, 7, 5) == "geom-";
+    if (string_copy(_scenario, 1, 12) != "water-style-" && !_geometry) return undefined;
     var _floor, _column, _row, _lighting_off = true;
     if (string_pos("pool", _scenario) > 0) { _floor = 1; _column = 44; _row = 4; }
     else if (string_pos("temple", _scenario) > 0) { _floor = 9; _column = 44; _row = 52; }
@@ -61,10 +62,34 @@ function NovaZeldaLab_CleanRoomStyle(_scenario) {
     else if (string_pos("moat", _scenario) > 0) { _floor = 0; _column = 94; _row = 86; }
     else if (string_pos("lair", _scenario) > 0) { _floor = 11; _column = 44; _row = 64; }
     else return undefined;
-    if (string_pos("-water", _scenario) <= 0 && string_pos("-control", _scenario) <= 0)
+    var _shape = "rect";
+    if (_geometry) {
+        if (string_pos("-square-", _scenario) > 0) _shape = "square";
+        else if (string_pos("-irregular-", _scenario) > 0) _shape = "lake";
+        else if (string_pos("-tips-", _scenario) > 0) _shape = "tips";
+        else if (string_pos("-inlets-", _scenario) > 0) _shape = "inlets";
+        else if (string_pos("-islands-", _scenario) > 0) _shape = "islands";
+        else if (string_pos("-corners-", _scenario) > 0) _shape = "corners";
+        else if (string_pos("-puddles-", _scenario) > 0) _shape = "puddles";
+        else if (string_pos("-separate-", _scenario) > 0) _shape = "separate";
+        else if (string_pos("-linked-", _scenario) > 0) _shape = "linked";
+        else if (string_pos("-river-h-", _scenario) > 0) _shape = "river-h";
+        else if (string_pos("-river-v-", _scenario) > 0) _shape = "river-v";
+        else if (string_pos("-river-diag-", _scenario) > 0) _shape = "river-diag";
+        else if (string_pos("-canal-narrow-", _scenario) > 0) _shape = "canal-narrow";
+        else if (string_pos("-canal-wide-", _scenario) > 0) _shape = "canal-wide";
+        else if (string_pos("-curve-", _scenario) > 0) _shape = "curve";
+        else if (string_pos("-fork-", _scenario) > 0) _shape = "fork";
+        else if (string_pos("-confluence-", _scenario) > 0) _shape = "confluence";
+        else if (string_pos("-terminations-", _scenario) > 0) _shape = "terminations";
+        else if (string_pos("-width-change-", _scenario) > 0) _shape = "width-change";
+        else if (string_pos("-rect-", _scenario) <= 0) throw "Zelda Lab water geometry is not in the campaign table.";
+        if (string_pos("-shared-", _scenario) > 0) { _column = 44; _row = 16; }
+    }
+    if (!_geometry && string_pos("-water", _scenario) <= 0 && string_pos("-control", _scenario) <= 0)
         throw "Zelda Lab water style needs a -control or -water scenario.";
     return {floor: _floor, column: _column, row: _row, kind: 0, sort: 0, lighting_off: _lighting_off,
-            water: string_pos("-water", _scenario) > 0};
+            water: _geometry || string_pos("-water", _scenario) > 0, shape: _shape};
 }
 
 function NovaZeldaLab_CleanRoomPastePathFamily(_room, _left, _top, _atX, _atY) {
@@ -267,6 +292,35 @@ function NovaZeldaLab_CleanRoomWaterOccupied(_shape, _x, _y) {
     if (_shape == "bend") return (_y >= 14 && _y <= 15 && _x >= 5 && _x <= 22) || (_x >= 20 && _x <= 21 && _y >= 14 && _y <= 25);
     if (_shape == "branch") return (_y >= 15 && _y <= 16 && _x >= 3 && _x <= 29) || (_x >= 13 && _x <= 14 && _y >= 5 && _y <= 24);
     if (_shape == "narrow") return _y == 14 && _x >= 4 && _x <= 27;
+    if (_shape == "square") return _x >= 10 && _x <= 21 && _y >= 8 && _y <= 19;
+    if (_shape == "tips") return (_x >= 10 && _x <= 19 && _y >= 10 && _y <= 19) ||
+        (_x >= 13 && _x <= 14 && _y >= 6 && _y <= 9) || (_x >= 20 && _x <= 23 && _y >= 12 && _y <= 15) ||
+        (_x >= 6 && _x <= 9 && _y >= 14 && _y <= 16) || (_x >= 15 && _x <= 17 && _y >= 20 && _y <= 23);
+    if (_shape == "inlets") return _x >= 6 && _x <= 25 && _y >= 6 && _y <= 23 &&
+        !(_x >= 13 && _x <= 16 && _y <= 10) && !(_x >= 22 && _y >= 13 && _y <= 15) &&
+        !(_x >= 10 && _x <= 11 && _y >= 19) && !(_x <= 8 && _y >= 9 && _y <= 10);
+    if (_shape == "islands") return _x >= 6 && _x <= 25 && _y >= 6 && _y <= 21 &&
+        point_distance(_x, _y, 12, 11) > 1.8 && point_distance(_x, _y, 19, 16) > 2.1;
+    if (_shape == "corners") return (_x >= 5 && _x <= 15 && _y >= 8 && _y <= 14) ||
+        (_x >= 11 && _x <= 22 && _y >= 11 && _y <= 18) || (_x >= 18 && _x <= 27 && _y >= 16 && _y <= 22);
+    if (_shape == "puddles") return (_x >= 8 && _x <= 10 && _y >= 8 && _y <= 10) ||
+        point_distance(_x, _y, 17, 10) <= 2.2 || (_x >= 25 && _x <= 26 && _y >= 10 && _y <= 11) || (_x == 11 && _y == 19);
+    if (_shape == "separate") return (_x >= 4 && _x <= 12 && _y >= 9 && _y <= 18) || (_x >= 20 && _x <= 28 && _y >= 10 && _y <= 18);
+    if (_shape == "linked") return (_x >= 4 && _x <= 11 && _y >= 10 && _y <= 17) ||
+        (_x >= 20 && _x <= 27 && _y >= 10 && _y <= 17) || (_x >= 11 && _x <= 21 && _y >= 13 && _y <= 14);
+    if (_shape == "river-h") return _x >= 3 && _x <= 29 && _y >= 12 && _y <= 15;
+    if (_shape == "river-v") return _x >= 13 && _x <= 16 && _y >= 2 && _y <= 25;
+    if (_shape == "river-diag") return _x >= 3 && _x <= 28 && _y >= 3 && _y <= 25 && abs((_x - 2) - (_y - 2)) <= 2;
+    if (_shape == "canal-narrow") return _x >= 4 && _x <= 27 && _y == 14;
+    if (_shape == "canal-wide") return _x >= 4 && _x <= 27 && _y >= 11 && _y <= 16;
+    if (_shape == "curve") return (_x >= 4 && _x <= 18 && _y >= 13 && _y <= 16) || (_x >= 15 && _x <= 18 && _y >= 13 && _y <= 24);
+    if (_shape == "fork") return (_x >= 4 && _x <= 27 && _y >= 10 && _y <= 13) || (_x >= 13 && _x <= 16 && _y >= 10 && _y <= 24);
+    if (_shape == "confluence") return (_x >= 3 && _x <= 17 && _y >= 8 && _y <= 10) ||
+        (_x >= 3 && _x <= 17 && _y >= 19 && _y <= 21) || (_x >= 14 && _x <= 17 && _y >= 8 && _y <= 21) ||
+        (_x >= 17 && _x <= 29 && _y >= 13 && _y <= 16);
+    if (_shape == "terminations") return (_x >= 7 && _x <= 24 && _y >= 11 && _y <= 15) ||
+        point_distance(_x, _y, 7, 13) <= 2.3 || point_distance(_x, _y, 24, 13) <= 2.3;
+    if (_shape == "width-change") return (_x >= 4 && _x <= 14 && _y >= 8 && _y <= 20) || (_x >= 14 && _x <= 28 && _y >= 13 && _y <= 15);
     return false;
 }
 
@@ -383,7 +437,7 @@ function NovaZeldaLab_BeginCleanRoom(_scenario) {
         NovaZeldaLab_CleanRoomPastePathFamily(_room, 88, 76, 192, 64);
     }
     NovaZeldaLab_CleanRoomWater(_room, _scenario);
-    if (_style != undefined && _style.water) NovaZeldaLab_CleanRoomWater(_room, "water-rect");
+    if (_style != undefined && _style.water) NovaZeldaLab_CleanRoomWater(_room, "water-" + _style.shape);
 
     global.CurrentRoomIndex = _index;
     global.TransitionRoomIndex = -1;

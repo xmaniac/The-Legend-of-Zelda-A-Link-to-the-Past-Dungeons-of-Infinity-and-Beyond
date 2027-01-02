@@ -118,6 +118,14 @@ class TerrainCatalogTests(unittest.TestCase):
         self.assertNotIn("GetTileID(86 + (_x mod 2), 86 +", source)
         self.assertEqual([row * 156 + column for row in (0, 1) for column in (86, 87)], [86, 87, 242, 243])
 
+    def test_geometry_campaign_keeps_broken_cases_out_of_the_continuous_set(self):
+        document = make_document("geometry catalogue", ORIGIN, {"x": 0, "y": 0, "width": 8, "height": 8}, [[0x08]])
+        geometries = plan(document)["equivalence"]["water_geometries"]
+        self.assertEqual(len(geometries), 20)
+        self.assertEqual({name for name, case in geometries.items() if not case["continuous"]}, {"linked", "canal-narrow"})
+        self.assertEqual(sum(case["continuous"] for case in geometries.values()), 18)
+        self.assertTrue(all(not case["visual_verified"] and not case["gameplay_verified"] for case in geometries.values()))
+
 
 if __name__ == "__main__":
     unittest.main()

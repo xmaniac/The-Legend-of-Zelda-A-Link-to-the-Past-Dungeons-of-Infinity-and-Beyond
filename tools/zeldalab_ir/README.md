@@ -26,6 +26,9 @@ La revisión 3.3 halló que la campaña 3.2 usaba por error GID de césped de fi
 corrigió ese generador y repitió los seis pares control/agua: `--kinds` clasifica ahora toda la superficie como
 `liquid` y no aparecen plantas dentro. Los estilos siguen siendo candidatos visuales sin `visual_verified` ni
 `gameplay_verified`; `kRiver` exterior queda pendiente con los GID corregidos.
+La campaña 3.5 añadió veinte geometrías: dieciocho continuas, incluidas lagos irregulares, islas, curvas,
+confluencias y cambios de anchura; el canal de una celda y un conector de dos celdas se fragmentan y quedan fuera del
+conjunto continuo.
 
 `ZELDA_LAB_CLEAN_ROOM` activa el laboratorio propio: una entrada nueva en `global.Level.Rooms`, mapas vacíos y
 sólo el terreno nativo indicado, antes de que el renderizador HD-2D construya el primer modelo. No reutiliza el
@@ -142,4 +145,4 @@ Comprueba coordenadas, dimensiones, los veinticuatro atributos de `0x2C` más `0
 atributos no soportados, imposibilidad de introducir GID, reproducibilidad, las dos recetas exactas y que un plan
 bloqueado no emita nada. También comprueba que el catálogo cubra 4.096 celdas, que sus estados y GID coincidan con
 las fuentes nativas y que el agua `PARCIAL`, con equivalencia visual y jugable pendientes, nunca llegue a un plan
-parcial. Las 37 pruebas también cubren ambos tipos de agua, los siete estilos candidatos, la regresión de filas de agua del laboratorio, `water_access`, las recetas de caminos y la política de datos.
+parcial. Las 38 pruebas también cubren ambos tipos de agua, los siete estilos candidatos, las veinte geometrías y sus límites, la regresión de filas de agua del laboratorio, `water_access`, las recetas de caminos y la política de datos.

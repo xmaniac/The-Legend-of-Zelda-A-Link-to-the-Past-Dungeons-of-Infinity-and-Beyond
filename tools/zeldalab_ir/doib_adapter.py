@@ -93,6 +93,28 @@ WATER_STYLE_CANDIDATES = {
     "kTemple": {"liquid": "kBlue", "floors": "9", "lab_floor": 9, "native_tile": [44, 52], "own_bed": False, "rendered": True, "status": "IDENTIFICADO", "evidence": "water-3.4-temple control/water with --kinds; clear blue-violet surface over visible blue diamond floor with softly irregular edge; no plant samples"},
     "kLair": {"liquid": "kBlue", "floors": "11", "lab_floor": 11, "native_tile": [44, 64], "own_bed": False, "rendered": True, "status": "IDENTIFICADO", "evidence": "water-3.4-lair control/water with --kinds; translucent deep blue-violet over purple cobbles, warm light visible below; no plant samples"},
 }
+WATER_GEOMETRY_CASES = {
+    "rect": {"kind": "lake", "continuous": True, "style": "temple", "note": "rectangular mask with softly rounded native banks"},
+    "square": {"kind": "lake", "continuous": True, "style": "temple", "note": "square basin; continuous interior"},
+    "irregular": {"kind": "lake", "continuous": True, "style": "temple", "note": "union of rounded lobes; organic shoreline"},
+    "tips": {"kind": "lake", "continuous": True, "style": "temple", "note": "four attached peninsulas; continuous with coarser shoulders"},
+    "inlets": {"kind": "lake", "continuous": True, "style": "temple", "note": "four dry coves cut into the basin; continuous"},
+    "islands": {"kind": "lake", "continuous": True, "style": "temple", "note": "two dry islands remain outside the liquid mask"},
+    "corners": {"kind": "lake", "continuous": True, "style": "temple", "note": "overlapping offset rectangles produce a stepped multi-corner lake"},
+    "puddles": {"kind": "lake", "continuous": True, "style": "temple", "note": "four separate puddles classified liquid; 1-2 cell sizes are barely legible"},
+    "separate": {"kind": "lake", "continuous": True, "style": "temple", "note": "two independent basins with no liquid between them"},
+    "linked": {"kind": "lake", "continuous": False, "style": "temple", "note": "two-cell connector fragments into droplets between the basins"},
+    "river-h": {"kind": "river", "continuous": True, "style": "temple", "note": "horizontal four-cell river"},
+    "river-v": {"kind": "river", "continuous": True, "style": "temple", "note": "vertical four-cell river"},
+    "river-diag": {"kind": "river", "continuous": True, "style": "temple", "note": "continuous diagonal band; scalloped varying edge, not a smooth constant ribbon"},
+    "canal-narrow": {"kind": "canal", "continuous": False, "style": "temple", "note": "one-cell canal fragments into liquid dashes"},
+    "canal-wide": {"kind": "canal", "continuous": True, "style": "temple", "note": "six-cell canal with continuous wavy banks"},
+    "curve": {"kind": "river", "continuous": True, "style": "temple", "note": "four-cell right-angle bend joins cleanly"},
+    "fork": {"kind": "river", "continuous": True, "style": "temple", "note": "four-cell T junction joins continuously"},
+    "confluence": {"kind": "river", "continuous": True, "style": "temple", "note": "two three-cell arms merge into a trunk and outlet"},
+    "terminations": {"kind": "river", "continuous": True, "style": "temple", "note": "five-cell capsule with rounded ends"},
+    "width-change": {"kind": "river", "continuous": True, "style": "temple", "note": "wide basin narrows to a three-cell outlet; continuous abrupt shoulders"},
+}
 UNSUPPORTED_PATH_MATERIALS = {
     "path_on_grass": ("PARCIAL", "family 35 is the soil-edge set (kGrowsSoilEdge); it renders over grass but is not the native grass pairing. Use path_start_on_grass."),
     "path_start_on_earth": ("INCOMPATIBLE", "family 88 carries the green grass-edge art (kGrowsEdge); over earth it produces a green sawtooth fringe. Use path_on_earth."),
@@ -321,6 +343,7 @@ def plan(document):
                  "visual_verified": False, "gameplay_verified": False, "collision": "walkable", "progression_gated": False},
             ],
             "water_styles": {name: dict(style, visual_verified=False, gameplay_verified=False) for name, style in WATER_STYLE_CANDIDATES.items()},
+            "water_geometries": {name: dict(case, visual_verified=False, gameplay_verified=False) for name, case in WATER_GEOMETRY_CASES.items()},
         },
         "recipes": dict(
             [(recipe["name"], {"layers": recipe["layers"], "collision": recipe["collision"], "evidence": recipe["evidence"]})

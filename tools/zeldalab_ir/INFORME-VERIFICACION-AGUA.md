@@ -7,6 +7,7 @@
 > la clasificación del error, pero no de una superficie completa. 3.3 encontró la causa y 3.4 corrigió una línea del
 > GML, recompiló una vez y repitió la campaña. Los resultados vigentes son los de
 > [Fase 3.4](#fase-34-validación-con-los-gids-correctos).
+> La [fase 3.5](#fase-35-geometrías-irregulares-ríos-y-orillas) amplió después la validación a veinte geometrías.
 
 Este informe registra la investigación de la fase 3 sobre `beyond.exe` y el código nativo. Tras corregir el generador
 de prueba, 3.4 demuestra que seis estilos pintan superficies completas con su agua nativa; `kRiver` exterior sigue
@@ -505,6 +506,115 @@ exterior profunda, pero no se convierte en equivalencia por parecerse al azul de
 - Siguen pendientes las uniones y combinaciones exteriores con los GID corregidos, `kRiver`, contextos de cámara y
   luz, animación observada y la adaptación jugable posterior.
 
+## Fase 3.5: geometrías irregulares, ríos y orillas
+
+La campaña se preparó entera en una sola edición GML y se compiló una vez de forma incremental. No se tocaron motor,
+shaders, simulación, recetas de suelo/path, IR ni reglas de aceptación de agua. Se usó el generador de agua ya
+corregido de 3.4, proceso nuevo por escenario, semilla 6, 1280 × 960, `--strict`, `--kinds` y luz neutra.
+
+### Configuración
+
+- **Matriz de formas:** las veinte geometrías se ejecutaron en `kTemple`, piso 9 interior, bloque nativo
+  `(44,52)`. El agua es translúcida y deja ver el pavimento, lo que permite juzgar interior, huecos, uniones y
+  solapes. `water-geom-rect-temple` es el rectángulo de 16 × 14 de la campaña anterior.
+- **Comparación de estilos:** `kPool`, `kTemple`, `kSewer` y `kLair` se ejecutaron sobre el lago `irregular`
+  con el mismo bloque `(44,16)` en los cuatro casos. El tono de sala y el suelo circundante siguen cambiando con el
+  piso; “mismo bloque” no significa iluminación idéntica. Es una comparación controlada del líquido, no una igualdad
+  absoluta del entorno.
+- **Casos concretos:** `kMoat` usó `islands` sobre su bloque de prado `(94,86)`, y `kPrison` usó `inlets` sobre
+  `(44,16)`.
+- **Link:** en `linked` y `puddles` su figura tapaba parte de la composición. Se repitieron dos corridas con
+  `ZELDA_LAB_WATER_FROM=left`, que lo coloca en el lago izquierdo o fuera de las charcas. Ambas versiones se conservan
+  en `build/water-3.5-*`.
+
+Todas las corridas terminaron con código 0. Los másters locales son `build/geom-3.5-lakes.png`,
+`geom-3.5-rivers.png`, sus dos variantes `-kinds.png` y `geom-3.5-compare.png`. Cada carpeta individual contiene
+`shots/shot_320.png` y `shots/kinds_320.png`.
+
+### Matriz de geometrías en kTemple
+
+| Geometría | Interior y continuidad observados | Lectura y aplicación candidata |
+|---|---|---|
+| `rect` | Rectángulo continuo; esquinas y lados suavizados por el agua. | Lago rectangular; los lados se leen algo enmarcados frente a formas orgánicas. |
+| `square` | Cuadrado continuo, sin huecos. | Piscina o lago cuadrado. |
+| `irregular` | Unión de lóbulos, silueta continua y suavemente sinuosa. | **Fuerte candidato a lago exterior.** La orilla irregular se integra mejor que el rectángulo. |
+| `tips` | Salientes superior, derecho, izquierdo e inferior conectados al cuerpo. | Bahías con penínsulas; los estrechamientos revelan hombros algo angulosos, pero no se rompen. |
+| `inlets` | Cuatro entrantes secos; bahías y cabos unidos sin huecos. | **Buen candidato a orillas naturales**, ensenadas y lagos con recortes. |
+| `islands` | Dos islas interiores quedan fuera de la máscara líquida; el agua las rodea por completo. En `kTemple` se ve el pavimento seco de ambas. | **Candidato a islas.** La rejilla de 8 px produce contornos de isla escalonados; pueden suavizarse con formas mayores. |
+| `corners` | Tres rectángulos solapados forman una escalera continua con múltiples esquinas cóncavas y convexas. | Masas escalonadas y costas quebradas; es fiel a la máscara escalonada, no una curva libre. |
+| `puddles` | Cuatro componentes independientes, todos `liquid`: 3 × 3, elipse pequeña, 2 × 2 y 1 × 1. La ovalada y la de 3 × 3 se leen como charcas; las menores quedan como motas. | Charcas grandes: sí. 1–2 celdas: técnicamente agua, visualmente insuficientes como charco. |
+| `separate` | Dos lagos sin conexión; ninguna celda líquida entre ambos. | Dos cuerpos independientes. |
+| `linked` | **NO CONTINUO.** El conector horizontal de dos celdas no forma un istmo: `--kinds` muestra los dos lagos más tres gotas azules aisladas en el centro. | Conector de dos celdas no soportado como unión de balsas. No se aproxima con relleno. |
+| `river-h` | Banda horizontal continua de cuatro celdas, con riberas onduladas y extremos suavizados. | **Río horizontal viable.** |
+| `river-v` | Banda vertical continua de cuatro celdas, misma calidad de orilla. | **Río vertical viable.** |
+| `river-diag` | Diagonal continua sin huecos, pero con pellizcos, cambios de grosor y escalones festoneados. | El motor la permite; **no** produce aún una diagonal tan regular y suave como las rectas. |
+| `canal-narrow` | **NO CONTINUO.** Un canal de una celda se convierte en una línea brillante de pavimento con pequeños tramos azules separados en `--kinds`. | No usar como canal de una celda. Es una limitación real de la combinación de doce casos. |
+| `canal-wide` | Franja de seis celdas continua, con orillas festoneadas suaves. | **Canal ancho viable.** |
+| `curve` | Codo de cuatro celdas: tramo horizontal y vertical unidos; esquinas interior/exterior redondeadas. | **Curva de río viable.** |
+| `fork` | T de cuatro celdas: brazo horizontal y ramal vertical enlazados sin corte. | **Bifurcación en T viable.** |
+| `confluence` | Dos brazos de tres celdas entran en un tronco vertical y salen por un canal horizontal; la unión es continua. | **Confluencia viable**, aunque de contorno geométrico y anguloso. |
+| `terminations` | Cápsula horizontal con extremos redondeados continuos. | **Terminaciones redondeadas viables.** |
+| `width-change` | Gran balsa que pasa a un canal de tres celdas. No hay hueco; los hombros del estrechamiento quedan bruscos y facetados. | Cambio de anchura viable; la transición visual puede requerir formas más graduales. |
+
+La matriz ejecutada confirma **18 formas continuas** y dos roturas topológicas. “Continuo” describe la cobertura del
+líquido en el encuadre; no promociona la silueta a resultado artístico ideal. Los casos estrechos enseñan el límite:
+el algoritmo nativo de bordes resuelve franjas suficientemente anchas, pero una máscara de una celda y un puente de
+dos celdas entre cuerpos producen piezas que no cubren el recorrido.
+
+### Diagnóstico de las roturas
+
+`canal-narrow` y `linked` no fallan por los GID: todos sus tiles escritos son líquidos válidos. Fallan al pasar la
+máscara por las reglas de los doce bordes: las celdas interiores de una franja demasiado estrecha satisfacen casos de
+esquina o ribete que pertenecen a piezas de agua discontinuas; el `shader` sólo puede construir sobre la cobertura
+resultante. `--kinds` lo hace visible porque las muestras líquidas del canal estrecho son sólo 742 frente a 5.928–17.702
+de las formas anchas conectadas. En `linked`, las dos balsas siguen siendo dos componentes líquidos y el supuesto
+conector se reduce a tres lóbulos separados. Ampliar el ancho del conector es una hipótesis para otra iteración; no se
+afirma que dos celdas representen a todas las uniones posibles.
+
+### Qué dicen `--kinds` y los controles
+
+- Las veinte máscaras se clasificaron como `liquid` donde el render dibujó agua. No hubo `plant` dentro de ninguna
+  forma sobre `kTemple`.
+- En la comparación compartida, `kSewer` conservó 45 muestras `plant`, todas fuera del agua como ya ocurría en su
+  control. Los otros tres estilos compartidos dieron cero.
+- `geom-islands-moat` dio 3.207 muestras `plant`, repartidas entre el prado exterior y las dos islas secas. El
+  rectángulo azul de `--kinds` tiene dos huecos marrones en su interior; no hay planta clasificada sobre líquido.
+- Las cubetas de muestreo cada 4 píxeles son orientativas y dependen del tamaño del objeto y de la oclusión de Link;
+  no se usan como porcentaje de calidad. La continuidad se comprobó además en la imagen `kinds` completa y a tamaño real.
+
+### Comparación de estilos sobre la misma geometría
+
+| Estilo y configuración | Lago irregular observado | Valoración visual |
+|---|---|---|
+| `kPool`, `(44,16)` compartido | Azul periwinkle casi opaco, volumen suave y ribete gris oscuro continuo; oculta el pavimento interior. | Mejor para piscina profunda o balsa de agua profunda. El contorno es limpio y redondeado, pero grueso. |
+| `kTemple`, `(44,16)` compartido | Azul vivo translúcido; el suelo se ve a través y la orilla ondulada sigue con fidelidad los lóbulos. | **El más natural para agua somera, lagos claros y bahías.** |
+| `kSewer`, `(44,16)` compartido | Azul más apagado y grisáceo, algo más transparente; fuera, el pavimento ondulado ya era oscuro. | Bueno para canal inundado de mazmorra; el agua pierde protagonismo frente al suelo. |
+| `kLair`, `(44,16)` compartido | Azul violáceo oscuro y tenue; el contraste con el pavimento morado es bajo. | Adecuado a cámaras oscuras; débil como agua principal iluminada. |
+| `kMoat`, `islands`, `(94,86)` nativo | Azul real intenso y opaco; el prado forma dos islas verdes secas bien visibles y continúa por todo el exterior. | **Fuerte candidato exterior a lago con islas o foso.** El azul es más profundo que `kPool`; el entorno verde permanece legítimamente fuera. |
+| `kPrison`, `inlets`, `(44,16)` nativo | Azul translúcido sobre adoquín cálido; los cuatro entrantes secos se leen con claridad y el agua refleja la luz inferior. | Buen candidato a ensenadas poco profundas o cámara inundada; el contraste cálido/frío es intencionado y atractivo. |
+
+Los contornos oscuros observados en 3.4 son comportamiento nativo de esta composición. No son ya el ribete falso de
+3.2: en `kTemple` proceden de la máscara suavizada, el ribete/bank del shader, la atenuación de borde y la humedad del
+suelo. En una máscara rectangular se perciben como marco; en `irregular`, `inlets` e `islands` siguen la forma y se
+integran mejor. Los estilos opacos `kPool`/`kMoat` muestran un halo y un ribete más gruesos, propios de su lecho. Los
+escalones de islas, diagonales y salientes proceden de la resolución de celda de 8 píxeles y no se ocultan.
+
+### Candidatos para Zelda y límites
+
+| Aplicación | Geometrías y estilo visual candidato | Estado |
+|---|---|---|
+| Lagos exteriores | `irregular`, `inlets`, `tips`; `kMoat` para masa azul profunda o `kTemple` para agua clara | Candidato visual; falta integración exterior y `kRiver` corregido |
+| Ríos y corrientes | `river-h/v`, `curve`, `terminations`; `kTemple` o `kSewer` | Candidato visual para tramos anchos 3–6 |
+| Charcas | Formas desde aproximadamente 3 × 3; `kTemple` | Parcial: 1–2 celdas no tienen lectura útil |
+| Islas | `islands` con `kTemple` para agua clara o `kMoat` para agua opaca | Candidato visual; contornos escalonados a esta resolución |
+| Puentes y pasos estrechos | Sólo pasos de agua exterior de al menos 3 celdas de ancho; falta probar el puente como objeto | Parcial; no se infiere soporte de puentes |
+| Piscinas interiores | `kPool`, `kTemple`, `kPrison`, `kLair` | Buenos candidatos por carácter/depósito, sin equivalencia |
+| Fosos | `kMoat`, `kPool` | Candidato visual opaco; sin colisión ni progresión |
+
+Ninguno cambia a `visual_verified=true` ni `gameplay_verified=true`. Faltan movimiento observado, contexto exterior
+real, variedad de luz/cámara, transiciones hacia caminos y suelo exterior, reglas completas para uniones estrechas y la
+adaptación de acceso/progresión. El conversor mantiene el rechazo y no emite mapas parciales.
+
 ## Adaptador y límites
 
 `doib_adapter.py` 1.6 y `terrain_catalog.py` 1.3 describen la familia como `PARCIAL`, con `visual_verified=false` y
@@ -512,7 +622,8 @@ exterior profunda, pero no se convierte en equivalencia por parecerse al azul de
 emite `native_maps={}`, `native_instances=[]` y `native_colliders=[]`. El bloqueo no se debe a que falte reconocer
 el agua, sino a que todavía no existe una receta exterior visual y jugablemente equivalente.
 
-La representación nativa ya está demostrada con los GID corregidos. La fase no se declara cerrada porque faltan
-`kRiver` exterior con datos válidos, reglas cerradas para todas las uniones y sustratos, precedencia con caminos,
-evidencia de animación y contexto de cámara, promoción formal de recetas visuales y, en una fase posterior, la
-adaptación de `swim_only`, del objeto o capacidad y de sus estados de progresión.
+La representación nativa y dieciocho geometrías continuas están demostradas con los GID corregidos. La investigación
+del agua no se declara cerrada porque faltan `kRiver` exterior con datos válidos, conectores de una y dos celdas,
+reglas para todas las uniones y sustratos, precedencia con caminos, evidencia de animación y contexto de cámara,
+promoción formal de recetas visuales y, en una fase posterior, la adaptación de `swim_only`, del objeto o capacidad y
+de sus estados de progresión.

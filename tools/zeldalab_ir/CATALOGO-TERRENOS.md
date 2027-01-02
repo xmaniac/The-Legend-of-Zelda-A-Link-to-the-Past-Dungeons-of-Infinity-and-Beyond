@@ -52,7 +52,7 @@ La investigación nativa se hizo sobre este repositorio: `game/scripts/__Dungeon
 | `01` | Muro sólido de arquitectura, roca u otra masa | No | `blocked`; `R14`, `Kind.Wall` | 499 | Muros de la casa `x=144…240, y=184…256`; fachadas y bordes por toda la pantalla | Familias de muros y relieve de `RoomBuilder`; no hay pieza única por código. **IDENTIFICADA** |
 | `02` | Igual a `01` en la colisión leída | No | `blocked`; `R14`, `Kind.Wall` | 157 | Frentes de la casa `y=256…272`; bordes de caminos y taludes | Misma familia nativa que `01`; el código no basta para elegir muro, roca o prop. **IDENTIFICADA** |
 | `27` | Masa de arbolado, troncos o setos no interactivos | No | `blocked`; `R14` y `misc`; no pertenece al grupo levantable | 161 | Noroeste boscoso y tocones al suroeste de la casa `x=48…120, y=176…272` | Bloque nativo de árboles del pueblo `(93,76)`, 8 × 10; falta huella, variante y colisión. **IDENTIFICADA** |
-| `08` | Agua profunda | No: requiere capacidad de nado | `swim_only`; `Kind.Water`, `tiledetect_deepwater` | 283 | Un cuerpo al este: `x=424…512, y=0…336` | Máscara procedural `Liquid::kBlue` y doce bordes; capturas exteriores oscurecidas, sin `oWall` ni progresión. **PARCIAL** |
+| `08` | Agua profunda | No: requiere capacidad de nado | `swim_only`; `Kind.Water`, `tiledetect_deepwater` | 283 | Un cuerpo al este: `x=424…512, y=0…336` | Máscara procedural `Liquid::kBlue` y doce bordes; seis estilos y dieciocho geometrías continuas demostrados como render, sin `oWall` ni progresión. **PARCIAL** |
 | `50` | Vegetación u obstáculo interactivo | No mientras está presente | `blocked_while_present`; levantable, ranura 4, y dashable | 100 | Cuatro grupos de setos o matas y cuatro matas circulares aisladas del norte | Arte de setos del pueblo `(40,76)`, 5 × 6. Faltan los estados, la interacción y la retirada. **PARCIAL** |
 | `52` | Piedra redonda u obstáculo levantable | No mientras está presente | `blocked_while_present`; levantable, ranura 2, no dashable | 20 | Dos grupos frontales en `x=128…160` y `x=208…256`, `y=320…336` | No hay piedra redonda nativa levantable con huella y dos estados probados. **DESCONOCIDA** |
 
@@ -221,6 +221,15 @@ foso, pero ninguno se promociona: `visual_verified=false`, `gameplay_verified=fa
 probar con los GID corregidos. DoIB no aporta aún `swim_only`; el adaptador 1.6 rechaza `0x08` y `0x09`, conserva
 `water_access` y no emite mapas.
 
+La fase 3.5 probó veinte geometrías con `kTemple`: lagos rectangular, cuadrado, irregular, con salientes, entrantes,
+islas y múltiples esquinas; charcas separadas; dos lagos independientes y un intento de unirlos; ríos horizontales,
+verticales y diagonales; canales estrecho y ancho; curva, T, confluencia, terminaciones y cambio de anchura. Dieciocho
+fueron continuas. El canal de una celda y el conector de dos celdas entre lagos se rompieron en componentes líquidos
+separados. Las charcas de 2 × 2 o menos apenas se leen. La comparación de `kPool/kTemple/kSewer/kLair` sobre una
+misma forma y bloque confirmó que la opacidad y el carácter de cada estilo se mantienen; `kMoat` con islas y
+`kPrison` con entrantes dieron candidatos exteriores e interiores especialmente claros. Ningún resultado activa la
+conversión.
+
 ## 5. Transiciones y problemas abiertos
 
 **Tierra y hierba.** La ventana de 32 × 32 px usó una clase visual por celda. La captura demuestra que ambas
@@ -240,9 +249,10 @@ cercanía al piso; `MeadowBuilder::grow_cliff` coloca vegetación en la coronaci
 una colección de sprites. Por eso una receta debe describir alturas y material, no limitarse a un GID por código
 original.
 
-**Agua y orillas.** La lámina, doce aristas y reconocimiento como líquido están localizados. Siguen pendientes el
-lecho, la profundidad visual, la transición desde tierra, el material de ribera y la regla de nado. Una imagen de
-orilla no crea automáticamente un borde transitable.
+**Agua y orillas.** La lámina, doce aristas y reconocimiento como líquido están demostrados en seis estilos y
+dieciocho geometrías. Siguen pendientes los conectores de una y dos celdas, las uniones con todos los sustratos y
+caminos, `kRiver` exterior corregido, la animación observada y la regla de nado. Una imagen de orilla no crea
+automáticamente un borde transitable.
 
 **Tres o más superficies.** `GroundReader` ya sabe leer capas con píxeles parciales y `GroundForm` construye el
 relieve. No existe todavía una receta de precedencia para una celda que contenga, por ejemplo, hierba, camino y
@@ -254,7 +264,7 @@ máquina de estados porque ninguno de esos ciclos está verificado en DoIB.
 
 ## 6. Pruebas y límites de esta entrega
 
-Hay 37 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
+Hay 38 pruebas estándar. Verifican los 24 códigos, la suma de 4.096 celdas, estados, selectores, GID de tierra,
 hierba y caminos, las nueve variantes interiores, las matrices de aristas y esquinas, capas base y `Water_Lower`,
 extremos, cruces, ramas, cintas interiores, diagonal suave, rechazos por borde, sustrato o familia incorrecta y
 que ningún plan bloqueado emita mapas parciales. Otras dos pruebas
